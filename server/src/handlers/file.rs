@@ -1,20 +1,19 @@
 //! Streaming file upload and download.
 
 use super::secret::{
-    CreationPolicy, access_failure, check_creation_policy, delete_entry, store_failure,
+    CreationPolicy, access_failure, access_fields, check_creation_policy, delete_entry, new_id,
+    report_created, report_view, store_failure,
 };
 use super::{
-    AppState, Key, client_ip, header_str, json_error, json_ok, limited_stream, no_store,
-    seal_notify,
+    AppState, Key, auditor, file_too_large, header_str, json_error, json_error_code,
+    limited_stream, no_store, recipient_header, seal_notify, seal_restriction, transfer_timed_out,
 };
 use crate::app::App;
 use crate::armor::is_openpgp_binary;
-use crate::audit::{Auditor, Fields};
+use crate::audit::Auditor;
 use crate::db::Secret;
 use crate::files::{ByteStream, is_too_large};
 use crate::lifecycle::{self, Kind, Track};
-use crate::util::generate_id;
-use crate::webhook::KIND_FILE;
 use axum::body::Body;
 use axum::extract::Request;
 use axum::http::header::{self, HeaderValue};
@@ -25,7 +24,6 @@ use futures_util::{Stream, StreamExt, stream};
 use std::io;
 use std::pin::Pin;
 use std::task::{Context, Poll};
-use tokio::time::Instant;
 
 fn header_is_true(headers: &HeaderMap, name: &str) -> bool {
     headers.get(name).is_some_and(|value| value == "true")
@@ -89,8 +87,7 @@ fn upload_policy(
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<u64>().ok());
     if max_size > 0 && declared.is_some_and(|length| length > max_size) {
-        audit.failure("file too large");
-        return Err(json_error(StatusCode::PAYLOAD_TOO_LARGE, "File too large"));
+        return Err(file_too_large(audit));
     }
     Ok((policy, declared))
 }
@@ -100,8 +97,7 @@ pub async fn upload(state: AppState, request: Request) -> Response {
     let app = state.0;
     let (parts, body) = request.into_parts();
     let session = app.session(&parts).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "file.uploaded", ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, "file.uploaded", session.as_ref());
     let (policy, declared) = match upload_policy(&app, &parts.headers, &audit) {
         Ok(checked) => checked,
         Err(response) => return response,
@@ -112,7 +108,15 @@ pub async fn upload(state: AppState, request: Request) -> Response {
         require_auth,
         receipt,
     } = policy;
-    let key = generate_id();
+    let Ok(recipient) = recipient_header(&parts.headers) else {
+        audit.failure("invalid recipient header");
+        return json_error_code(
+            StatusCode::BAD_REQUEST,
+            super::RECIPIENT_INVALID.0,
+            "X-Yopass-Recipient must be one percent-encoded email address",
+        );
+    };
+    let key = new_id(&recipient);
     let notify = header_is_true(&parts.headers, "x-yopass-notify");
     // Percent-encoded: header values cannot carry arbitrary text.
     let label = header_str(&parts.headers, "x-yopass-label");
@@ -122,38 +126,42 @@ pub async fn upload(state: AppState, request: Request) -> Response {
         Ok(sealed) => sealed,
         Err(response) => return response,
     };
+    let db_key = Kind::File.db_key(&key);
+    let restriction = match seal_restriction(
+        &app,
+        session,
+        &parts.headers,
+        &db_key,
+        &recipient,
+        expiration,
+        &audit,
+    ) {
+        Ok(sealed) => sealed,
+        Err(response) => return response,
+    };
     let max_size = app.effective_max_file_size();
     // One deadline for reading the body and committing it, as in the Go server.
-    let deadline = app
-        .settings
-        .file_transfer_timeout
-        .map(|limit| Instant::now() + limit);
+    let deadline = app.transfer_deadline();
     let mut stream = limited_stream(body, max_size, deadline);
 
     // The stream must open with a key packet, before anything touches storage.
+    let not_openpgp = || {
+        audit.failure("not an OpenPGP message");
+        json_error(
+            StatusCode::BAD_REQUEST,
+            "Invalid data: not an OpenPGP message",
+        )
+    };
     let first = loop {
         match stream.next().await {
             Some(Ok(chunk)) if chunk.is_empty() => continue,
             Some(Ok(chunk)) => break chunk,
-            Some(Err(error)) if is_too_large(&error) => {
-                audit.failure("file too large");
-                return json_error(StatusCode::PAYLOAD_TOO_LARGE, "File too large");
-            }
-            _ => {
-                audit.failure("not an OpenPGP message");
-                return json_error(
-                    StatusCode::BAD_REQUEST,
-                    "Invalid data: not an OpenPGP message",
-                );
-            }
+            Some(Err(error)) if is_too_large(&error) => return file_too_large(&audit),
+            _ => return not_openpgp(),
         }
     };
     if !is_openpgp_binary(first[0]) {
-        audit.failure("not an OpenPGP message");
-        return json_error(
-            StatusCode::BAD_REQUEST,
-            "Invalid data: not an OpenPGP message",
-        );
+        return not_openpgp();
     }
     let body: ByteStream =
         Box::pin(stream::once(async move { Ok::<_, io::Error>(first) }).chain(stream));
@@ -165,9 +173,11 @@ pub async fn upload(state: AppState, request: Request) -> Response {
         deadline,
     };
     let meta = Secret {
+        // A recipient implies sign-in, also for anything reading the flag alone.
+        require_auth: require_auth || restriction.is_some(),
         expiration,
         one_time,
-        require_auth,
+        restriction,
         ..Secret::default()
     };
     let receipt_token = match lifecycle::store_file(
@@ -182,20 +192,7 @@ pub async fn upload(state: AppState, request: Request) -> Response {
         Ok(token) => token,
         Err(error) => return store_failure(error, &audit),
     };
-    let mut response = serde_json::json!({ "message": key });
-    if let Some(token) = receipt_token {
-        response["receipt_token"] = token.into();
-    }
-
-    audit.success(Fields {
-        one_time: Some(one_time),
-        expiration: Some(expiration),
-        require_auth: Some(require_auth),
-    });
-    if let Some(webhook) = app.webhook() {
-        webhook.secret_created(&key, KIND_FILE, one_time, expiration);
-    }
-    json_ok(&response)
+    report_created(&app, &audit, &key, Kind::File, &meta, receipt_token)
 }
 
 /// A download body that ends with an error at its deadline, so a stalled
@@ -213,10 +210,7 @@ impl Stream for DownloadStream {
             && deadline.as_mut().poll(cx).is_ready()
         {
             self.deadline = None;
-            return Poll::Ready(Some(Err(io::Error::new(
-                io::ErrorKind::TimedOut,
-                "file transfer timed out",
-            ))));
+            return Poll::Ready(Some(Err(transfer_timed_out())));
         }
         self.inner.as_mut().poll_next(cx)
     }
@@ -225,9 +219,8 @@ impl Stream for DownloadStream {
 /// Serves the encrypted file as a binary stream.
 pub async fn download(state: AppState, Key(key): Key, parts: Parts) -> Response {
     let app = state.0;
-    let session = app.session(&parts).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "file.downloaded", ip, session.as_ref());
+    let session = app.viewer_session(&parts, &Kind::File.db_key(&key)).await;
+    let mut audit = auditor(&app, &parts, "file.downloaded", session.as_ref());
     audit.set_secret_id(&key);
 
     let cleanup_audit = audit.clone();
@@ -243,23 +236,18 @@ pub async fn download(state: AppState, Key(key): Key, parts: Parts) -> Response 
         size,
     } = match opened {
         Ok(delivery) => delivery,
-        Err(error) => return no_store(access_failure(error, &audit, "not found")),
+        Err(error) => {
+            return no_store(access_failure(error, &audit, "not found"));
+        }
     };
 
     // Record access before streaming: a disconnect must not hide a consumed file.
-    audit.success(Fields {
-        one_time: Some(secret.one_time),
-        require_auth: Some(secret.require_auth),
-        ..Fields::default()
-    });
+    audit.success(access_fields(&secret, session.as_ref()));
     if let Some(webhook) = app.webhook() {
-        webhook.secret_viewed(&key, KIND_FILE, secret.one_time);
+        report_view(webhook, &key, Kind::File, &secret, session.as_ref());
     }
 
-    let deadline = app
-        .settings
-        .file_transfer_timeout
-        .map(|limit| Instant::now() + limit);
+    let deadline = app.transfer_deadline();
     let body = Body::from_stream(DownloadStream {
         inner: content,
         deadline: deadline.map(|at| Box::pin(tokio::time::sleep_until(at))),

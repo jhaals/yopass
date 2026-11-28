@@ -166,6 +166,8 @@ async fn forged_or_foreign_session_cookies_are_ignored() {
         email: "a@b.c".into(),
         name: "n".into(),
         email_verified: true,
+        api_token: false,
+        email_code: false,
     };
     let forged = format!(
         "yopass_session={}",
@@ -364,6 +366,8 @@ async fn a_planted_session_cookie_is_ignored_over_https() {
             email: email.into(),
             name: "User".into(),
             email_verified: true,
+            api_token: false,
+            email_code: false,
         })
     };
     let alice = format!("__Host-yopass_session={}", value("a", "alice@example.com"));
@@ -645,6 +649,30 @@ async fn api_tokens_only_open_creation() {
     );
 }
 
+/// Under require-auth-all a token reaches the retrieval handler, where an
+/// email-shaped name must not pass for a signed-in user.
+#[tokio::test]
+async fn an_email_shaped_api_token_cannot_read_protected_secrets() {
+    let (harness, _idp) = oidc_harness(|s| {
+        s.require_auth = true;
+        s.require_auth_all = true;
+        s.api_tokens =
+            parse_api_tokens(&["ci@example.com:0123456789abcdef0123".to_string()]).unwrap();
+    })
+    .await;
+    let token = |r: common::Req| r.header("authorization", "Bearer 0123456789abcdef0123");
+    let body = json!({ "message": PGP_MESSAGE, "expiration": 3600, "require_auth": true });
+    let created = harness
+        .send(token(req("POST", "/create/secret")).json(&body))
+        .await;
+    assert_eq!(created.status, 200);
+    let key = created.message();
+    let retrieve = harness
+        .send(token(req("GET", &format!("/secret/{key}"))))
+        .await;
+    assert_eq!(retrieve.status, 403);
+}
+
 #[tokio::test]
 async fn require_auth_gates_creation_but_a_session_also_works() {
     let (harness, _idp) = oidc_harness(|s| {
@@ -782,6 +810,14 @@ async fn require_auth_all_fails_closed_without_oidc() {
         .licensed()
         .settings(|s| s.require_auth_all = true)
         .build();
+    let creation_only = Builder::new()
+        .licensed()
+        .settings(|s| s.require_auth = true)
+        .build();
+    let created = creation_only
+        .send(req("POST", "/create/secret").json(&json!({})))
+        .await;
+    assert_eq!(created.status, 401, "require_auth alone");
     for (method, path) in [
         ("POST", "/create/secret"),
         ("GET", "/secret/00000000-0000-4000-8000-000000000000"),
@@ -806,6 +842,8 @@ async fn handler_keeps_the_identity_that_passed_the_gate() {
         email: "a@b.c".into(),
         name: "n".into(),
         email_verified: true,
+        api_token: false,
+        email_code: false,
     };
     let cookie = harness.cookie_for(&session);
     // Revocation lands right after the gate's lookup.
@@ -1167,6 +1205,7 @@ fn harness_with_oidc(
     app.audit_logger = Some(Arc::new(AuditLogger::new(Box::new(audit.clone()))));
     app.oidc = Some(oidc);
     app.sessions = Some(CookieCodec::from_key([9; 32]));
+    app.recipients = Some(CookieCodec::from_key([10; 32]));
     let app = Arc::new(app);
     Harness {
         router: app::router(app.clone()),
@@ -2083,8 +2122,11 @@ async fn every_state_changing_route_audits_a_split_origin_refusal() {
     assert!(routes.len() >= 9, "{routes:?}");
     for (method, template) in routes {
         let path = template.replace("{key}", "0123456789abcdefghijkl");
-        let (harness, _idp) =
-            oidc_harness(|s| s.frontend_url = "https://app.example.com".into()).await;
+        let (harness, _idp) = oidc_harness(|s| {
+            s.frontend_url = "https://app.example.com".into();
+            s.recipient_email_code = true;
+        })
+        .await;
         let response = harness
             .send(req(method, &path).header("origin", "https://evil.example.com"))
             .await;

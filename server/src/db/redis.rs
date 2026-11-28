@@ -10,7 +10,7 @@ use super::{
     Authorize, CLAIM_RECORD_TTL, Database, DbError, OP_TIMEOUT, Secret, UPDATE_RETRIES, UpdateFn,
     decode, encode, require_lifetime,
 };
-use crate::util::generate_id;
+use crate::util::{generate_id, lock};
 use async_trait::async_trait;
 use futures_util::StreamExt;
 use redis::AsyncConnectionConfig;
@@ -71,7 +71,7 @@ struct Switch {
 
 impl Switch {
     fn announced(&self) -> std::sync::MutexGuard<'_, Option<(String, u16)>> {
-        self.announced.lock().unwrap_or_else(|e| e.into_inner())
+        lock(&self.announced)
     }
 }
 
@@ -127,7 +127,7 @@ async fn follow(client: redis::Client, master_name: String, switch: Arc<Switch>)
 
 impl Sentinel {
     fn state(&self) -> std::sync::MutexGuard<'_, (u64, Option<redis::Client>)> {
-        self.primary.lock().unwrap_or_else(|e| e.into_inner())
+        lock(&self.primary)
     }
 
     /// Caches `client` unless the primary was forgotten since `generation`.
@@ -149,7 +149,7 @@ impl Sentinel {
     /// Starts a `follow` on every Sentinel, unless they run. With the first
     /// lookup rather than in `new`, which has no runtime to spawn on.
     fn listen(&self) {
-        let mut followers = self.followers.lock().unwrap_or_else(|e| e.into_inner());
+        let mut followers = lock(&self.followers);
         // A `follow` never returns: these went down with their runtime.
         while followers.try_join_next().is_some() {}
         if followers.is_empty() {
@@ -373,17 +373,17 @@ impl Redis {
             self.pool.check_in(conn, &lease);
             return Err(DbError::NotFound);
         };
-        let secret = match decode(&value) {
+        let authorized = decode(&value).and_then(|secret| {
+            authorize(&secret).map_err(DbError::Aborted)?;
+            Ok(secret)
+        });
+        let secret = match authorized {
             Ok(secret) => secret,
             Err(error) => {
                 self.pool.check_in(conn, &lease);
                 return Err(error);
             }
         };
-        if let Err(abort) = authorize(&secret) {
-            self.pool.check_in(conn, &lease);
-            return Err(DbError::Aborted(abort));
-        }
         if !secret.one_time && !delete_value {
             self.pool.check_in(conn, &lease);
             return Ok(secret);
@@ -558,6 +558,23 @@ impl Database for Redis {
         Ok(())
     }
 
+    async fn create(&self, key: &str, secret: &Secret) -> Result<bool, DbError> {
+        require_lifetime(secret)?;
+        let data = encode(secret)?;
+        let (lease, mut conn) = self.conn().await?;
+        let stored: Option<String> = redis::cmd("SET")
+            .arg(key)
+            .arg(data)
+            .arg("NX")
+            .arg("EX")
+            .arg(secret.expiration)
+            .query_async(&mut conn)
+            .await
+            .map_err(|e| self.failed(e))?;
+        self.pool.check_in(conn, &lease);
+        Ok(stored.is_some())
+    }
+
     async fn delete(&self, key: &str) -> Result<bool, DbError> {
         let (lease, mut conn) = self.conn().await?;
         let removed: i64 = redis::cmd("DEL")
@@ -579,19 +596,12 @@ impl Database for Redis {
                 self.pool.check_in(conn, &lease);
                 return Err(DbError::NotFound);
             };
-            let updated = match decode(&value).and_then(update) {
-                Ok(updated) => updated,
-                Err(error) => {
-                    self.pool.check_in(conn, &lease);
-                    return Err(error);
-                }
-            };
-            if let Err(error) = require_lifetime(&updated) {
-                self.pool.check_in(conn, &lease);
-                return Err(error);
-            }
-            let data = match encode(&updated) {
-                Ok(data) => data,
+            let prepared = decode(&value).and_then(update).and_then(|updated| {
+                require_lifetime(&updated)?;
+                Ok((encode(&updated)?, updated.expiration))
+            });
+            let (data, expiration) = match prepared {
+                Ok(prepared) => prepared,
                 Err(error) => {
                     self.pool.check_in(conn, &lease);
                     return Err(error);
@@ -603,7 +613,7 @@ impl Database for Redis {
                 .arg(key)
                 .arg(data)
                 .arg("EX")
-                .arg(updated.expiration)
+                .arg(expiration)
                 .query_async(&mut conn)
                 .await;
             let exec = match exec {

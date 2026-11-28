@@ -2,6 +2,7 @@
 //! backends but cannot be selected through configuration.
 
 use super::{Authorize, Database, DbError, Secret, UpdateFn, require_lifetime};
+use crate::util::lock;
 use async_trait::async_trait;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -36,7 +37,7 @@ impl MemoryDb {
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(|e| e.into_inner())
+        lock(&self.state)
     }
 
     fn snapshot(&self, key: &str) -> Result<Item, DbError> {
@@ -96,6 +97,19 @@ impl Database for MemoryDb {
         require_lifetime(secret)?;
         Self::store(&mut self.lock(), key, secret.clone());
         Ok(())
+    }
+
+    async fn create(&self, key: &str, secret: &Secret) -> Result<bool, DbError> {
+        require_lifetime(secret)?;
+        let mut state = self.lock();
+        let live = state
+            .items
+            .get(key)
+            .is_some_and(|item| item.expires > Instant::now());
+        if !live {
+            Self::store(&mut state, key, secret.clone());
+        }
+        Ok(!live)
     }
 
     async fn delete(&self, key: &str) -> Result<bool, DbError> {

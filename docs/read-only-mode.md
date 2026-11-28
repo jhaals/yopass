@@ -65,23 +65,26 @@ services:
     ports:
       - "127.0.0.1:1337:1337"  # accessible only from localhost / VPN
     environment:
-      MEMCACHED: memcached:11211
+      DATABASE: redis
+      REDIS: redis://valkey:6379/0
       PUBLIC_URL: https://yopass.example.com  # links point at the public instance
     depends_on:
-      - memcached
+      - valkey
 
   yopass-public:
     image: jhaals/yopass:latest
     ports:
       - "0.0.0.0:1338:1337"    # public-facing
     environment:
-      MEMCACHED: memcached:11211
+      DATABASE: redis
+      REDIS: redis://valkey:6379/0
       READ_ONLY: "true"
     depends_on:
-      - memcached
+      - valkey
 
-  memcached:
-    image: memcached
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: valkey-server --save "" --appendonly no
 ```
 
 Point your internet-facing reverse proxy to the `yopass-public` container and restrict `yopass-internal` to your internal network.
@@ -100,12 +103,13 @@ yopass-server \
   --oidc-client-id     "..." \
   --oidc-client-secret "..." \
   --oidc-redirect-url  "https://internal.example.com/auth/callback" \
-  --require-auth
+  --require-auth \
+  --database redis --redis redis://valkey:6379/0
 
 # Public instance — read-only, no authentication
 yopass-server \
   --read-only \
-  --memcached memcached:11211
+  --database redis --redis redis://valkey:6379/0
 ```
 
 The `--frontend-url` flag is used when the internal (creator) instance is at a different URL than the OIDC redirect target. After a successful sign-in, the user is redirected to `--frontend-url` + `/`:
@@ -129,7 +133,8 @@ services:
     ports:
       - "127.0.0.1:1337:1337"
     environment:
-      MEMCACHED: memcached:11211
+      DATABASE: redis
+      REDIS: redis://valkey:6379/0
       LICENSE_KEY: your-license-key
       OIDC_ISSUER: https://accounts.google.com
       OIDC_CLIENT_ID: "123456789-abc.apps.googleusercontent.com"
@@ -139,20 +144,22 @@ services:
       OIDC_ALLOWED_DOMAINS: example.com
       PUBLIC_URL: https://yopass.example.com
     depends_on:
-      - memcached
+      - valkey
 
   yopass-public:
     image: jhaals/yopass:latest
     ports:
       - "0.0.0.0:1338:1337"
     environment:
-      MEMCACHED: memcached:11211
+      DATABASE: redis
+      REDIS: redis://valkey:6379/0
       READ_ONLY: "true"
     depends_on:
-      - memcached
+      - valkey
 
-  memcached:
-    image: memcached
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: valkey-server --save "" --appendonly no
 ```
 
 ---
@@ -172,4 +179,5 @@ services:
 
 - `--read-only` and `--require-auth` can coexist on the same instance but that combination is rarely useful — `--require-auth` gates creation, and `--read-only` removes creation entirely.
 - Deletion of one-time secrets happens automatically via `DELETE /secret/{key}` when a recipient opens a secret. This endpoint remains active in read-only mode intentionally.
+- [Restricted secrets](restricted-recipients#split-deployments) open on the public instance only when it has OIDC configured with the same `--oidc-session-key`. For [emailed codes](restricted-recipients#emailed-codes), the public instance also needs `--restricted-recipients`, `--recipient-email-code` and SMTP.
 - If you use a CDN or caching layer in front of the public instance, ensure the secret retrieval endpoints (`GET /secret/*`, `GET /file/*`) are not cached — secrets are consumed on first read.

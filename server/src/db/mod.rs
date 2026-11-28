@@ -30,6 +30,9 @@ pub struct Secret {
     pub one_time: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub require_auth: bool,
+    /// Who may open a restricted secret, sealed to this record. Never sent to clients.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub restriction: Option<String>,
 }
 
 fn is_zero(value: &i32) -> bool {
@@ -42,6 +45,7 @@ impl std::fmt::Debug for Secret {
             .field("expiration", &self.expiration)
             .field("one_time", &self.one_time)
             .field("require_auth", &self.require_auth)
+            .field("restricted", &self.restriction.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -56,6 +60,10 @@ pub enum Abort {
     KeyRotated,
     AlreadyFulfilled,
     InvalidToken,
+    /// A restricted secret and nobody signed in.
+    RecipientRequired,
+    /// A restricted secret and the identity is neither its recipient nor its creator.
+    NotRecipient,
     Unchanged,
     Stale,
 }
@@ -70,6 +78,12 @@ pub enum DbError {
     /// Anything else, meaning "unreachable", not "gone".
     #[error("{0}")]
     Backend(String),
+}
+
+impl From<serde_json::Error> for DbError {
+    fn from(error: serde_json::Error) -> Self {
+        Self::Backend(error.to_string())
+    }
 }
 
 pub type Authorize<'a> = dyn Fn(&Secret) -> Result<(), Abort> + Send + Sync + 'a;
@@ -94,6 +108,10 @@ pub trait Database: Send + Sync + 'static {
     /// callers must never send it again: a delayed copy could restore a value
     /// after it was claimed.
     async fn put(&self, key: &str, secret: &Secret) -> Result<(), DbError>;
+
+    /// `put`, but only when nothing is stored under `key`: atomically, so of
+    /// racing callers exactly one gets `Ok(true)`. The same caveat on errors applies.
+    async fn create(&self, key: &str, secret: &Secret) -> Result<bool, DbError>;
 
     /// Returns whether a value was removed.
     async fn delete(&self, key: &str) -> Result<bool, DbError>;
@@ -125,7 +143,7 @@ pub(crate) fn require_lifetime(secret: &Secret) -> Result<(), DbError> {
 /// The margin covers escaped newlines, one per 64-column line of an armored message.
 pub(crate) fn encode(secret: &Secret) -> Result<String, DbError> {
     let mut json = Vec::with_capacity(secret.message.len() + secret.message.len() / 32 + 128);
-    serde_json::to_writer(&mut json, secret).map_err(|e| DbError::Backend(e.to_string()))?;
+    serde_json::to_writer(&mut json, secret)?;
     String::from_utf8(json).map_err(|e| DbError::Backend(e.to_string()))
 }
 
@@ -136,6 +154,12 @@ pub(crate) fn decode(value: &[u8]) -> Result<Secret, DbError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_json_error_is_a_backend_error() {
+        let error = serde_json::from_str::<Secret>("{").unwrap_err();
+        assert!(matches!(DbError::from(error), DbError::Backend(_)));
+    }
 
     #[test]
     fn an_armored_message_encodes_without_reallocating() {
@@ -159,6 +183,7 @@ mod tests {
             message: "m".into(),
             one_time: true,
             require_auth: false,
+            restriction: None,
         };
         assert_eq!(
             serde_json::to_string(&secret).unwrap(),
