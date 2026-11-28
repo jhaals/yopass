@@ -224,17 +224,15 @@ pub async fn create_request(state: AppState, request: Request) -> Response {
         notify,
         ..SecretRequest::default()
     };
-    let stored = match serde_json::to_string(&record) {
-        Ok(message) => {
-            let secret = Secret {
-                message,
-                expiration: body.expiration,
-                ..Secret::default()
-            };
-            app.db.put(&db_key(&id), &secret).await
-        }
-        Err(error) => Err(error.into()),
-    };
+    let stored = async {
+        let secret = Secret {
+            message: serde_json::to_string(&record)?,
+            expiration: body.expiration,
+            ..Secret::default()
+        };
+        app.db.put(&db_key(&id), &secret).await
+    }
+    .await;
     if let Err(error) = stored {
         tracing::error!(
             error = redact_error(&error, &id),

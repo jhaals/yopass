@@ -156,6 +156,12 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_json_error_is_a_backend_error() {
+        let error = serde_json::from_str::<Secret>("{").unwrap_err();
+        assert!(matches!(DbError::from(error), DbError::Backend(_)));
+    }
+
+    #[test]
     fn an_armored_message_encodes_without_reallocating() {
         let line = "a".repeat(64) + "\n";
         let message = line.repeat(1000);
