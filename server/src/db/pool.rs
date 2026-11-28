@@ -2,6 +2,7 @@
 //! explicit `check_in`, so anything that failed, timed out or holds server-side
 //! state is closed by simply being dropped.
 
+use crate::util::lock;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -41,7 +42,7 @@ impl<T> Pool<T> {
             .await
             .map_err(|_| "timed out waiting for a database connection")?
             .map_err(|_| "database connection pool closed")?;
-        let mut idle = self.idle.lock().unwrap_or_else(|e| e.into_inner());
+        let mut idle = lock(&self.idle);
         let lease = Lease {
             _permit: permit,
             epoch: self.epoch.load(Ordering::SeqCst),
@@ -53,7 +54,7 @@ impl<T> Pool<T> {
     /// Returns a connection for reuse, unless the pool was cleared since it
     /// was checked out.
     pub(super) fn check_in(&self, conn: T, lease: &Lease<'_>) {
-        let mut idle = self.idle.lock().unwrap_or_else(|e| e.into_inner());
+        let mut idle = lock(&self.idle);
         if lease.epoch == self.epoch.load(Ordering::SeqCst) {
             idle.push((conn, Instant::now()));
         }
@@ -66,7 +67,7 @@ impl<T> Pool<T> {
 
     /// Drops every idle connection, and every busy one when it comes back.
     pub(super) fn clear(&self) {
-        let mut idle = self.idle.lock().unwrap_or_else(|e| e.into_inner());
+        let mut idle = lock(&self.idle);
         self.epoch.fetch_add(1, Ordering::SeqCst);
         idle.clear();
     }

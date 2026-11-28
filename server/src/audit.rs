@@ -3,7 +3,7 @@
 //! would let someone hide secret reads by generating noise.
 
 use crate::auth::Session;
-use crate::util::redact_secret_id;
+use crate::util::{lock, redact_secret_id};
 use serde::Serialize;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
@@ -81,7 +81,7 @@ impl AuditLogger {
             return;
         };
         line.push(b'\n');
-        let mut output = self.output.lock().unwrap_or_else(|e| e.into_inner());
+        let mut output = lock(&self.output);
         // One write call per record keeps lines whole in an O_APPEND file.
         if let Err(error) = output.write_all(&line).and_then(|()| output.flush()) {
             tracing::error!(error = %error, "failed to write audit event");

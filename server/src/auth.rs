@@ -4,7 +4,8 @@ use crate::app::App;
 use crate::audit::{Auditor, Fields};
 use crate::db::{Abort, Secret};
 use crate::handlers::{
-    Key as PathKey, client_ip, found, is_secure, json_error, json_ok, no_store, request_host,
+    Key as PathKey, auditor, client_ip, found, is_secure, json_error, json_ok, no_store,
+    request_host,
 };
 use crate::lifecycle::Kind;
 use crate::util::{constant_time_digest_eq, now_unix, random_hex, random_key, random_nonce};
@@ -1287,8 +1288,7 @@ pub async fn callback(
     query: Result<Query<CallbackParams>, QueryRejection>,
     parts: Parts,
 ) -> Response {
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "auth.callback_failed", ip, None);
+    let mut audit = auditor(&app, &parts, "auth.callback_failed", None);
     let reject = |audit: &Auditor| {
         audit.denied("OIDC callback rejected before userinfo");
         json_error(StatusCode::UNAUTHORIZED, "Invalid OIDC response")

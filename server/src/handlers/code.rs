@@ -1,8 +1,8 @@
 //! Emailed one-time codes for restricted recipients: asking for a code, and
 //! trading it for a short grant to open that one secret.
 
-use super::{AppState, BodyError, Key, client_ip, json_error, json_ok, no_store, read_body};
-use crate::audit::Auditor;
+use super::{AppState, Key, auditor, db_unavailable, json_error, json_ok, no_store, read_json};
+use crate::app::App;
 use crate::codes::{self, Requested, Verified};
 use crate::lifecycle::Kind;
 use axum::extract::Request;
@@ -40,8 +40,8 @@ fn route(kind: Kind, key: &str) -> String {
 }
 
 async fn body<T: for<'de> Deserialize<'de>>(
+    app: &App,
     request: Request,
-    timeout: Option<std::time::Duration>,
 ) -> Result<(axum::http::request::Parts, T), Response> {
     let (parts, body) = request.into_parts();
     // A cross-site form can only send form or plain-text bodies; JSON needs
@@ -58,17 +58,9 @@ async fn body<T: for<'de> Deserialize<'de>>(
             "Content-Type must be application/json",
         ));
     }
-    let data = read_body(body, BODY_LIMIT, timeout)
+    let value = read_json(app, body, BODY_LIMIT)
         .await
-        .map_err(|error| match error {
-            BodyError::TooLarge => {
-                json_error(StatusCode::PAYLOAD_TOO_LARGE, "Request body too large")
-            }
-            BodyError::TimedOut => json_error(StatusCode::REQUEST_TIMEOUT, "Request timed out"),
-            BodyError::Read => json_error(StatusCode::BAD_REQUEST, "Unable to parse json"),
-        })?;
-    let value = serde_json::from_slice(&data)
-        .map_err(|_| json_error(StatusCode::BAD_REQUEST, "Unable to parse json"))?;
+        .map_err(|error| error.response())?;
     Ok((parts, value))
 }
 
@@ -78,12 +70,11 @@ async fn request_code(state: AppState, key: String, request: Request, kind: Kind
         email: String,
     }
     let app = state.0;
-    let (parts, Body { email }) = match body(request, app.settings.request_timeout).await {
+    let (parts, Body { email }) = match body(&app, request).await {
         Ok(parsed) => parsed,
         Err(response) => return response,
     };
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), events(kind).0, ip, None);
+    let mut audit = auditor(&app, &parts, events(kind).0, None);
     audit.set_secret_id(&key);
     match codes::request(&app, kind, &key, &email).await {
         Requested::Sent => audit.success(Default::default()),
@@ -109,13 +100,12 @@ async fn verify_code(state: AppState, key: String, request: Request, kind: Kind)
         code: String,
     }
     let app = state.0;
-    let (parts, Body { email, code }) = match body(request, app.settings.request_timeout).await {
+    let (parts, Body { email, code }) = match body(&app, request).await {
         Ok(parsed) => parsed,
         Err(response) => return response,
     };
     let (_, verified_event, failed_event) = events(kind);
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), failed_event, ip, None);
+    let mut audit = auditor(&app, &parts, failed_event, None);
     audit.set_secret_id(&key);
     let email = match codes::verify(&app, kind, &key, &email, code.trim()).await {
         Verified::Granted(email) => email,
@@ -129,10 +119,7 @@ async fn verify_code(state: AppState, key: String, request: Request, kind: Kind)
         }
         Verified::DbUnavailable => {
             audit.failure("database unavailable");
-            return json_error(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "Database temporarily unavailable",
-            );
+            return db_unavailable();
         }
     };
     let mut audit = audit.with_event(verified_event);

@@ -6,7 +6,7 @@ use crate::app::{App, RECEIPT_KEY_PREFIX, STREAM_KEY_PREFIX};
 use crate::auth::{Recipients, Session};
 use crate::db::{Abort, DbError, Secret};
 use crate::files::{ByteStream, FileError, is_too_large};
-use crate::util::{generate_token, now_unix, redact_error, redact_secret_id, seconds_until};
+use crate::util::{generate_token, lock, now_unix, redact_error, redact_secret_id, seconds_until};
 use crate::webhook::{KIND_FILE, KIND_SECRET};
 use bytes::Bytes;
 use futures_util::Stream;
@@ -202,6 +202,10 @@ fn is_zero(value: &i64) -> bool {
     *value == 0
 }
 
+fn receipt_key(id: &str) -> String {
+    format!("{RECEIPT_KEY_PREFIX}{id}")
+}
+
 fn parse_receipt(record: &Secret) -> Option<Receipt> {
     serde_json::from_str::<Receipt>(&record.message)
         .ok()
@@ -233,15 +237,13 @@ async fn create_receipt(
         viewer: None,
         access_method: None,
     };
-    let message = serde_json::to_string(&receipt).map_err(|e| DbError::Backend(e.to_string()))?;
+    let message = serde_json::to_string(&receipt)?;
     let record = Secret {
         message,
         expiration: ttl.min(i64::from(i32::MAX)) as i32,
         ..Secret::default()
     };
-    app.db
-        .put(&format!("{RECEIPT_KEY_PREFIX}{id}"), &record)
-        .await?;
+    app.db.put(&receipt_key(id), &record).await?;
     Ok(token)
 }
 
@@ -256,7 +258,7 @@ async fn mark_receipt_viewed(
     let viewed = Mutex::new(None);
     let result = app
         .db
-        .update(&format!("{RECEIPT_KEY_PREFIX}{id}"), &|record| {
+        .update(&receipt_key(id), &|record| {
             let unchanged = || DbError::Aborted(Abort::Unchanged);
             let mut receipt = parse_receipt(&record).ok_or_else(unchanged)?;
             // Computed once: a zero would persist an expired receipt forever.
@@ -271,10 +273,9 @@ async fn mark_receipt_viewed(
                 receipt.access_method = Some(viewer.access_method.into());
             }
             let notify = receipt.notify.take();
-            let message =
-                serde_json::to_string(&receipt).map_err(|e| DbError::Backend(e.to_string()))?;
+            let message = serde_json::to_string(&receipt)?;
             receipt.notify = notify;
-            *viewed.lock().unwrap_or_else(|e| e.into_inner()) = Some(receipt);
+            *lock(&viewed) = Some(receipt);
             Ok(Secret {
                 message,
                 expiration: ttl,
@@ -294,7 +295,7 @@ pub(crate) struct ReceiptLookupFailed;
 
 /// The unexpired receipt of a secret, if it has one.
 pub(crate) async fn receipt(app: &App, id: &str) -> Result<Option<Receipt>, ReceiptLookupFailed> {
-    match app.db.status(&format!("{RECEIPT_KEY_PREFIX}{id}")).await {
+    match app.db.status(&receipt_key(id)).await {
         Ok(record) => Ok(parse_receipt(&record).filter(|r| seconds_until(r.expires_at) > 0)),
         Err(DbError::NotFound) => Ok(None),
         Err(error) => {
