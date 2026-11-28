@@ -89,6 +89,13 @@ it('offers the email option with its label field and hint once ticked', () => {
   act(() => root.render(<Form />));
   const checkbox = notifyCheckbox();
   expect(checkbox?.checked).toBe(false);
+  // The tile names the checkbox by its label and describes it by its hint.
+  function text(attr: string) {
+    return host.querySelector(`#${CSS.escape(checkbox!.getAttribute(attr)!)}`)
+      ?.textContent;
+  }
+  expect(text('aria-labelledby')).toBe('create.inputEmailNotifyLabel');
+  expect(text('aria-describedby')).toBe('create.inputEmailNotifyHint');
   expect(host.querySelector('#emailLabel')).toBeNull();
   expect(form.emailNotify.enabled).toBe(false);
 

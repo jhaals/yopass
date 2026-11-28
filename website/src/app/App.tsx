@@ -103,87 +103,90 @@ export default function App() {
       <HashRouter>
         <Navbar />
 
-        {/* Main Content */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-3xl mx-auto mb-auto px-4 py-12 sm:py-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <div className="card bg-base-100 border border-base-300">
-            <div className="card-body p-6 sm:p-10">
-              <Routes>
-                <Route
-                  path="/"
-                  element={
-                    <>
-                      {loginAlert}
-                      {READ_ONLY ? (
-                        <ReadOnlyLanding />
-                      ) : needsLogin ? (
-                        <LoginRequired />
-                      ) : (
-                        <CreateSecret />
-                      )}
-                    </>
-                  }
-                />
-                {READ_ONLY ? (
-                  <Route path="/upload" element={<ReadOnlyLanding />} />
-                ) : needsLogin ? (
-                  <Route path="/upload" element={<LoginRequired />} />
-                ) : (
-                  !DISABLE_UPLOAD && (
-                    <Route path="/upload" element={<StreamingUpload />} />
-                  )
-                )}
-                {(SECRET_REQUESTS || SECRET_REQUESTS_DRAINING) && (
-                  <>
-                    {/* An expired license blocks new requests; a link to the
-                        form shows the list and its notice instead. */}
-                    <Route
-                      path="/request"
-                      element={
-                        needsLoginAll || (SECRET_REQUESTS && needsLogin) ? (
-                          <LoginRequired />
-                        ) : !SECRET_REQUESTS ? (
-                          <RequestList onReveal={reveal} />
-                        ) : (
-                          <CreateRequest />
-                        )
-                      }
-                    />
-                    <Route
-                      path="/requests"
-                      element={
-                        needsLoginAll ? (
-                          <LoginRequired />
-                        ) : (
-                          <RequestList onReveal={reveal} />
-                        )
-                      }
-                    />
-                    <Route path="/r/:key" element={<ProvideSecret />} />
-                    <Route path="/r/:key/:fp" element={<ProvideSecret />} />
-                  </>
-                )}
-                {READ_RECEIPTS && (
+        <div className="relative mb-auto">
+          <div className="page-backdrop" aria-hidden="true" />
+          {/* Main Content */}
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="relative w-full max-w-4xl mx-auto px-4 py-12 sm:py-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <div className="card bg-base-100 border border-base-300 shadow-2xl">
+              <div className="card-body p-6 sm:p-10">
+                <Routes>
                   <Route
-                    path="/receipts"
+                    path="/"
                     element={
-                      needsLoginAll ? <LoginRequired /> : <ReceiptList />
+                      <>
+                        {loginAlert}
+                        {READ_ONLY ? (
+                          <ReadOnlyLanding />
+                        ) : needsLogin ? (
+                          <LoginRequired />
+                        ) : (
+                          <CreateSecret />
+                        )}
+                      </>
                     }
                   />
-                )}
-                <Route
-                  path="/:format/:key/:password"
-                  element={<Prefetcher />}
-                />
-                <Route path="/:format/:key" element={<Prefetcher />} />
-              </Routes>
+                  {READ_ONLY ? (
+                    <Route path="/upload" element={<ReadOnlyLanding />} />
+                  ) : needsLogin ? (
+                    <Route path="/upload" element={<LoginRequired />} />
+                  ) : (
+                    !DISABLE_UPLOAD && (
+                      <Route path="/upload" element={<StreamingUpload />} />
+                    )
+                  )}
+                  {(SECRET_REQUESTS || SECRET_REQUESTS_DRAINING) && (
+                    <>
+                      {/* An expired license blocks new requests; a link to the
+                        form shows the list and its notice instead. */}
+                      <Route
+                        path="/request"
+                        element={
+                          needsLoginAll || (SECRET_REQUESTS && needsLogin) ? (
+                            <LoginRequired />
+                          ) : !SECRET_REQUESTS ? (
+                            <RequestList onReveal={reveal} />
+                          ) : (
+                            <CreateRequest />
+                          )
+                        }
+                      />
+                      <Route
+                        path="/requests"
+                        element={
+                          needsLoginAll ? (
+                            <LoginRequired />
+                          ) : (
+                            <RequestList onReveal={reveal} />
+                          )
+                        }
+                      />
+                      <Route path="/r/:key" element={<ProvideSecret />} />
+                      <Route path="/r/:key/:fp" element={<ProvideSecret />} />
+                    </>
+                  )}
+                  {READ_RECEIPTS && (
+                    <Route
+                      path="/receipts"
+                      element={
+                        needsLoginAll ? <LoginRequired /> : <ReceiptList />
+                      }
+                    />
+                  )}
+                  <Route
+                    path="/:format/:key/:password"
+                    element={<Prefetcher />}
+                  />
+                  <Route path="/:format/:key" element={<Prefetcher />} />
+                </Routes>
+              </div>
             </div>
-          </div>
-          <FeaturesSection />
-        </main>
+            <FeaturesSection />
+          </main>
+        </div>
         {revealed && (
           <RevealSecretModal
             key={revealed.id}

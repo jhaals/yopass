@@ -47,7 +47,9 @@ yopass-server \
   --theme-dark    "business"
 ```
 
-Defaults are `emerald` (light) and `dim` (dark).
+Defaults are `light` and `dark`. On these two themes Yopass uses its own green as the primary colour, unless a custom theme sets `--color-primary`.
+
+Earlier versions defaulted to `emerald` and `dim`. To keep that look, including under an existing custom theme, set `--theme-light emerald --theme-dark dim`.
 
 To hide the theme switch and keep a fixed appearance, set `--no-theme-switcher`
 (or `NO_THEME_SWITCHER=true`). This always uses `THEME_LIGHT` and

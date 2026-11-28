@@ -181,6 +181,34 @@ test.describe('Settings menu', () => {
     expect(bg).not.toMatch(/#fff|white|oklch\(1 0 0\)|rgb\(255, 255, 255\)/i);
   });
 
+  test('brand primary yields to a custom primary on the default theme', async ({
+    page,
+  }) => {
+    function primaryContent() {
+      return page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--color-primary-content')
+          .trim(),
+      );
+    }
+    await mockAPI.mockConfigEndpoint({
+      THEME_LIGHT: 'light',
+      THEME_DARK: 'dark',
+    });
+    await open(page);
+    expect(await primaryContent()).toBe('#04261a');
+
+    // With only a primary set, its text colour must come from the base theme
+    // again, not from the brand override.
+    await mockAPI.mockConfigEndpoint({
+      THEME_LIGHT: 'light',
+      THEME_DARK: 'dark',
+      THEME_CUSTOM_LIGHT: { '--color-primary': 'oklch(55% 0.2 250)' },
+    });
+    await open(page);
+    expect(await primaryContent()).not.toBe('#04261a');
+  });
+
   test('date format toggle shows a live preview', async ({ page }) => {
     await mockAPI.mockConfigEndpoint();
     await open(page);

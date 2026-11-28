@@ -188,7 +188,7 @@ export default function CreateSecret() {
             id="secret"
             dir="ltr"
             {...register('secret')}
-            className="content-input textarea textarea-bordered w-full min-h-[140px] text-base p-4 resize-y focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
+            className="content-input textarea textarea-bordered w-full min-h-[140px] font-mono text-base p-4 resize-y focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
             placeholder={t('create.inputSecretPlaceholder')}
             rows={4}
           />
