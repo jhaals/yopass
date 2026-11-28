@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Verificatie vereist om te openen",
     "inputReadReceiptLabel": "Leesbevestiging (volg wanneer het geheim wordt geopend)",
     "inputEmailNotifyLabel": "E-mail mij wanneer het geheim wordt geopend",
+    "inputOneTimeHint": "Wordt verwijderd zodra het is geopend",
+    "inputGenerateKeyHint": "Er wordt automatisch een sterke sleutel gemaakt",
+    "inputRequireAuthHint": "Alleen ingelogde personen kunnen het openen",
+    "inputReadReceiptHint": "De bevestiging wordt alleen in deze browser opgeslagen",
+    "inputEmailNotifyHint": "Naar het adres van het ingelogde account",
     "inputEmailLabelLabel": "Label in de e-mail (optioneel)",
     "inputEmailLabelHint": "Het label wordt naar de server gestuurd en in de e-mail getoond. Zet er niet het geheim of iets gevoeligs in."
   },

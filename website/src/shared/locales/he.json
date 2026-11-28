@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "דרישת אימות לפתיחה",
     "inputReadReceiptLabel": "אישור קריאה (מעקב אחר מועד פתיחת הסוד)",
     "inputEmailNotifyLabel": "שלחו לי אימייל כשהסוד נפתח",
+    "inputOneTimeHint": "נמחק מיד עם הפתיחה",
+    "inputGenerateKeyHint": "מפתח חזק נוצר אוטומטית",
+    "inputRequireAuthHint": "רק משתמשים מחוברים יכולים לפתוח",
+    "inputReadReceiptHint": "האישור נשמר בדפדפן זה בלבד",
+    "inputEmailNotifyHint": "לכתובת של החשבון המחובר",
     "inputEmailLabelLabel": "תווית שתוצג באימייל (אופציונלי)",
     "inputEmailLabelHint": "התווית נשלחת לשרת ומוצגת באימייל. אל תכתבו בה את הסוד או מידע רגיש."
   },

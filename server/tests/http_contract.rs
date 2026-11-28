@@ -326,8 +326,8 @@ async fn config_values() {
     assert_eq!(config["MIN_EXPIRATION"], 60);
     assert_eq!(config["MAX_EXPIRATION"], 90 * 86400);
     // Branding needs a license.
-    assert_eq!(config["THEME_LIGHT"], "emerald");
-    assert_eq!(config["THEME_DARK"], "dim");
+    assert_eq!(config["THEME_LIGHT"], "light");
+    assert_eq!(config["THEME_DARK"], "dark");
     assert!(config.get("LOGO_URL").is_none());
     // A read-only instance reports no receipts even with a valid license.
     let read_only = Builder::new()

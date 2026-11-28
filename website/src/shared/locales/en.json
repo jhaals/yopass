@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Require authentication to open",
     "inputReadReceiptLabel": "Read receipt (track when the secret is opened)",
     "inputEmailNotifyLabel": "Email me when the secret is opened",
+    "inputOneTimeHint": "Deleted as soon as it is opened",
+    "inputGenerateKeyHint": "A strong key is created automatically",
+    "inputRequireAuthHint": "Only people who sign in can open it",
+    "inputReadReceiptHint": "The receipt is saved in this browser only",
+    "inputEmailNotifyHint": "Sent to the address you signed in with",
     "inputEmailLabelLabel": "Label shown in the email (optional)",
     "inputEmailLabelHint": "The label is sent to the server and shown in the email. Don't put the secret or anything sensitive in it."
   },

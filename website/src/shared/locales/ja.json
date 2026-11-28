@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "開くには認証が必要",
     "inputReadReceiptLabel": "開封確認(シークレットが開かれたことを確認する)",
     "inputEmailNotifyLabel": "シークレットが開かれたらメールで通知する",
+    "inputOneTimeHint": "開かれるとすぐに削除されます",
+    "inputGenerateKeyHint": "強力なキーが自動的に作成されます",
+    "inputRequireAuthHint": "サインインしたユーザーのみ開けます",
+    "inputReadReceiptHint": "確認はこのブラウザにのみ保存されます",
+    "inputEmailNotifyHint": "サインイン中のアドレスに送信されます",
     "inputEmailLabelLabel": "メールに表示するラベル(任意)",
     "inputEmailLabelHint": "ラベルはサーバーに送信され、メールに表示されます。シークレットや機密情報は入力しないでください。"
   },

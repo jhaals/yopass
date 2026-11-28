@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Açmak için kimlik doğrulaması gereksin",
     "inputReadReceiptLabel": "Okundu bilgisi (sırrın ne zaman açıldığını takip et)",
     "inputEmailNotifyLabel": "Sır açıldığında bana e-posta gönder",
+    "inputOneTimeHint": "Açılır açılmaz silinir",
+    "inputGenerateKeyHint": "Güçlü bir anahtar otomatik oluşturulur",
+    "inputRequireAuthHint": "Yalnızca oturum açanlar açabilir",
+    "inputReadReceiptHint": "Yalnızca bu tarayıcıda saklanır",
+    "inputEmailNotifyHint": "Oturum açtığınız adrese gönderilir",
     "inputEmailLabelLabel": "E-postada gösterilecek etiket (isteğe bağlı)",
     "inputEmailLabelHint": "Etiket sunucuya gönderilir ve e-postada gösterilir. İçine sırrı veya hassas herhangi bir şeyi yazmayın."
   },

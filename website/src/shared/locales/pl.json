@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Wymagaj uwierzytelnienia do otwarcia",
     "inputReadReceiptLabel": "Potwierdzenie odczytu (śledź, kiedy sekret zostanie otwarty)",
     "inputEmailNotifyLabel": "Wyślij mi e-mail, gdy sekret zostanie otwarty",
+    "inputOneTimeHint": "Usuwany zaraz po otwarciu",
+    "inputGenerateKeyHint": "Silny klucz jest tworzony automatycznie",
+    "inputRequireAuthHint": "Otworzyć mogą tylko zalogowane osoby",
+    "inputReadReceiptHint": "Potwierdzenie jest zapisywane tylko w tej przeglądarce",
+    "inputEmailNotifyHint": "Na adres zalogowanego konta",
     "inputEmailLabelLabel": "Etykieta widoczna w e-mailu (opcjonalnie)",
     "inputEmailLabelHint": "Etykieta jest wysyłana na serwer i widoczna w e-mailu. Nie wpisuj w niej sekretu ani niczego poufnego."
   },

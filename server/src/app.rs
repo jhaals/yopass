@@ -34,8 +34,8 @@ pub const REQUEST_KEY_PREFIX: &str = "request/";
 pub const UNLICENSED_MAX_FILE_SIZE: u64 = 1 << 20;
 pub const DEFAULT_MIN_EXPIRATION: i32 = 60;
 pub const DEFAULT_MAX_EXPIRATION: i32 = 90 * 86400;
-pub const DEFAULT_THEME_LIGHT: &str = "emerald";
-pub const DEFAULT_THEME_DARK: &str = "dim";
+pub const DEFAULT_THEME_LIGHT: &str = "light";
+pub const DEFAULT_THEME_DARK: &str = "dark";
 
 /// A trusted proxy address or CIDR block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

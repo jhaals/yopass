@@ -1,4 +1,6 @@
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EyeIcon, FireIcon, KeyIcon, MailIcon, UserIcon } from './icons';
 import type { UseFormRegister, UseFormSetValue } from 'react-hook-form';
 import { ExpirationSelector } from './ExpirationSelector';
 import { useConfig } from '@shared/hooks/useConfig';
@@ -27,6 +29,45 @@ interface SecretOptionsProps<T extends SecretFormFields> {
   emailNotify?: EmailNotifyState;
   expirationLabel?: string;
   expiration: string;
+}
+
+// A checkbox option shown as a selectable tile. Extra props go to the input.
+function OptionTile({
+  icon,
+  label,
+  hint,
+  ...input
+}: {
+  icon: ReactNode;
+  label: string;
+  hint: string;
+} & ComponentProps<'input'>) {
+  const id = useId();
+  return (
+    <label className="relative flex items-center gap-3 sm:block cursor-pointer rounded-box border border-base-300 p-4 transition-colors hover:border-primary/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+      <input
+        type="checkbox"
+        className="checkbox checkbox-primary checkbox-sm absolute top-3 end-3"
+        aria-labelledby={`${id}-label`}
+        aria-describedby={`${id}-hint`}
+        {...input}
+      />
+      <span className="grid place-items-center size-10 rounded-field bg-base-200 text-primary shrink-0 sm:mb-3">
+        {icon}
+      </span>
+      <span className="block pe-6">
+        <span id={`${id}-label`} className="font-medium block">
+          {label}
+        </span>
+        <span
+          id={`${id}-hint`}
+          className="block text-xs text-base-content/60 mt-1"
+        >
+          {hint}
+        </span>
+      </span>
+    </label>
+  );
 }
 
 export function SecretOptions<T extends SecretFormFields>({
@@ -59,71 +100,51 @@ export function SecretOptions<T extends SecretFormFields>({
         legend={expirationLabel}
       />
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-6 grid gap-3 grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {!config?.FORCE_ONETIME_SECRETS && (
-          <label className="cursor-pointer flex items-center space-x-3 p-2 rounded-field hover:bg-base-200 transition-colors">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary"
-              {...register('oneTime')}
-              checked={oneTime}
-              onChange={() => setOneTime(!oneTime)}
-            />
-            <span className="label-text font-medium">
-              {t('create.inputOneTimeLabel')}
-            </span>
-          </label>
-        )}
-        <label className="cursor-pointer flex items-center space-x-3 p-2 rounded-field hover:bg-base-200 transition-colors">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-primary"
-            {...register('generateKey')}
-            checked={generateKey}
-            onChange={() => setGenerateKey(!generateKey)}
+          <OptionTile
+            icon={<FireIcon className="size-5" />}
+            label={t('create.inputOneTimeLabel')}
+            hint={t('create.inputOneTimeHint')}
+            {...register('oneTime')}
+            checked={oneTime}
+            onChange={() => setOneTime(!oneTime)}
           />
-          <span className="label-text font-medium">
-            {t('create.inputGenerateKeyLabel')}
-          </span>
-        </label>
+        )}
+        <OptionTile
+          icon={<KeyIcon className="size-5" />}
+          label={t('create.inputGenerateKeyLabel')}
+          hint={t('create.inputGenerateKeyHint')}
+          {...register('generateKey')}
+          checked={generateKey}
+          onChange={() => setGenerateKey(!generateKey)}
+        />
         {config?.OIDC_ENABLED && (
-          <label className="cursor-pointer flex items-center space-x-3 p-2 rounded-field hover:bg-base-200 transition-colors">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary"
-              checked={requireAuth}
-              onChange={() => setRequireAuth(!requireAuth)}
-            />
-            <span className="label-text font-medium">
-              {t('create.inputRequireAuthLabel')}
-            </span>
-          </label>
+          <OptionTile
+            icon={<UserIcon className="size-5" />}
+            label={t('create.inputRequireAuthLabel')}
+            hint={t('create.inputRequireAuthHint')}
+            checked={requireAuth}
+            onChange={() => setRequireAuth(!requireAuth)}
+          />
         )}
         {config?.READ_RECEIPTS && setReadReceipt && (
-          <label className="cursor-pointer flex items-center space-x-3 p-2 rounded-field hover:bg-base-200 transition-colors">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary"
-              checked={readReceipt}
-              onChange={() => setReadReceipt(!readReceipt)}
-            />
-            <span className="label-text font-medium">
-              {t('create.inputReadReceiptLabel')}
-            </span>
-          </label>
+          <OptionTile
+            icon={<EyeIcon className="size-5" />}
+            label={t('create.inputReadReceiptLabel')}
+            hint={t('create.inputReadReceiptHint')}
+            checked={readReceipt}
+            onChange={() => setReadReceipt(!readReceipt)}
+          />
         )}
         {emailNotify?.available && (
-          <label className="cursor-pointer flex items-center space-x-3 p-2 rounded-field hover:bg-base-200 transition-colors">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary"
-              checked={emailNotify.enabled}
-              onChange={() => emailNotify.setEnabled(!emailNotify.enabled)}
-            />
-            <span className="label-text font-medium">
-              {t('create.inputEmailNotifyLabel')}
-            </span>
-          </label>
+          <OptionTile
+            icon={<MailIcon className="size-5" />}
+            label={t('create.inputEmailNotifyLabel')}
+            hint={t('create.inputEmailNotifyHint')}
+            checked={emailNotify.enabled}
+            onChange={() => emailNotify.setEnabled(!emailNotify.enabled)}
+          />
         )}
       </div>
 

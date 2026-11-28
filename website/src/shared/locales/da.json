@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Kræv login for at åbne",
     "inputReadReceiptLabel": "Læsekvittering (følg med i, hvornår hemmeligheden åbnes)",
     "inputEmailNotifyLabel": "Send mig en e-mail, når hemmeligheden åbnes",
+    "inputOneTimeHint": "Slettes, så snart den åbnes",
+    "inputGenerateKeyHint": "En stærk nøgle oprettes automatisk",
+    "inputRequireAuthHint": "Kun personer, der logger ind, kan åbne den",
+    "inputReadReceiptHint": "Kvitteringen gemmes kun i denne browser",
+    "inputEmailNotifyHint": "Sendes til den adresse, du er logget ind med",
     "inputEmailLabelLabel": "Etiket, der vises i e-mailen (valgfrit)",
     "inputEmailLabelHint": "Etiketten sendes til serveren og vises i e-mailen. Skriv ikke hemmeligheden eller andet følsomt i den."
   },

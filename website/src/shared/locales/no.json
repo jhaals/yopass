@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Krever autentisering for å åpne",
     "inputReadReceiptLabel": "Lesekvittering (se når hemmeligheten åpnes)",
     "inputEmailNotifyLabel": "Send meg en e-post når hemmeligheten åpnes",
+    "inputOneTimeHint": "Slettes så snart den åpnes",
+    "inputGenerateKeyHint": "En sterk nøkkel opprettes automatisk",
+    "inputRequireAuthHint": "Bare innloggede personer kan åpne den",
+    "inputReadReceiptHint": "Kvitteringen lagres bare i denne nettleseren",
+    "inputEmailNotifyHint": "Sendes til adressen du er logget inn med",
     "inputEmailLabelLabel": "Etikett som vises i e-posten (valgfritt)",
     "inputEmailLabelHint": "Etiketten sendes til serveren og vises i e-posten. Ikke skriv hemmeligheten eller noe sensitivt i den."
   },

@@ -80,12 +80,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const daisyTheme = mode === 'dark' ? THEME_DARK : THEME_LIGHT;
     document.documentElement.setAttribute('data-theme', daisyTheme);
+    // The brand primary in index.css steps aside for an operator's own, so
+    // their colour keeps the base theme's matching text colour.
+    const custom = mode === 'dark' ? THEME_CUSTOM_DARK : THEME_CUSTOM_LIGHT;
+    document.documentElement.toggleAttribute(
+      'data-custom-primary',
+      !!custom?.['--color-primary'],
+    );
     try {
       if (!NO_THEME_SWITCHER) localStorage.setItem(THEME_STORAGE_KEY, mode);
     } catch {
       void 0;
     }
-  }, [mode, NO_THEME_SWITCHER, THEME_LIGHT, THEME_DARK]);
+  }, [
+    mode,
+    NO_THEME_SWITCHER,
+    THEME_LIGHT,
+    THEME_DARK,
+    THEME_CUSTOM_LIGHT,
+    THEME_CUSTOM_DARK,
+  ]);
 
   useEffect(() => {
     if (APP_NAME) document.title = APP_NAME;
