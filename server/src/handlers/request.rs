@@ -4,8 +4,8 @@
 
 use super::secret::check_expiration_policy;
 use super::{
-    AppState, BodyError, Key, client_ip, gate_session, header_str, json_body_limit, json_error,
-    json_ok, no_store, read_body, seal_notify,
+    AppState, BodyError, Key, auditor, db_unavailable, file_too_large, gate_session, header_str,
+    json_body_limit, json_error, json_ok, no_store, read_json, seal_notify,
 };
 use crate::app::{App, REQUEST_KEY_PREFIX, REQUEST_TOKEN_HEADER};
 use crate::armor::{
@@ -14,7 +14,7 @@ use crate::armor::{
 use crate::audit::{Auditor, Fields};
 use crate::db::{Abort, DbError, Secret};
 use crate::util::{
-    generate_id, generate_token, now_unix, redact_error, seconds_until, token_matches_hash,
+    generate_id, generate_token, lock, now_unix, redact_error, seconds_until, token_matches_hash,
 };
 use axum::extract::Request;
 use axum::http::{HeaderMap, StatusCode, request::Parts};
@@ -80,31 +80,50 @@ fn token_header(headers: &HeaderMap) -> &str {
     header_str(headers, REQUEST_TOKEN_HEADER)
 }
 
+fn not_found(audit: &Auditor, reason: &'static str) -> Response {
+    audit.failure(reason);
+    json_error(StatusCode::NOT_FOUND, "Secret request not found")
+}
+
+fn invalid_token(audit: &Auditor) -> Response {
+    audit.denied("invalid management token");
+    json_error(StatusCode::UNAUTHORIZED, "Invalid request token")
+}
+
+fn already_fulfilled(audit: &Auditor) -> Response {
+    audit.denied("already fulfilled");
+    json_error(
+        StatusCode::CONFLICT,
+        "A secret has already been provided for this request",
+    )
+}
+
+fn invalid_public_key(audit: &Auditor) -> Response {
+    audit.failure("invalid public key");
+    json_error(
+        StatusCode::BAD_REQUEST,
+        "A valid PGP public key is required",
+    )
+}
+
+fn unparsable(audit: &Auditor) -> Response {
+    audit.failure("unable to parse json");
+    BodyError::Read.response()
+}
+
 /// Keeps backend failures distinct from permanently missing requests: telling a
 /// requester their request is gone during an outage would make them discard it.
 async fn require_request(app: &App, id: &str, audit: &Auditor) -> Result<SecretRequest, Response> {
     match app.db.status(&db_key(id)).await {
-        Ok(record) => parse(&record).ok_or_else(|| {
-            audit.failure("not found");
-            json_error(StatusCode::NOT_FOUND, "Secret request not found")
-        }),
-        Err(DbError::NotFound) => {
-            audit.failure("not found");
-            Err(json_error(
-                StatusCode::NOT_FOUND,
-                "Secret request not found",
-            ))
-        }
+        Ok(record) => parse(&record).ok_or_else(|| not_found(audit, "not found")),
+        Err(DbError::NotFound) => Err(not_found(audit, "not found")),
         Err(error) => {
             tracing::error!(
                 error = redact_error(&error, id),
                 "Unable to load secret request"
             );
             audit.failure("database error");
-            Err(json_error(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "Database temporarily unavailable",
-            ))
+            Err(db_unavailable())
         }
     }
 }
@@ -125,8 +144,7 @@ where
             }
             transition(&mut request).map_err(DbError::Aborted)?;
             Ok(Secret {
-                message: serde_json::to_string(&request)
-                    .map_err(|e| DbError::Backend(e.to_string()))?,
+                message: serde_json::to_string(&request)?,
                 expiration: ttl,
                 ..Secret::default()
             })
@@ -138,8 +156,7 @@ pub async fn create_request(state: AppState, request: Request) -> Response {
     let app = state.0;
     let (parts, body) = request.into_parts();
     let session = app.session(&parts).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "request.created", ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, "request.created", session.as_ref());
 
     if !app.secret_requests_enabled() {
         audit.denied("secret requests disabled");
@@ -166,21 +183,12 @@ pub async fn create_request(state: AppState, request: Request) -> Response {
     // A note character is at most 12 bytes JSON-escaped (a surrogate pair).
     let max_note = app.settings.max_request_note_length;
     let limit = (MAX_PUBLIC_KEY_LENGTH + 4096 + 12 * max_note) as u64;
-    let parsed = read_body(body, limit, app.settings.request_timeout)
-        .await
-        .ok()
-        .and_then(|data| serde_json::from_slice::<CreateBody>(&data).ok());
-    let Some(body) = parsed else {
-        audit.failure("unable to parse json");
-        return json_error(StatusCode::BAD_REQUEST, "Unable to parse json");
+    let Ok(body) = read_json::<CreateBody>(&app, body, limit).await else {
+        return unparsable(&audit);
     };
 
     if !is_pgp_public_key(&body.public_key) {
-        audit.failure("invalid public key");
-        return json_error(
-            StatusCode::BAD_REQUEST,
-            "A valid PGP public key is required",
-        );
+        return invalid_public_key(&audit);
     }
     if let Err(response) = check_expiration_policy(&app, body.expiration, &audit) {
         return response;
@@ -216,17 +224,15 @@ pub async fn create_request(state: AppState, request: Request) -> Response {
         notify,
         ..SecretRequest::default()
     };
-    let stored = match serde_json::to_string(&record) {
-        Ok(message) => {
-            let secret = Secret {
-                message,
-                expiration: body.expiration,
-                ..Secret::default()
-            };
-            app.db.put(&db_key(&id), &secret).await
-        }
-        Err(error) => Err(DbError::Backend(error.to_string())),
-    };
+    let stored = async {
+        let secret = Secret {
+            message: serde_json::to_string(&record)?,
+            expiration: body.expiration,
+            ..Secret::default()
+        };
+        app.db.put(&db_key(&id), &secret).await
+    }
+    .await;
     if let Err(error) = stored {
         tracing::error!(
             error = redact_error(&error, &id),
@@ -252,8 +258,7 @@ pub async fn create_request(state: AppState, request: Request) -> Response {
 /// The public view for responders. The ciphertext and token hash stay out.
 pub async fn get_request(state: AppState, Key(id): Key, parts: Parts) -> Response {
     let app = state.0;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "request.viewed", ip, None);
+    let mut audit = auditor(&app, &parts, "request.viewed", None);
     audit.set_secret_id(&id);
     let request = match require_request(&app, &id, &audit).await {
         Ok(request) => request,
@@ -293,8 +298,7 @@ fn fulfill_body_limit(app: &App) -> u64 {
 pub async fn fulfill_request(state: AppState, Key(id): Key, request: Request) -> Response {
     let app = state.0;
     let (parts, body) = request.into_parts();
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "request.fulfilled", ip, None);
+    let mut audit = auditor(&app, &parts, "request.fulfilled", None);
     audit.set_secret_id(&id);
 
     #[derive(Deserialize)]
@@ -306,23 +310,15 @@ pub async fn fulfill_request(state: AppState, Key(id): Key, request: Request) ->
         #[serde(default)]
         kind: String,
     }
-    let data = match read_body(body, fulfill_body_limit(&app), app.settings.request_timeout).await {
-        Ok(data) => data,
-        Err(BodyError::TooLarge) => {
-            audit.failure("request body too large");
-            return json_error(StatusCode::PAYLOAD_TOO_LARGE, "Request body too large");
+    let body: FulfillBody = match read_json(&app, body, fulfill_body_limit(&app)).await {
+        Ok(body) => body,
+        Err(BodyError::Read) => return unparsable(&audit),
+        Err(error) => {
+            if let BodyError::TooLarge = error {
+                audit.failure("request body too large");
+            }
+            return error.response();
         }
-        Err(BodyError::TimedOut) => {
-            return json_error(StatusCode::REQUEST_TIMEOUT, "Request timed out");
-        }
-        Err(BodyError::Read) => {
-            audit.failure("unable to parse json");
-            return json_error(StatusCode::BAD_REQUEST, "Unable to parse json");
-        }
-    };
-    let Ok(body) = serde_json::from_slice::<FulfillBody>(&data) else {
-        audit.failure("unable to parse json");
-        return json_error(StatusCode::BAD_REQUEST, "Unable to parse json");
     };
 
     let kind = kind_or_text(&body.kind);
@@ -344,8 +340,7 @@ pub async fn fulfill_request(state: AppState, Key(id): Key, request: Request) ->
             if body.message.len() as u64
                 > max_armored_file_length(effective_request_file_size(&app))
             {
-                audit.failure("file too large");
-                return json_error(StatusCode::PAYLOAD_TOO_LARGE, "File too large");
+                return file_too_large(&audit);
             }
         }
         _ => {
@@ -372,24 +367,16 @@ pub async fn fulfill_request(state: AppState, Key(id): Key, request: Request) ->
         request.secret.clone_from(&body.message);
         request.note.clear(); // only useful while pending; stop exposing it to link holders
         request.kind = kind.to_owned();
-        *notify.lock().unwrap_or_else(|e| e.into_inner()) =
-            (request.notify.take(), request.created_at);
+        *lock(&notify) = (request.notify.take(), request.created_at);
         Ok(())
     })
     .await;
     match updated {
         Ok(()) => {}
         Err(DbError::NotFound | DbError::Aborted(Abort::InvalidRecord)) => {
-            audit.failure("not found");
-            return json_error(StatusCode::NOT_FOUND, "Secret request not found");
+            return not_found(&audit, "not found");
         }
-        Err(DbError::Aborted(Abort::AlreadyFulfilled)) => {
-            audit.denied("already fulfilled");
-            return json_error(
-                StatusCode::CONFLICT,
-                "A secret has already been provided for this request",
-            );
-        }
+        Err(DbError::Aborted(Abort::AlreadyFulfilled)) => return already_fulfilled(&audit),
         Err(DbError::Aborted(Abort::KeyRotated)) => {
             audit.denied("request key changed");
             return json_error(
@@ -426,11 +413,10 @@ pub async fn fulfill_request(state: AppState, Key(id): Key, request: Request) ->
 /// Returns the ciphertext to the requester and deletes the request.
 pub async fn fetch_request_secret(state: AppState, Key(id): Key, parts: Parts) -> Response {
     let app = state.0;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(
-        app.audit(),
+    let mut audit = auditor(
+        &app,
+        &parts,
         "request.secret_accessed",
-        ip,
         gate_session(&parts),
     );
     audit.set_secret_id(&id);
@@ -440,11 +426,7 @@ pub async fn fetch_request_secret(state: AppState, Key(id): Key, parts: Parts) -
         Err(response) => return no_store(response),
     };
     if !token_matches_hash(token_header(&parts.headers), &request.token_hash) {
-        audit.denied("invalid management token");
-        return no_store(json_error(
-            StatusCode::UNAUTHORIZED,
-            "Invalid request token",
-        ));
+        return no_store(invalid_token(&audit));
     }
     if request.state != STATE_FULFILLED {
         audit.failure("no secret provided yet");
@@ -469,11 +451,7 @@ pub async fn fetch_request_secret(state: AppState, Key(id): Key, parts: Parts) -
     match claimed {
         Ok(()) => {}
         Err(DbError::NotFound | DbError::Aborted(_)) => {
-            audit.failure("already claimed");
-            return no_store(json_error(
-                StatusCode::NOT_FOUND,
-                "Secret request not found",
-            ));
+            return no_store(not_found(&audit, "already claimed"));
         }
         Err(error) => {
             tracing::error!(
@@ -501,8 +479,7 @@ pub async fn fetch_request_secret(state: AppState, Key(id): Key, parts: Parts) -
 /// Deletes a request. Requires the management token.
 pub async fn revoke_request(state: AppState, Key(id): Key, parts: Parts) -> Response {
     let app = state.0;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "request.revoked", ip, gate_session(&parts));
+    let mut audit = auditor(&app, &parts, "request.revoked", gate_session(&parts));
     audit.set_secret_id(&id);
 
     let request = match require_request(&app, &id, &audit).await {
@@ -510,8 +487,7 @@ pub async fn revoke_request(state: AppState, Key(id): Key, parts: Parts) -> Resp
         Err(response) => return response,
     };
     if !token_matches_hash(token_header(&parts.headers), &request.token_hash) {
-        audit.denied("invalid management token");
-        return json_error(StatusCode::UNAUTHORIZED, "Invalid request token");
+        return invalid_token(&audit);
     }
     if app.db.delete(&db_key(&id)).await.is_err() {
         audit.failure("database error");
@@ -532,8 +508,7 @@ pub async fn revoke_request(state: AppState, Key(id): Key, parts: Parts) -> Resp
 pub async fn rotate_request_key(state: AppState, Key(id): Key, request: Request) -> Response {
     let app = state.0;
     let (parts, body) = request.into_parts();
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "request.key_rotated", ip, gate_session(&parts));
+    let mut audit = auditor(&app, &parts, "request.key_rotated", gate_session(&parts));
     audit.set_secret_id(&id);
 
     #[derive(Deserialize)]
@@ -542,20 +517,11 @@ pub async fn rotate_request_key(state: AppState, Key(id): Key, request: Request)
         public_key: String,
     }
     let limit = (MAX_PUBLIC_KEY_LENGTH + 4096) as u64;
-    let parsed = read_body(body, limit, app.settings.request_timeout)
-        .await
-        .ok()
-        .and_then(|data| serde_json::from_slice::<RotateBody>(&data).ok());
-    let Some(body) = parsed else {
-        audit.failure("unable to parse json");
-        return json_error(StatusCode::BAD_REQUEST, "Unable to parse json");
+    let Ok(body) = read_json::<RotateBody>(&app, body, limit).await else {
+        return unparsable(&audit);
     };
     if !is_pgp_public_key(&body.public_key) {
-        audit.failure("invalid public key");
-        return json_error(
-            StatusCode::BAD_REQUEST,
-            "A valid PGP public key is required",
-        );
+        return invalid_public_key(&audit);
     }
 
     let token = token_header(&parts.headers);
@@ -574,20 +540,10 @@ pub async fn rotate_request_key(state: AppState, Key(id): Key, request: Request)
     match updated {
         Ok(()) => {}
         Err(DbError::NotFound | DbError::Aborted(Abort::InvalidRecord)) => {
-            audit.failure("not found");
-            return json_error(StatusCode::NOT_FOUND, "Secret request not found");
+            return not_found(&audit, "not found");
         }
-        Err(DbError::Aborted(Abort::InvalidToken)) => {
-            audit.denied("invalid management token");
-            return json_error(StatusCode::UNAUTHORIZED, "Invalid request token");
-        }
-        Err(DbError::Aborted(Abort::AlreadyFulfilled)) => {
-            audit.denied("already fulfilled");
-            return json_error(
-                StatusCode::CONFLICT,
-                "A secret has already been provided for this request",
-            );
-        }
+        Err(DbError::Aborted(Abort::InvalidToken)) => return invalid_token(&audit),
+        Err(DbError::Aborted(Abort::AlreadyFulfilled)) => return already_fulfilled(&audit),
         Err(error) => {
             tracing::error!(
                 error = redact_error(&error, &id),

@@ -2,19 +2,18 @@
 
 use super::secret::{
     CreationPolicy, access_failure, access_fields, check_creation_policy, delete_entry, new_id,
-    report_view, store_failure,
+    report_created, report_view, store_failure,
 };
 use super::{
-    AppState, Key, client_ip, header_str, json_error, json_error_code, json_ok, limited_stream,
-    no_store, recipient_header, seal_notify, seal_restriction,
+    AppState, Key, auditor, file_too_large, header_str, json_error, json_error_code,
+    limited_stream, no_store, recipient_header, seal_notify, seal_restriction, transfer_timed_out,
 };
 use crate::app::App;
 use crate::armor::is_openpgp_binary;
-use crate::audit::{Auditor, Fields};
+use crate::audit::Auditor;
 use crate::db::Secret;
 use crate::files::{ByteStream, is_too_large};
 use crate::lifecycle::{self, Kind, Track};
-use crate::webhook::KIND_FILE;
 use axum::body::Body;
 use axum::extract::Request;
 use axum::http::header::{self, HeaderValue};
@@ -25,7 +24,6 @@ use futures_util::{Stream, StreamExt, stream};
 use std::io;
 use std::pin::Pin;
 use std::task::{Context, Poll};
-use tokio::time::Instant;
 
 fn header_is_true(headers: &HeaderMap, name: &str) -> bool {
     headers.get(name).is_some_and(|value| value == "true")
@@ -89,8 +87,7 @@ fn upload_policy(
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<u64>().ok());
     if max_size > 0 && declared.is_some_and(|length| length > max_size) {
-        audit.failure("file too large");
-        return Err(json_error(StatusCode::PAYLOAD_TOO_LARGE, "File too large"));
+        return Err(file_too_large(audit));
     }
     Ok((policy, declared))
 }
@@ -100,8 +97,7 @@ pub async fn upload(state: AppState, request: Request) -> Response {
     let app = state.0;
     let (parts, body) = request.into_parts();
     let session = app.session(&parts).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "file.uploaded", ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, "file.uploaded", session.as_ref());
     let (policy, declared) = match upload_policy(&app, &parts.headers, &audit) {
         Ok(checked) => checked,
         Err(response) => return response,
@@ -145,36 +141,27 @@ pub async fn upload(state: AppState, request: Request) -> Response {
     };
     let max_size = app.effective_max_file_size();
     // One deadline for reading the body and committing it, as in the Go server.
-    let deadline = app
-        .settings
-        .file_transfer_timeout
-        .map(|limit| Instant::now() + limit);
+    let deadline = app.transfer_deadline();
     let mut stream = limited_stream(body, max_size, deadline);
 
     // The stream must open with a key packet, before anything touches storage.
+    let not_openpgp = || {
+        audit.failure("not an OpenPGP message");
+        json_error(
+            StatusCode::BAD_REQUEST,
+            "Invalid data: not an OpenPGP message",
+        )
+    };
     let first = loop {
         match stream.next().await {
             Some(Ok(chunk)) if chunk.is_empty() => continue,
             Some(Ok(chunk)) => break chunk,
-            Some(Err(error)) if is_too_large(&error) => {
-                audit.failure("file too large");
-                return json_error(StatusCode::PAYLOAD_TOO_LARGE, "File too large");
-            }
-            _ => {
-                audit.failure("not an OpenPGP message");
-                return json_error(
-                    StatusCode::BAD_REQUEST,
-                    "Invalid data: not an OpenPGP message",
-                );
-            }
+            Some(Err(error)) if is_too_large(&error) => return file_too_large(&audit),
+            _ => return not_openpgp(),
         }
     };
     if !is_openpgp_binary(first[0]) {
-        audit.failure("not an OpenPGP message");
-        return json_error(
-            StatusCode::BAD_REQUEST,
-            "Invalid data: not an OpenPGP message",
-        );
+        return not_openpgp();
     }
     let body: ByteStream =
         Box::pin(stream::once(async move { Ok::<_, io::Error>(first) }).chain(stream));
@@ -185,13 +172,11 @@ pub async fn upload(state: AppState, request: Request) -> Response {
         declared_size: declared,
         deadline,
     };
-    let restricted = restriction.is_some();
-    // A recipient implies sign-in, also for anything reading the flag alone.
-    let require_auth = require_auth || restricted;
     let meta = Secret {
+        // A recipient implies sign-in, also for anything reading the flag alone.
+        require_auth: require_auth || restriction.is_some(),
         expiration,
         one_time,
-        require_auth,
         restriction,
         ..Secret::default()
     };
@@ -207,26 +192,7 @@ pub async fn upload(state: AppState, request: Request) -> Response {
         Ok(token) => token,
         Err(error) => return store_failure(error, &audit),
     };
-    let mut response = serde_json::json!({ "message": key });
-    if let Some(token) = receipt_token {
-        response["receipt_token"] = token.into();
-    }
-    // Confirms the restriction, so a client can tell a server that ignored it.
-    if restricted {
-        response["restricted"] = true.into();
-    }
-
-    audit.success(Fields {
-        one_time: Some(one_time),
-        expiration: Some(expiration),
-        require_auth: Some(require_auth),
-        restricted: Some(restricted),
-        ..Fields::default()
-    });
-    if let Some(webhook) = app.webhook() {
-        webhook.secret_created(&key, KIND_FILE, one_time, expiration);
-    }
-    json_ok(&response)
+    report_created(&app, &audit, &key, Kind::File, &meta, receipt_token)
 }
 
 /// A download body that ends with an error at its deadline, so a stalled
@@ -244,10 +210,7 @@ impl Stream for DownloadStream {
             && deadline.as_mut().poll(cx).is_ready()
         {
             self.deadline = None;
-            return Poll::Ready(Some(Err(io::Error::new(
-                io::ErrorKind::TimedOut,
-                "file transfer timed out",
-            ))));
+            return Poll::Ready(Some(Err(transfer_timed_out())));
         }
         self.inner.as_mut().poll_next(cx)
     }
@@ -257,8 +220,7 @@ impl Stream for DownloadStream {
 pub async fn download(state: AppState, Key(key): Key, parts: Parts) -> Response {
     let app = state.0;
     let session = app.viewer_session(&parts, &Kind::File.db_key(&key)).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "file.downloaded", ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, "file.downloaded", session.as_ref());
     audit.set_secret_id(&key);
 
     let cleanup_audit = audit.clone();
@@ -285,10 +247,7 @@ pub async fn download(state: AppState, Key(key): Key, parts: Parts) -> Response 
         report_view(webhook, &key, Kind::File, &secret, session.as_ref());
     }
 
-    let deadline = app
-        .settings
-        .file_transfer_timeout
-        .map(|limit| Instant::now() + limit);
+    let deadline = app.transfer_deadline();
     let body = Body::from_stream(DownloadStream {
         inner: content,
         deadline: deadline.map(|at| Box::pin(tokio::time::sleep_until(at))),

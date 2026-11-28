@@ -281,6 +281,13 @@ impl App {
             && !self.settings.disable_secret_requests
     }
 
+    /// When a file transfer starting now must be over.
+    pub fn transfer_deadline(&self) -> Option<tokio::time::Instant> {
+        self.settings
+            .file_transfer_timeout
+            .map(|limit| tokio::time::Instant::now() + limit)
+    }
+
     /// Limits only a license permitted fall back when the license expires. A size
     /// of 0 means unlimited, which is one of them.
     pub fn effective_max_file_size(&self) -> u64 {
