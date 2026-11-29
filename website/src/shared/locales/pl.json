@@ -97,8 +97,9 @@
   "result": {
     "title": "Sekret bezpiecznie zapisany",
     "subtitle": "Twój sekret został zaszyfrowany i zapisany. Skopiuj poniższe linki, aby umożliwić dostęp.",
-    "subtitleDownloadOnce": "Sekret można pobrać tylko raz. Nie otwieraj linku samodzielnie. Klucz deszyfrujący najlepiej przesłać osobno.",
-    "reminderTitle": "Pamiętaj",
+    "factExpires": "Zostanie usunięty {{time}}",
+    "factOneTime": "Otwiera się tylko raz, więc nie otwieraj go samodzielnie",
+    "separateDivider": "Lub wyślij link i klucz osobno",
     "rowLabelOneClick": "Link jednorazowy",
     "rowOneClickDescription": "Skopiuj ten link, aby uzyskać bezpośredni dostęp do sekretu",
     "rowLabelShortLink": "Krótki link",

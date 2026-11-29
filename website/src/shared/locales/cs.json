@@ -97,8 +97,9 @@
   "result": {
     "title": "Tajná zpráva bezpečně uložena",
     "subtitle": "Vaše zpráva byla zašifrována a uložena. Níže naleznete odkazy ke sdílení přístupu.",
-    "subtitleDownloadOnce": "Tajnou zprávu lze stáhnout pouze jednou. Odkaz neotevírejte! Ke zvýšení bezpečnosti odešlete dešifrovací klíč jiným kanálem.",
-    "reminderTitle": "Pamatujte",
+    "factExpires": "Bude smazáno {{time}}",
+    "factOneTime": "Otevře se jen jednou, proto jej sami neotvírejte",
+    "separateDivider": "Nebo pošlete odkaz a klíč zvlášť",
     "rowLabelOneClick": "Odkaz na jedno kliknutí",
     "rowOneClickDescription": "Tento odkaz sdílejte pro přímý přístup ke zprávě",
     "rowLabelShortLink": "Krátký odkaz",

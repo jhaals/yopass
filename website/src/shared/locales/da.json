@@ -97,8 +97,9 @@
   "result": {
     "title": "Hemmelighed gemt sikkert",
     "subtitle": "Din hemmelighed er krypteret og gemt. Del disse links for at give adgang.",
-    "subtitleDownloadOnce": "Hemmeligheden kan kun downloades én gang. Åbn derfor ikke selv linket. For ekstra sikkerhed bør dekrypteringsnøglen sendes via en separat kommunikationskanal.",
-    "reminderTitle": "Husk",
+    "factExpires": "Slettes {{time}}",
+    "factOneTime": "Kan kun åbnes én gang, så åbn den ikke selv",
+    "separateDivider": "Eller send link og nøgle hver for sig",
     "rowLabelOneClick": "Link med direkte adgang",
     "rowOneClickDescription": "Del dette link for at give direkte adgang til hemmeligheden",
     "rowLabelShortLink": "Kort link",

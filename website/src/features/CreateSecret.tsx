@@ -6,6 +6,7 @@ import { errorKey, postSecret } from '@shared/lib/api';
 import { saveNewReceipt } from '@shared/lib/receiptStore';
 import {
   expirationForSubmission,
+  deletionTime,
   initialExpiration,
   validExpiration,
 } from '@shared/lib/expiration';
@@ -89,6 +90,8 @@ export default function CreateSecret() {
             max: config.MAX_EXPIRATION + 's',
           }),
         );
+      // Taken before the request so a slow upload does not shift it.
+      const expiresAt = deletionTime(ttl);
       const created = await postSecret(
         {
           expiration: ttl,
@@ -126,6 +129,7 @@ export default function CreateSecret() {
           password: pw,
           uuid: data.message,
           customPassword: isCustomPassword(),
+          expiresAt,
         });
       }
     } catch (error) {
@@ -143,6 +147,7 @@ export default function CreateSecret() {
         uuid={result.uuid}
         prefix="s"
         customPassword={result.customPassword}
+        expiresAt={result.expiresAt}
         oneTime={config.FORCE_ONETIME_SECRETS || oneTime}
         receiptToken={receiptToken}
       />

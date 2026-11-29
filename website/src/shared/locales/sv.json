@@ -97,8 +97,9 @@
   "result": {
     "title": "Meddelandet sparat",
     "subtitle": "Ditt meddelande har krypterats och lagrats. Dela dessa länkar för att ge åtkomst.",
-    "subtitleDownloadOnce": "Meddelandet kan bara laddas ner en gång. Så öppna inte länken själv. För extra säkerhet, skicka dekrypteringsnyckeln i en separat kanal.",
-    "reminderTitle": "Kom ihåg",
+    "factExpires": "Raderas {{time}}",
+    "factOneTime": "Kan bara öppnas en gång, så öppna den inte själv",
+    "separateDivider": "Eller skicka länk och nyckel var för sig",
     "rowLabelOneClick": "Direktlänk",
     "rowOneClickDescription": "Dela denna länk för direkt åtkomst till meddelandet",
     "rowLabelShortLink": "Kort länk",

@@ -112,3 +112,8 @@ export function durationParts(seconds: number): {
   }
   return { amount: '', unit: 60 };
 }
+
+// Epoch seconds at which a secret created now with this lifetime is deleted.
+export function deletionTime(ttl: number, now = Date.now()): number {
+  return Math.floor(now / 1000) + ttl;
+}

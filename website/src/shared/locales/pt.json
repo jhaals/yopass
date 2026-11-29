@@ -97,8 +97,9 @@
   "result": {
     "title": "Segredo armazenado com segurança",
     "subtitle": "Seu segredo foi criptografado e armazenado. Compartilhe estes links para permitir o acesso.",
-    "subtitleDownloadOnce": "O segredo só pode ser baixado uma vez. Portanto, não abra o link. Para maior segurança, envie a chave de descriptografia por um canal de comunicação separado.",
-    "reminderTitle": "Lembre-se",
+    "factExpires": "Será eliminado em {{time}}",
+    "factOneTime": "Só abre uma vez, por isso não o abra você mesmo",
+    "separateDivider": "Ou envie o link e a chave separadamente",
     "rowLabelOneClick": "Link de acesso direto",
     "rowOneClickDescription": "Compartilhe este link para dar acesso direto ao segredo",
     "rowLabelShortLink": "Link curto",

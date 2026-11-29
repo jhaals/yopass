@@ -97,8 +97,9 @@
   "result": {
     "title": "Secret stocké en base de données",
     "subtitle": "Votre secret a été chiffré et stocké. Partagez-le grâce à ces liens.",
-    "subtitleDownloadOnce": "Ce secret n'est consultable qu'une seule fois. Ne l'ouvrez donc pas vous-mêmes. Il est conseillé d'envoyer le lien et la clé par des canaux de communications séparés.",
-    "reminderTitle": "Rappel",
+    "factExpires": "Sera supprimé le {{time}}",
+    "factOneTime": "Ne s'ouvre qu'une fois, ne l'ouvrez donc pas vous-même",
+    "separateDivider": "Ou envoyer le lien et la clé séparément",
     "rowLabelOneClick": "Lien 1-click",
     "rowOneClickDescription": "Partagez ce lien pour un accès direct au secret",
     "rowLabelShortLink": "Lien",

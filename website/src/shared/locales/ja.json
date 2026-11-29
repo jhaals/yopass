@@ -97,8 +97,9 @@
   "result": {
     "title": "シークレットを安全に保存しました",
     "subtitle": "シークレットは暗号化されて保存されました。以下のリンクを共有してください。",
-    "subtitleDownloadOnce": "シークレットは1回しかダウンロードできません。自分ではリンクを開かないでください。より安全を期すなら、復号キーは別の連絡手段で送ることをおすすめします。",
-    "reminderTitle": "確認",
+    "factExpires": "{{time}} に削除されます",
+    "factOneTime": "一度しか開けないため、自分では開かないでください",
+    "separateDivider": "または、リンクとキーを別々に送信",
     "rowLabelOneClick": "ワンクリックリンク",
     "rowOneClickDescription": "このリンクを共有すると、シークレットに直接アクセスできます",
     "rowLabelShortLink": "ショートリンク",
