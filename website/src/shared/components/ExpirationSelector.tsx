@@ -26,6 +26,10 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
   const [now, setNow] = useState(Date.now);
   // Set when a deadline past the maximum was moved back; cleared on the next edit.
   const [clampedTo, setClampedTo] = useState('');
+  // The clamped deadline as an absolute value. Reopening Custom reuses it:
+  // reparsing the displayed local time would pick the earlier occurrence of a
+  // repeated daylight saving hour.
+  const clampedDeadline = useRef('');
   const [custom, setCustom] = useState(
     value.startsWith('at:') || !expirationPresets.includes(Number(value)),
   );
@@ -83,6 +87,7 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
   });
   function update(nextDateTime: string) {
     setClampedTo('');
+    clampedDeadline.current = '';
     hasCustomDeadline.current = true;
     setDateTime(nextDateTime);
     onChange(dateTimeExpiration(nextDateTime, config));
@@ -101,8 +106,9 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
     if (!value.startsWith('at:') || Number(value.slice(3)) <= latest)
       return false;
     hasCustomDeadline.current = true;
+    clampedDeadline.current = `at:${latest}`;
     setDateTime(localDateTime(latest));
-    onChange(`at:${latest}`);
+    onChange(clampedDeadline.current);
     setClampedTo(
       new Intl.DateTimeFormat(i18n.resolvedLanguage, {
         year: 'numeric',
@@ -130,7 +136,8 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
     flushSync(() => {
       setCustom(true);
       setNow(Date.now());
-      update(nextDateTime);
+      if (clampedDeadline.current) onChange(clampedDeadline.current);
+      else update(nextDateTime);
     });
     const picker = pickerRef.current;
     picker?.focus();
@@ -226,7 +233,11 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
             onKeyDown={e => {
               // Enter also finishes editing. Clamp, and hold this submission
               // so the adjusted deadline is seen before the secret is created.
-              if (e.key === 'Enter' && clampToMaximum()) e.preventDefault();
+              // Stop propagation too: the form submits on Ctrl/Cmd+Enter.
+              if (e.key === 'Enter' && clampToMaximum()) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
             }}
             aria-invalid={invalid}
             aria-describedby={`${id}-hint ${id}-timezone`}

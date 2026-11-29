@@ -406,36 +406,39 @@ test('clamps a deadline past the maximum when editing finishes', async ({
   await expect(picker).toHaveAttribute('aria-invalid', 'true');
 });
 
-test('Enter clamps a deadline past the maximum and holds that submission', async ({
-  page,
-}) => {
-  const api = new MockAPI(page);
-  await api.mockConfigEndpoint(customConfig);
-  await api.mockCreateSecret({
-    message: '123e4567-e89b-42d3-a456-426614174000',
+// Ctrl/Cmd+Enter is also the text form's submit shortcut.
+for (const key of ['Enter', 'ControlOrMeta+Enter']) {
+  test(`${key} clamps a deadline past the maximum and holds that submission`, async ({
+    page,
+  }) => {
+    const api = new MockAPI(page);
+    await api.mockConfigEndpoint(customConfig);
+    await api.mockCreateSecret({
+      message: '123e4567-e89b-42d3-a456-426614174000',
+    });
+    await page.goto('/');
+    await page.locator('textarea').fill('clamped on enter');
+    await page.getByRole('radio', { name: 'Custom', exact: true }).check();
+    await page.keyboard.press('Escape');
+    const picker = page.getByLabel('Expiration date and time', { exact: true });
+    const status = page
+      .getByRole('group', { name: 'Deleted automatically after' })
+      .getByRole('status');
+    await picker.fill(pickerDate(91 * 86400));
+    await picker.press(key);
+    await expect(picker).toHaveValue(pickerDate(90 * 86400));
+    await expect(status).toContainText('set to the latest allowed time');
+    expect(api.getLastRequest('/secret')).toBeUndefined();
+    // The next Enter submits the adjusted deadline.
+    await picker.press(key);
+    await expect(
+      page.getByRole('heading', { name: 'Secret stored securely' }),
+    ).toBeVisible();
+    expect(api.getLastRequest('/secret')?.payload).toMatchObject({
+      expiration: 90 * 86400,
+    });
   });
-  await page.goto('/');
-  await page.locator('textarea').fill('clamped on enter');
-  await page.getByRole('radio', { name: 'Custom', exact: true }).check();
-  await page.keyboard.press('Escape');
-  const picker = page.getByLabel('Expiration date and time', { exact: true });
-  const status = page
-    .getByRole('group', { name: 'Deleted automatically after' })
-    .getByRole('status');
-  await picker.fill(pickerDate(91 * 86400));
-  await picker.press('Enter');
-  await expect(picker).toHaveValue(pickerDate(90 * 86400));
-  await expect(status).toContainText('set to the latest allowed time');
-  expect(api.getLastRequest('/secret')).toBeUndefined();
-  // The next Enter submits the adjusted deadline.
-  await picker.press('Enter');
-  await expect(
-    page.getByRole('heading', { name: 'Secret stored securely' }),
-  ).toBeVisible();
-  expect(api.getLastRequest('/secret')?.payload).toMatchObject({
-    expiration: 90 * 86400,
-  });
-});
+}
 
 // On 2017-11-05 New York repeats 01:00-01:59 (EDT, then EST at 06:00Z).
 // Parsing a repeated local time picks the earlier occurrence.
@@ -505,6 +508,11 @@ test.describe('repeated daylight saving hour', () => {
         .getByRole('group', { name: 'Deleted automatically after' })
         .getByRole('status'),
     ).toContainText('EST');
+    // Reopening Custom must keep the absolute deadline, not reparse 01:30.
+    await page.getByRole('radio', { name: 'Custom', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(picker).toHaveValue('2017-11-05T01:30');
+    await expect(picker).toHaveAttribute('aria-invalid', 'false');
     // The clamped deadline can be submitted.
     await page.locator('button[type="submit"]').click();
     await expect(
