@@ -142,21 +142,18 @@
     "dateTime": "Vervaldatum en tijd",
     "timezone": "Tijden worden weergegeven in je lokale tijdzone ({{timezone}})."
   },
-  "features": {
-    "title": "Deel geheimen veilig en eenvoudig",
-    "subtitle": "Yopass is gemaakt om het aantal platte tekstwachtwoorden dat in e-mail- en chatgesprekken wordt opgeslagen te verminderen door deze te versleutelen en een kortlevende link te genereren die slechts één keer kan worden bekeken.",
-    "featureEndToEndTitle": "End-to-end versleuteling",
-    "featureEndToEndText": "Versleuteling en ontsleuteling vinden lokaal in de browser plaats. De sleutel wordt nooit opgeslagen bij Yopass.",
-    "featureSelfDestructionTitle": "Zelfvernietiging",
-    "featureSelfDestructionText": "Versleutelde berichten hebben een vaste levensduur en worden automatisch verwijderd na verloop van tijd.",
-    "featureOneTimeTitle": "Eenmalige downloads",
-    "featureOneTimeText": "Het versleutelde bericht kan slechts één keer worden gedownload, wat het risico vermindert dat iemand je geheimen bekijkt.",
-    "featureSimpleSharingTitle": "Eenvoudig delen",
-    "featureSimpleSharingText": "Yopass genereert een unieke één-klik link voor het versleutelde bestand of bericht. Het ontsleutelingswachtwoord kan eventueel apart worden verzonden.",
-    "featureNoAccountsTitle": "Geen accounts nodig",
-    "featureNoAccountsText": "Delen moet snel en eenvoudig zijn; Geen extra informatie behalve het versleutelde geheim wordt in de database opgeslagen.",
-    "featureOpenSourceTitle": "Open source software",
-    "featureOpenSourceText": "Het versleutelingsmechanisme van Yopass is gebaseerd op open source software, wat volledige transparantie betekent met de mogelijkheid om te controleren en functies in te dienen."
+  "help": {
+    "title": "Zo werkt het",
+    "intro": "Deel een wachtwoord of een ander geheim via een link in plaats van het in e-mail of chat te laten staan. Het geheim wordt automatisch verwijderd.",
+    "encryptedTitle": "Versleuteld in je browser",
+    "encryptedText": "Het geheim wordt versleuteld voordat het je apparaat verlaat. De server bewaart alleen de versleutelde versie en ziet de sleutel nooit.",
+    "shareTitle": "Deel de link",
+    "shareText": "Je krijgt een link om naar de ontvanger te sturen. Stuur voor extra veiligheid de link en de ontsleutelingssleutel via verschillende kanalen.",
+    "deletedTitle": "Automatisch verwijderd",
+    "deletedText": "Elk geheim wordt verwijderd wanneer de tijd verstrijkt. Met “{{option}}” wordt het ook verwijderd zodra het voor het eerst wordt geopend.",
+    "deletedTextOneTime": "Elk geheim wordt verwijderd zodra het voor het eerst wordt geopend, of wanneer de tijd verstrijkt als niemand het opent.",
+    "lostTitle": "Kan niet worden hersteld",
+    "lostText": "Als de link of de sleutel kwijtraakt, kan niemand het geheim terughalen, ook de beheerder niet. Maak een nieuw geheim aan."
   },
   "header": {
     "buttonUpload": "Uploaden",
@@ -165,7 +162,8 @@
     "buttonRequests": "Verzoeken",
     "requestsWithCount_one": "{{count}} geheim wacht op ophaling",
     "requestsWithCount_other": "{{count}} geheimen wachten op ophaling",
-    "buttonReceipts": "Bevestigingen"
+    "buttonReceipts": "Bevestigingen",
+    "buttonHelp": "Help"
   },
   "common": {
     "copy": "Kopiëren",

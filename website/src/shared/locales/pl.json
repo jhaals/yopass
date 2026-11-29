@@ -142,21 +142,18 @@
     "dateTime": "Data i godzina wygaśnięcia",
     "timezone": "Czas jest podany w lokalnej strefie czasowej ({{timezone}})."
   },
-  "features": {
-    "title": "Udostępniaj sekrety bezpiecznie i łatwo",
-    "subtitle": "Yopass powstał, aby ograniczyć ilość poufnych danych przesyłanych otwartym tekstem w e-mailach i komunikatorach – szyfruje i generuje krótkotrwały link dostępny tylko raz.",
-    "featureEndToEndTitle": "Szyfrowanie end-to-end",
-    "featureEndToEndText": "Szyfrowanie i deszyfrowanie odbywają się lokalnie w przeglądarce. Klucz nigdy nie jest przechowywany przez Yopass.",
-    "featureSelfDestructionTitle": "Samozniszczenie",
-    "featureSelfDestructionText": "Zaszyfrowane wiadomości mają określony czas życia i są automatycznie usuwane po jego upływie.",
-    "featureOneTimeTitle": "Jednorazowe pobranie",
-    "featureOneTimeText": "Zaszyfrowaną wiadomość można pobrać tylko raz, co minimalizuje ryzyko nieautoryzowanego wglądu.",
-    "featureSimpleSharingTitle": "Proste udostępnianie",
-    "featureSimpleSharingText": "Yopass generuje unikalny link jednego kliknięcia do zaszyfrowanej wiadomości lub pliku. Hasło deszyfrujące można wysłać osobno.",
-    "featureNoAccountsTitle": "Bez kont i logowania",
-    "featureNoAccountsText": "Udostępnianie ma być szybkie i łatwe – jedyne dane przechowywane na serwerze to zaszyfrowany sekret.",
-    "featureOpenSourceTitle": "Oprogramowanie open source",
-    "featureOpenSourceText": "Mechanizm szyfrowania Yopass opiera się na oprogramowaniu open source – pełna przejrzystość i możliwość audytu."
+  "help": {
+    "title": "Jak to działa",
+    "intro": "Udostępnij hasło lub inny sekret za pomocą linku, zamiast zostawiać go w e-mailu lub na czacie. Sekret jest usuwany automatycznie.",
+    "encryptedTitle": "Szyfrowanie w przeglądarce",
+    "encryptedText": "Sekret jest szyfrowany, zanim opuści Twoje urządzenie. Serwer przechowuje tylko zaszyfrowaną wersję i nigdy nie widzi klucza.",
+    "shareTitle": "Udostępnij link",
+    "shareText": "Otrzymujesz link, który wysyłasz odbiorcy. Dla większego bezpieczeństwa wyślij link i klucz deszyfrujący różnymi kanałami.",
+    "deletedTitle": "Automatyczne usuwanie",
+    "deletedText": "Każdy sekret jest usuwany po upływie ustawionego czasu. Z opcją „{{option}}” jest też usuwany przy pierwszym otwarciu.",
+    "deletedTextOneTime": "Każdy sekret jest usuwany przy pierwszym otwarciu albo po upływie ustawionego czasu, jeśli nikt go nie otworzy.",
+    "lostTitle": "Nie można odzyskać",
+    "lostText": "Jeśli link lub klucz zaginie, nikt nie odzyska sekretu, nawet administrator. Utwórz nowy."
   },
   "header": {
     "buttonUpload": "Wgraj",
@@ -167,7 +164,8 @@
     "requestsWithCount_few": "{{count}} sekrety czekają na odebranie",
     "requestsWithCount_many": "{{count}} sekretów czeka na odebranie",
     "requestsWithCount_other": "{{count}} sekretu czeka na odebranie",
-    "buttonReceipts": "Potwierdzenia"
+    "buttonReceipts": "Potwierdzenia",
+    "buttonHelp": "Pomoc"
   },
   "common": {
     "copy": "Kopiuj",

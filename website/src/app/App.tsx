@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import FeaturesSection from '@shared/components/FeaturesSection';
 import CreateSecret from '@features/CreateSecret';
 import { Routes, Route, HashRouter } from 'react-router-dom';
 import { useConfig } from '@shared/hooks/useConfig';
@@ -18,11 +17,13 @@ import { useCopy } from '@shared/hooks/useCopy';
 import { downloadBlob } from '@shared/lib/download';
 import ProvideSecret from '@features/request-secret/ProvideSecret';
 import ReceiptList from '@features/receipts/ReceiptList';
+import Help from '@features/Help';
 import { useTranslation } from 'react-i18next';
 
 export default function App() {
   const {
     DISABLE_UPLOAD,
+    DISABLE_FEATURES,
     READ_ONLY,
     PRIVACY_NOTICE_URL,
     IMPRINT_URL,
@@ -176,6 +177,9 @@ export default function App() {
                       }
                     />
                   )}
+                  {!DISABLE_FEATURES && !READ_ONLY && (
+                    <Route path="/help" element={<Help />} />
+                  )}
                   <Route
                     path="/:format/:key/:password"
                     element={<Prefetcher />}
@@ -184,7 +188,6 @@ export default function App() {
                 </Routes>
               </div>
             </div>
-            <FeaturesSection />
           </main>
         </div>
         {revealed && (

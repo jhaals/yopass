@@ -18,7 +18,7 @@ vi.mock('@shared/hooks/useAuth', () => ({
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock('@shared/components/FeaturesSection', () => ({ default: () => null }));
+vi.mock('@features/Help', () => ({ default: () => null }));
 vi.mock('@shared/components/Navbar', () => ({
   default: () => (
     <>

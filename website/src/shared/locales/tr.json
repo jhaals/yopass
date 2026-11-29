@@ -142,21 +142,18 @@
     "dateTime": "Son kullanma tarihi ve saati",
     "timezone": "Saatler yerel saat diliminizdedir ({{timezone}})."
   },
-  "features": {
-    "title": "Sırlarınızı kolayca ve güvenle paylaşın",
-    "subtitle": "Yopass, e-posta ve sohbet konuşmalarında düz metin olarak saklanan parolaların sayısını azaltmak için oluşturuldu: içeriği şifreler ve yalnızca bir kez görüntülenebilen kısa ömürlü bir bağlantı üretir.",
-    "featureEndToEndTitle": "Uçtan Uca Şifreleme",
-    "featureEndToEndText": "Şifreleme ve şifre çözme işlemleri tarayıcıda yerel olarak yapılır. Anahtar asla Yopass'ta saklanmaz.",
-    "featureSelfDestructionTitle": "Kendini İmha",
-    "featureSelfDestructionText": "Şifrelenmiş mesajların ömrü sabittir ve süreleri dolduğunda otomatik olarak silinir.",
-    "featureOneTimeTitle": "Tek Seferlik İndirme",
-    "featureOneTimeText": "Şifrelenmiş mesaj yalnızca bir kez indirilebilir; bu da birinin sırlarınıza göz atma riskini azaltır.",
-    "featureSimpleSharingTitle": "Kolay Paylaşım",
-    "featureSimpleSharingText": "Yopass, şifrelenmiş dosya veya mesaj için benzersiz, tek tıklamalı bir bağlantı üretir. Şifre çözme parolası isteğe bağlı olarak ayrıca gönderilebilir.",
-    "featureNoAccountsTitle": "Hesap Gerekmez",
-    "featureNoAccountsText": "Paylaşım hızlı ve kolay olmalıdır; veritabanında şifrelenmiş sır dışında hiçbir ek bilgi saklanmaz.",
-    "featureOpenSourceTitle": "Açık Kaynak Yazılım",
-    "featureOpenSourceText": "Yopass'ın şifreleme mekanizması açık kaynak yazılım üzerine kuruludur; bu sayede tam şeffaflık sağlar, denetleme ve özellik önerme imkânı sunar."
+  "help": {
+    "title": "Nasıl çalışır",
+    "intro": "Bir parolayı veya başka bir sırrı e-postada ya da sohbette bırakmak yerine bir bağlantıyla paylaşın. Sır otomatik olarak silinir.",
+    "encryptedTitle": "Tarayıcınızda şifrelenir",
+    "encryptedText": "Sır, cihazınızdan ayrılmadan önce şifrelenir. Sunucu yalnızca şifrelenmiş sürümü saklar ve anahtarı hiçbir zaman görmez.",
+    "shareTitle": "Bağlantıyı paylaşın",
+    "shareText": "Alıcıya göndereceğiniz bir bağlantı alırsınız. Daha fazla güvenlik için bağlantıyı ve şifre çözme anahtarını farklı kanallardan gönderin.",
+    "deletedTitle": "Otomatik olarak silinir",
+    "deletedText": "Her sır, süresi dolduğunda silinir. “{{option}}” seçeneğiyle ilk açıldığında da silinir.",
+    "deletedTextOneTime": "Her sır ilk açıldığında, kimse açmazsa süresi dolduğunda silinir.",
+    "lostTitle": "Geri getirilemez",
+    "lostText": "Bağlantı veya anahtar kaybolursa sırrı kimse geri getiremez, yönetici bile. Yeni bir tane oluşturun."
   },
   "header": {
     "buttonUpload": "Yükle",
@@ -165,7 +162,8 @@
     "buttonRequests": "İstekler",
     "requestsWithCount_one": "Alınmayı bekleyen sır sayısı: {{count}}",
     "requestsWithCount_other": "Alınmayı bekleyen sır sayısı: {{count}}",
-    "buttonReceipts": "Okundu Bilgileri"
+    "buttonReceipts": "Okundu Bilgileri",
+    "buttonHelp": "Yardım"
   },
   "common": {
     "copy": "Kopyala",

@@ -142,21 +142,18 @@
     "dateTime": "有効期限の日時",
     "timezone": "時刻はローカルタイムゾーン（{{timezone}}）で表示されます。"
   },
-  "features": {
-    "title": "シークレットを安全かつ簡単に共有",
-    "subtitle": "Yopassは、メールやチャットに平文のパスワードが残るのを減らすために作られました。シークレットを暗号化し、1回だけ閲覧できる短期間有効なリンクを生成します。",
-    "featureEndToEndTitle": "エンドツーエンド暗号化",
-    "featureEndToEndText": "暗号化と復号はブラウザ内でローカルに行われます。キーがYopassに保存されることはありません。",
-    "featureSelfDestructionTitle": "自動削除",
-    "featureSelfDestructionText": "暗号化されたメッセージには有効期限があり、期限切れ後に自動的に削除されます。",
-    "featureOneTimeTitle": "1回限りのダウンロード",
-    "featureOneTimeText": "暗号化されたメッセージは1回しかダウンロードできないため、シークレットをのぞき見されるリスクを減らせます。",
-    "featureSimpleSharingTitle": "簡単な共有",
-    "featureSimpleSharingText": "Yopassは、暗号化されたファイルやメッセージごとに固有のワンクリックリンクを生成します。復号パスワードは別の手段で送ることもできます。",
-    "featureNoAccountsTitle": "アカウント不要",
-    "featureNoAccountsText": "共有は素早く簡単に行えるべきです。データベースに保存されるのは、暗号化されたシークレットだけです。",
-    "featureOpenSourceTitle": "オープンソース",
-    "featureOpenSourceText": "Yopassの暗号化の仕組みはオープンソースで公開されており、透明性が高く、監査や機能改善の提案も行えます。"
+  "help": {
+    "title": "使い方",
+    "intro": "パスワードなどのシークレットを、メールやチャットに残さずリンクで共有できます。シークレットは自動的に削除されます。",
+    "encryptedTitle": "ブラウザ内で暗号化",
+    "encryptedText": "シークレットは端末から送信される前に暗号化されます。サーバーには暗号化されたデータだけが保存され、キーがサーバーに渡ることはありません。",
+    "shareTitle": "リンクを共有",
+    "shareText": "受信者に送るためのリンクが発行されます。より安全にするには、リンクと復号キーを別々の手段で送ってください。",
+    "deletedTitle": "自動的に削除",
+    "deletedText": "シークレットは有効期限が切れると削除されます。「{{option}}」を選ぶと、最初に開かれた時点でも削除されます。",
+    "deletedTextOneTime": "シークレットは最初に開かれた時点で削除されます。誰も開かなかった場合は、有効期限が切れると削除されます。",
+    "lostTitle": "復元はできません",
+    "lostText": "リンクやキーを紛失すると、管理者を含め誰もシークレットを取り戻せません。新しく作成してください。"
   },
   "header": {
     "buttonUpload": "アップロード",
@@ -164,7 +161,8 @@
     "appName": "Yopass",
     "buttonRequests": "リクエスト",
     "requestsWithCount_other": "{{count}}件のシークレットが受け取り待ちです",
-    "buttonReceipts": "開封確認"
+    "buttonReceipts": "開封確認",
+    "buttonHelp": "ヘルプ"
   },
   "common": {
     "copy": "コピー",

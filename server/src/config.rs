@@ -135,7 +135,7 @@ pub struct Config {
     /// Display information that the secret might be one time use
     #[arg(long, env = "PREFETCH_SECRET", default_value = "true", default_missing_value = "true", num_args = 0..=1, require_equals = true, value_parser = parse_bool)]
     pub prefetch_secret: bool,
-    /// Disable features
+    /// Hide the help page and its navigation link
     #[arg(long, env = "DISABLE_FEATURES", default_value = "false", default_missing_value = "true", num_args = 0..=1, require_equals = true, value_parser = parse_bool)]
     pub disable_features: bool,
     /// Hide the combined one-click link in the UI

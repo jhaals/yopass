@@ -142,21 +142,18 @@
     "dateTime": "Utløpsdato og tidspunkt",
     "timezone": "Tidspunkter vises i din lokale tidssone ({{timezone}})."
   },
-  "features": {
-    "title": "Del hemmeligheter sikkert og enkelt",
-    "subtitle": "Yopass reduserer mengden hemmeligheter som sendes i klartekst i eposter og direktemeldinger vha kryptering og korte lenker som kun kan brukes en gang.",
-    "featureEndToEndTitle": "Ende-til-ende kryptering",
-    "featureEndToEndText": "Kryptering og dekryptering skjer lokalt i nettleseren. Nøkkelen lagres aldri hos yopass.",
-    "featureSelfDestructionTitle": "Selvdestruering",
-    "featureSelfDestructionText": "Krypterte meldinger har en fastsatt levetid og slettes automatisk når den utløper.",
-    "featureOneTimeTitle": "Engangs nedlasting",
-    "featureOneTimeText": "Den krypterte meldingen kan kun lastes ned en gang, dette reduserer sjansen for at uvedkommende titter på hemmelighetene dine.",
-    "featureSimpleSharingTitle": "Enkel deling",
-    "featureSimpleSharingText": "Yopass genererer en unik en-klikks lenke for den krypterte filen eller meldingen. Passordet for dekryptering kan eventuelt sendes for seg selv.",
-    "featureNoAccountsTitle": "Ingen konto kreves",
-    "featureNoAccountsText": "Deling bør være kjapt og enkelt; ingen annen informasjon enn den krypterte hemmeligheten lagres i databasen.",
-    "featureOpenSourceTitle": "Åpen kildekode",
-    "featureOpenSourceText": "Yopass sine krypteringsmekanismer bygger på åpen kildekode, noe som betyr full transparens og muligheten til å etterprøve og bidra med funksjonalitet."
+  "help": {
+    "title": "Slik fungerer det",
+    "intro": "Del et passord eller en annen hemmelighet via en lenke i stedet for å la den ligge i e-post eller chat. Hemmeligheten slettes automatisk.",
+    "encryptedTitle": "Krypteres i nettleseren din",
+    "encryptedText": "Hemmeligheten krypteres før den forlater enheten din. Serveren lagrer bare den krypterte versjonen og ser aldri nøkkelen.",
+    "shareTitle": "Del lenken",
+    "shareText": "Du får en lenke som du sender til mottakeren. For ekstra sikkerhet kan du sende lenken og dekrypteringsnøkkelen i ulike kanaler.",
+    "deletedTitle": "Slettes automatisk",
+    "deletedText": "Alle hemmeligheter slettes når tiden går ut. Med «{{option}}» slettes hemmeligheten også første gang den åpnes.",
+    "deletedTextOneTime": "Alle hemmeligheter slettes første gang de åpnes, eller når tiden går ut hvis ingen åpner dem.",
+    "lostTitle": "Kan ikke gjenopprettes",
+    "lostText": "Hvis lenken eller nøkkelen går tapt, kan ingen få hemmeligheten tilbake, ikke engang administratoren. Opprett en ny."
   },
   "header": {
     "buttonUpload": "Last opp",
@@ -165,7 +162,8 @@
     "buttonRequests": "Forespørsler",
     "requestsWithCount_one": "{{count}} hemmelighet venter på å bli hentet",
     "requestsWithCount_other": "{{count}} hemmeligheter venter på å bli hentet",
-    "buttonReceipts": "Kvitteringer"
+    "buttonReceipts": "Kvitteringer",
+    "buttonHelp": "Hjelp"
   },
   "common": {
     "copy": "Kopier",

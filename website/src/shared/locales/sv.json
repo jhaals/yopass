@@ -142,21 +142,18 @@
     "dateTime": "Utgångsdatum och tid",
     "timezone": "Tiderna anges i din lokala tidszon ({{timezone}})."
   },
-  "features": {
-    "title": "Dela meddelanden säkert med enkelhet",
-    "subtitle": "Yopass skapades för att minska mängden lösenord i klartext som lagras i e-post och chattkonversationer genom att kryptera och generera en kortlivad länk som bara kan visas en gång.",
-    "featureEndToEndTitle": "End-to-end-kryptering",
-    "featureEndToEndText": "Kryptering och dekryptering sker lokalt i webbläsaren. Nyckeln lagras aldrig med yopass.",
-    "featureSelfDestructionTitle": "Självförstöring",
-    "featureSelfDestructionText": "Krypterade meddelanden har en fast livslängd och kommer att tas bort automatiskt efter konfigurerad livslängd.",
-    "featureOneTimeTitle": "Endast en nedladdning",
-    "featureOneTimeText": "Det krypterade meddelandet kan bara laddas ner en gång vilket minskar risken för att någon kikar på dina meddelanden.",
-    "featureSimpleSharingTitle": "Enkel delning",
-    "featureSimpleSharingText": "Yopass genererar en unik direktlänk för den krypterade filen eller meddelandet. Dekrypteringslösenordet kan alternativt skickas separat.",
-    "featureNoAccountsTitle": "Inga konton behövs",
-    "featureNoAccountsText": "Delning ska vara snabb och enkel; ingen ytterligare information förutom det krypterade meddelandet lagras i databasen.",
-    "featureOpenSourceTitle": "Programvara med öppen källkod",
-    "featureOpenSourceText": "Yopass krypteringsmekanism är byggd på programvara med öppen källkod vilket innebär full transparens samt möjlighet att granska och bidra med nya funktioner."
+  "help": {
+    "title": "Så fungerar det",
+    "intro": "Dela ett lösenord eller en annan hemlighet via en länk i stället för att lämna den i mejl eller chatt. Hemligheten raderas automatiskt.",
+    "encryptedTitle": "Krypteras i din webbläsare",
+    "encryptedText": "Hemligheten krypteras innan den lämnar din enhet. Servern lagrar bara den krypterade versionen och ser aldrig nyckeln.",
+    "shareTitle": "Dela länken",
+    "shareText": "Du får en länk att skicka till mottagaren. För extra säkerhet kan du skicka länken och dekrypteringsnyckeln i olika kanaler.",
+    "deletedTitle": "Raderas automatiskt",
+    "deletedText": "Varje hemlighet raderas när tiden går ut. Med ”{{option}}” raderas den också första gången den öppnas.",
+    "deletedTextOneTime": "Varje hemlighet raderas första gången den öppnas, eller när tiden går ut om ingen öppnar den.",
+    "lostTitle": "Kan inte återställas",
+    "lostText": "Om länken eller nyckeln försvinner kan ingen få tillbaka hemligheten, inte ens administratören. Skapa en ny."
   },
   "header": {
     "buttonUpload": "Ladda upp",
@@ -165,7 +162,8 @@
     "buttonRequests": "Förfrågningar",
     "requestsWithCount_one": "{{count}} meddelande väntar på att hämtas",
     "requestsWithCount_other": "{{count}} meddelanden väntar på att hämtas",
-    "buttonReceipts": "Kvitton"
+    "buttonReceipts": "Kvitton",
+    "buttonHelp": "Hjälp"
   },
   "common": {
     "copy": "Kopiera",

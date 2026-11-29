@@ -227,7 +227,7 @@ WIP
 The application lives in `website/src`:
 
 - `app/`: routes and the application shell.
-- `features/`: creation, retrieval, requests, and receipts.
+- `features/`: creation, retrieval, requests, receipts, and help.
 - `shared/components/`: reusable UI components.
 - `shared/context/`: providers and their context objects.
 - `shared/hooks/`: React hooks that consume context or manage component state.
