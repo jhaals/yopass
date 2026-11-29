@@ -142,21 +142,18 @@
     "dateTime": "Fecha y hora de caducidad",
     "timezone": "Las horas se muestran en tu zona horaria local ({{timezone}})."
   },
-  "features": {
-    "title": "Comparte secretos de forma segura y sencilla",
-    "subtitle": "Yopass fue creado para reducir la cantidad de contraseñas y secretos en texto plano enviados por correo electrónico o mensajería. Cifra la información y genera un enlace temporal que solo puede verse una vez.",
-    "featureEndToEndTitle": "Cifrado de extremo a extremo",
-    "featureEndToEndText": "El cifrado y el descifrado se realizan localmente en tu navegador. La clave de desencriptación nunca se almacena en Yopass.",
-    "featureSelfDestructionTitle": "Autodestrucción automática",
-    "featureSelfDestructionText": "Los mensajes cifrados tienen un tiempo de vida limitado y se eliminan automáticamente al expirar.",
-    "featureOneTimeTitle": "Descargas únicas",
-    "featureOneTimeText": "El mensaje cifrado solo puede descargarse una vez, reduciendo el riesgo de acceso no autorizado.",
-    "featureSimpleSharingTitle": "Compartición sencilla",
-    "featureSimpleSharingText": "Yopass genera un enlace rápido para acceder al mensaje o archivo cifrado. La clave de desencriptación puede enviarse por separado.",
-    "featureNoAccountsTitle": "Sin necesidad de cuentas",
-    "featureNoAccountsText": "Compartir debe ser rápido y sencillo. No se almacena ninguna información adicional además del secreto cifrado.",
-    "featureOpenSourceTitle": "Software libre y de código abierto",
-    "featureOpenSourceText": "El mecanismo de cifrado de Yopass está basado en software libre y abierto, garantizando transparencia y la posibilidad de auditoría o mejora del código."
+  "help": {
+    "title": "Cómo funciona",
+    "intro": "Comparte una contraseña u otro secreto mediante un enlace en lugar de dejarlo en el correo o el chat. El secreto se elimina automáticamente.",
+    "encryptedTitle": "Cifrado en tu navegador",
+    "encryptedText": "El secreto se cifra antes de salir de tu dispositivo. El servidor solo guarda la versión cifrada y nunca ve la clave.",
+    "shareTitle": "Comparte el enlace",
+    "shareText": "Recibes un enlace para enviar al destinatario. Para mayor seguridad, envía el enlace y la clave de desencriptación por canales distintos.",
+    "deletedTitle": "Se elimina automáticamente",
+    "deletedText": "Cada secreto se elimina cuando se agota su tiempo. Con «{{option}}» también se elimina la primera vez que se abre.",
+    "deletedTextOneTime": "Cada secreto se elimina la primera vez que se abre, o cuando se agota su tiempo si nadie lo abre.",
+    "lostTitle": "No se puede recuperar",
+    "lostText": "Si se pierde el enlace o la clave, nadie puede recuperar el secreto, ni siquiera el administrador. Crea uno nuevo."
   },
   "header": {
     "buttonUpload": "Subir archivo",
@@ -166,7 +163,8 @@
     "requestsWithCount_one": "{{count}} secreto esperando ser recogido",
     "requestsWithCount_many": "{{count}} de secretos esperando ser recogidos",
     "requestsWithCount_other": "{{count}} secretos esperando ser recogidos",
-    "buttonReceipts": "Acuses"
+    "buttonReceipts": "Acuses",
+    "buttonHelp": "Ayuda"
   },
   "common": {
     "copy": "Copiar",
