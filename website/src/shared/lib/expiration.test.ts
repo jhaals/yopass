@@ -7,7 +7,7 @@ import {
   expirationForSubmission,
   initialExpiration,
   localDateTime,
-  maxDateTime,
+  maxDeadline,
   durationParts,
   validExpiration,
 } from './expiration';
@@ -146,19 +146,17 @@ it('derives the latest allowed minute from the maximum, whole minutes only', () 
     MAX_EXPIRATION: 14 * 86400,
   };
   const now = Date.UTC(2026, 9, 5, 10, 0, 59);
-  const latest = maxDateTime(config, now);
-  expect(latest).toBe(
-    localDateTime(Math.floor((now + 14 * 86400000) / 60000) * 60000),
-  );
+  const latest = maxDeadline(config, now);
+  expect(latest).toBe(Date.UTC(2026, 9, 19, 10, 0));
   // The latest allowed minute must itself be a valid submission.
+  expect(validExpiration(`at:${latest}`, config, now)).toBe(true);
   expect(
-    validExpiration(dateTimeExpiration(latest, config, now), config, now),
+    validExpiration(
+      dateTimeExpiration(localDateTime(latest), config, now),
+      config,
+      now,
+    ),
   ).toBe(true);
   // One minute later is rejected, so the helper is the tight bound.
-  const over = localDateTime(
-    Math.floor((now + 14 * 86400000) / 60000) * 60000 + 60000,
-  );
-  expect(
-    validExpiration(dateTimeExpiration(over, config, now), config, now),
-  ).toBe(false);
+  expect(validExpiration(`at:${latest + 60000}`, config, now)).toBe(false);
 });

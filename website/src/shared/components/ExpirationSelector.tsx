@@ -5,7 +5,7 @@ import { useConfig } from '@shared/hooks/useConfig';
 import {
   dateTimeExpiration,
   localDateTime,
-  maxDateTime,
+  maxDeadline,
   durationParts,
   expirationPresets,
   validExpiration,
@@ -90,17 +90,28 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
   // Clamp once editing finishes, not while a date is still being typed. Values
   // below the minimum stay invalid: moving them later would keep a secret
   // longer than intended.
+  // Returns whether the deadline was moved.
   function clampToMaximum() {
-    const latest = maxDateTime(config);
-    // datetime-local values are zero-padded ISO-like strings, so they sort.
-    if (!dateTime || dateTime <= latest) return;
-    update(latest);
+    // Compare and set absolute timestamps, not datetime-local strings: during
+    // a repeated daylight saving hour the strings do not keep instant order,
+    // and parsing one picks the earlier occurrence.
+    const latest = maxDeadline(config, now);
+    if (!value.startsWith('at:') || Number(value.slice(3)) <= latest)
+      return false;
+    hasCustomDeadline.current = true;
+    setDateTime(localDateTime(latest));
+    onChange(`at:${latest}`);
     setClampedTo(
       new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(new Date(latest)),
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+      }).format(latest),
     );
+    return true;
   }
   const narrowPolicy = config.MAX_EXPIRATION - config.MIN_EXPIRATION < 60;
   function selectCustom() {
@@ -206,12 +217,15 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
             min={localDateTime(
               Math.floor((now + config.MIN_EXPIRATION * 1000) / 60000) * 60000,
             )}
-            max={localDateTime(
-              Math.floor((now + config.MAX_EXPIRATION * 1000) / 60000) * 60000,
-            )}
+            max={localDateTime(maxDeadline(config, now))}
             value={dateTime}
             onChange={e => update(e.target.value)}
             onBlur={clampToMaximum}
+            onKeyDown={e => {
+              // Enter also finishes editing. Clamp, and hold this submission
+              // so the adjusted deadline is seen before the secret is created.
+              if (e.key === 'Enter' && clampToMaximum()) e.preventDefault();
+            }}
             aria-invalid={invalid}
             aria-describedby={`${id}-hint ${id}-timezone`}
             className={`input w-full min-w-0 h-12 bg-base-200/40 text-base font-medium tabular-nums transition-colors focus:outline-2 focus:outline-offset-2 ${

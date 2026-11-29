@@ -384,21 +384,110 @@ test('clamps a deadline past the maximum when editing finishes', async ({
   await page.getByRole('radio', { name: 'Custom', exact: true }).check();
   await page.keyboard.press('Escape');
   const picker = page.getByLabel('Expiration date and time', { exact: true });
+  const status = page
+    .getByRole('group', { name: 'Deleted automatically after' })
+    .getByRole('status');
   await picker.fill(pickerDate(91 * 86400));
   // Still invalid while the field has focus: nothing moves under the user.
   await expect(page.getByRole('alert')).toBeVisible();
   await picker.blur();
   await expect(picker).toHaveValue(pickerDate(90 * 86400));
   await expect(picker).toHaveAttribute('aria-invalid', 'false');
-  await expect(page.getByRole('status')).toContainText(
-    'set to the latest allowed time',
-  );
+  await expect(status).toContainText('set to the latest allowed time');
+  // The announced deadline carries its time zone.
+  await expect(status).toContainText('UTC');
   // Editing back into range clears the warning.
   await picker.fill(pickerDate(86400));
-  await expect(page.getByRole('status')).toBeEmpty();
+  await expect(status).toBeEmpty();
   // Below the minimum stays invalid and is never moved.
   await picker.fill(pickerDate(-3600));
   await picker.blur();
   await expect(picker).toHaveValue(pickerDate(-3600));
   await expect(picker).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('Enter clamps a deadline past the maximum and holds that submission', async ({
+  page,
+}) => {
+  const api = new MockAPI(page);
+  await api.mockConfigEndpoint(customConfig);
+  await api.mockCreateSecret({
+    message: '123e4567-e89b-42d3-a456-426614174000',
+  });
+  await page.goto('/');
+  await page.locator('textarea').fill('clamped on enter');
+  await page.getByRole('radio', { name: 'Custom', exact: true }).check();
+  await page.keyboard.press('Escape');
+  const picker = page.getByLabel('Expiration date and time', { exact: true });
+  const status = page
+    .getByRole('group', { name: 'Deleted automatically after' })
+    .getByRole('status');
+  await picker.fill(pickerDate(91 * 86400));
+  await picker.press('Enter');
+  await expect(picker).toHaveValue(pickerDate(90 * 86400));
+  await expect(status).toContainText('set to the latest allowed time');
+  expect(api.getLastRequest('/secret')).toBeUndefined();
+  // The next Enter submits the adjusted deadline.
+  await picker.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Secret stored securely' }),
+  ).toBeVisible();
+  expect(api.getLastRequest('/secret')?.payload).toMatchObject({
+    expiration: 90 * 86400,
+  });
+});
+
+// On 2017-11-05 New York repeats 01:00-01:59 (EDT, then EST at 06:00Z).
+// Parsing a repeated local time picks the earlier occurrence.
+test.describe('repeated daylight saving hour', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('keeps a valid deadline that only looks later than the maximum', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2017-11-05T04:30:00Z'));
+    const api = new MockAPI(page);
+    await api.mockConfigEndpoint({ ...customConfig, MAX_EXPIRATION: 7200 });
+    await page.goto('/');
+    await page.getByRole('radio', { name: 'Custom', exact: true }).check();
+    await page.keyboard.press('Escape');
+    const picker = page.getByLabel('Expiration date and time', {
+      exact: true,
+    });
+    // 01:45 EDT (05:45Z) is before the maximum, 01:30 EST (06:30Z).
+    await picker.fill('2017-11-05T01:45');
+    await picker.blur();
+    await expect(picker).toHaveValue('2017-11-05T01:45');
+    await expect(picker).toHaveAttribute('aria-invalid', 'false');
+    await expect(
+      page
+        .getByRole('group', { name: 'Deleted automatically after' })
+        .getByRole('status'),
+    ).toBeEmpty();
+  });
+
+  test('clamps to the second occurrence when that is the maximum', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2017-11-05T05:30:00Z'));
+    const api = new MockAPI(page);
+    await api.mockConfigEndpoint({ ...customConfig, MAX_EXPIRATION: 3600 });
+    await page.goto('/');
+    await page.getByRole('radio', { name: 'Custom', exact: true }).check();
+    await page.keyboard.press('Escape');
+    const picker = page.getByLabel('Expiration date and time', {
+      exact: true,
+    });
+    await picker.fill('2017-11-05T03:00');
+    await picker.blur();
+    // The maximum is 06:30Z, shown as 01:30 EST. The earlier 01:30 EDT would
+    // already have expired.
+    await expect(picker).toHaveValue('2017-11-05T01:30');
+    await expect(picker).toHaveAttribute('aria-invalid', 'false');
+    await expect(
+      page
+        .getByRole('group', { name: 'Deleted automatically after' })
+        .getByRole('status'),
+    ).toContainText('EST');
+  });
 });
