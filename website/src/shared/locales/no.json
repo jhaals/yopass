@@ -96,8 +96,9 @@
   "result": {
     "title": "Hemmeligheten er lagret",
     "subtitle": "Hemmeligheten har blitt kryptert og lagret. Del disse lenkene for å gi tilgang.",
-    "subtitleDownloadOnce": "Hemmeligheten kan kun lastes ned én gang, ikke åpne den selv. Dekrypteringsnøkkelen bør sendes i en annen kanal for sikkerhets skyld.",
-    "reminderTitle": "Husk",
+    "factExpires": "Slettes {{time}}",
+    "factOneTime": "Kan bare åpnes én gang, så ikke åpne den selv",
+    "separateDivider": "Eller send lenke og nøkkel hver for seg",
     "rowLabelOneClick": "Ett-klikks lenke",
     "rowOneClickDescription": "Del denne nøkkelen for å gi direkte tilgang til hemmeligheten",
     "rowLabelShortLink": "Kort lenke",

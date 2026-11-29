@@ -96,8 +96,9 @@
   "result": {
     "title": "Geheimnis sicher gespeichert",
     "subtitle": "Dein Geheimnis wurde verschlüsselt und gespeichert. Teile diese Links, um Zugriff zu gewähren.",
-    "subtitleDownloadOnce": "Geheimnis kann nur einmal heruntergeladen werden. Öffne den Link also nicht selbst. Vorsichtige senden den Entschlüsselungsschlüssel über einen separaten Kommunikationskanal.",
-    "reminderTitle": "Merke",
+    "factExpires": "Wird gelöscht am {{time}}",
+    "factOneTime": "Lässt sich nur einmal öffnen, also nicht selbst öffnen",
+    "separateDivider": "Oder Link und Schlüssel getrennt senden",
     "rowLabelOneClick": "Ein-Klick-Link",
     "rowOneClickDescription": "Teile diesen Link für direkten Zugriff auf das Geheimnis",
     "rowLabelShortLink": "Kurzlink",

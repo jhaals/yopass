@@ -40,11 +40,13 @@ export interface SecretFormState {
     password: string;
     uuid: string;
     customPassword: boolean;
+    expiresAt: number;
   };
   setResult: (result: {
     password: string;
     uuid: string;
     customPassword: boolean;
+    expiresAt: number;
   }) => void;
   getPassword: () => string;
   isCustomPassword: () => boolean;
@@ -71,6 +73,7 @@ export function useSecretForm(): SecretFormState {
     password: '',
     uuid: '',
     customPassword: false,
+    expiresAt: 0,
   });
 
   function getPassword() {

@@ -96,8 +96,9 @@
   "result": {
     "title": "Secret stocat în siguranță",
     "subtitle": "Secretul tău a fost criptat și stocat. Distribuie aceste linkuri pentru a oferi acces.",
-    "subtitleDownloadOnce": "Secretul poate fi descărcat o singură dată. Nu deschide linkul pentru a evita ștergerea secretului. Pentru mai multă siguranță, trimite cheia de decriptare printr-un canal separat.",
-    "reminderTitle": "Reține",
+    "factExpires": "Va fi șters la {{time}}",
+    "factOneTime": "Se deschide o singură dată, așa că nu îl deschideți dvs.",
+    "separateDivider": "Sau trimiteți linkul și cheia separat",
     "rowLabelOneClick": "Link direct",
     "rowOneClickDescription": "Distribuie acest link pentru acces direct la secret",
     "rowLabelShortLink": "Link scurt",

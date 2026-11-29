@@ -8,6 +8,7 @@ import { saveNewReceipt } from '@shared/lib/receiptStore';
 import { parseSize } from '@shared/lib/parseSize';
 import {
   expirationForSubmission,
+  deletionTime,
   initialExpiration,
   validExpiration,
 } from '@shared/lib/expiration';
@@ -164,6 +165,8 @@ export default function StreamingUpload() {
             max: config.MAX_EXPIRATION + 's',
           }),
         );
+      // Taken before the request so a slow upload does not shift it.
+      const expiresAt = deletionTime(ttl);
 
       const uploaded = await uploadStreamingFile({
         body: encryptedBlob,
@@ -204,6 +207,7 @@ export default function StreamingUpload() {
         password: pw,
         uuid: res.message,
         customPassword: isCustomPassword(),
+        expiresAt,
       });
     } catch (err) {
       setError((err as Error).message);
@@ -218,6 +222,7 @@ export default function StreamingUpload() {
         uuid={result.uuid}
         prefix="f"
         customPassword={result.customPassword}
+        expiresAt={result.expiresAt}
         oneTime={config?.FORCE_ONETIME_SECRETS || oneTime}
         receiptToken={receiptToken}
       />

@@ -96,8 +96,9 @@
   "result": {
     "title": "Geheim veilig opgeslagen",
     "subtitle": "Je geheim is versleuteld en opgeslagen. Deel deze links om toegang te geven.",
-    "subtitleDownloadOnce": "Het geheim kan slechts één keer worden gedownload. Open de link dus niet zelf. Voorzichtigheidshalve moet de ontsleutelingssleutel via een apart communicatiekanaal worden verzonden.",
-    "reminderTitle": "Onthoud",
+    "factExpires": "Wordt verwijderd op {{time}}",
+    "factOneTime": "Kan maar één keer worden geopend, open het dus niet zelf",
+    "separateDivider": "Of verstuur link en sleutel apart",
     "rowLabelOneClick": "Eén-klik link",
     "rowOneClickDescription": "Deel deze link voor directe toegang tot het geheim",
     "rowLabelShortLink": "Korte link",
