@@ -92,7 +92,7 @@
     "titleBrokenLink": "Neúplný odkaz",
     "subtitleBrokenLink": "Klíč je součástí odkazu. Zkopírujte celý odkaz z původní zprávy a zkuste to znovu.",
     "titleExpired": "Vypršela platnost",
-    "subtitleExpired": "Zprávy se samy smažou po době, kterou zvolil odesílatel: od jedné hodiny do jednoho týdne."
+    "subtitleExpired": "Zprávy se samy smažou po uplynutí doby, kterou zvolil odesílatel."
   },
   "result": {
     "title": "Tajná zpráva bezpečně uložena",

@@ -92,7 +92,7 @@
     "titleBrokenLink": "Ufullstendig lenke",
     "subtitleBrokenLink": "Nøkkelen er en del av lenken. Kopier hele lenken fra den opprinnelige meldingen og prøv igjen.",
     "titleExpired": "Utløpt",
-    "subtitleExpired": "Hemmeligheter sletter seg selv etter tiden avsenderen valgte: fra én time til én uke."
+    "subtitleExpired": "Hemmeligheter sletter seg selv når tiden avsenderen valgte, er ute."
   },
   "result": {
     "title": "Hemmeligheten er lagret",

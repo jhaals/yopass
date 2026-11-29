@@ -92,7 +92,7 @@
     "titleBrokenLink": "Onvolledige link",
     "subtitleBrokenLink": "De sleutel is onderdeel van de link. Kopieer de volledige link uit het oorspronkelijke bericht en probeer het opnieuw.",
     "titleExpired": "Verlopen",
-    "subtitleExpired": "Geheimen verwijderen zichzelf na de tijd die de afzender heeft gekozen: van één uur tot één week."
+    "subtitleExpired": "Geheimen verwijderen zichzelf zodra de tijd die de afzender heeft gekozen voorbij is."
   },
   "result": {
     "title": "Geheim veilig opgeslagen",

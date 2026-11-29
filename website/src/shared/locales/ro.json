@@ -92,7 +92,7 @@
     "titleBrokenLink": "Link incomplet",
     "subtitleBrokenLink": "Cheia face parte din link. Copiază linkul întreg din mesajul original și încearcă din nou.",
     "titleExpired": "Expirat",
-    "subtitleExpired": "Secretele se șterg singure după durata aleasă de expeditor: de la o oră la o săptămână."
+    "subtitleExpired": "Secretele se șterg singure la expirarea duratei alese de expeditor."
   },
   "result": {
     "title": "Secret stocat în siguranță",

@@ -92,7 +92,7 @@
     "titleBrokenLink": "Vajaa linkki",
     "subtitleBrokenLink": "Avain on osa linkkiä. Kopioi koko linkki alkuperäisestä viestistä ja yritä uudelleen.",
     "titleExpired": "Vanhentunut",
-    "subtitleExpired": "Salaisuudet poistuvat itsestään lähettäjän valitseman ajan kuluttua: yhdestä tunnista yhteen viikkoon."
+    "subtitleExpired": "Salaisuudet poistuvat itsestään, kun lähettäjän valitsema aika on kulunut."
   },
   "result": {
     "title": "Salaisuus tallennettu turvallisesti",

@@ -92,7 +92,7 @@
     "titleBrokenLink": "Incomplete link",
     "subtitleBrokenLink": "The key is part of the link. Copy the whole link from the original message and try again.",
     "titleExpired": "Expired",
-    "subtitleExpired": "Secrets delete themselves after one hour to one week, as the sender chose."
+    "subtitleExpired": "Secrets delete themselves once the lifetime the sender chose runs out."
   },
   "result": {
     "title": "Secret stored securely",

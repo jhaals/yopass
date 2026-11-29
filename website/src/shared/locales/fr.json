@@ -92,7 +92,7 @@
     "titleBrokenLink": "Lien incomplet",
     "subtitleBrokenLink": "La clé fait partie du lien. Copiez le lien en entier depuis le message d'origine et réessayez.",
     "titleExpired": "Expiré",
-    "subtitleExpired": "Les secrets se suppriment d'eux-mêmes après la durée choisie par l'expéditeur : d'une heure à une semaine."
+    "subtitleExpired": "Les secrets se suppriment d'eux-mêmes une fois écoulée la durée choisie par l'expéditeur."
   },
   "result": {
     "title": "Secret stocké en base de données",

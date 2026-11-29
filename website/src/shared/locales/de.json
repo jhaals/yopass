@@ -92,7 +92,7 @@
     "titleBrokenLink": "Unvollständiger Link",
     "subtitleBrokenLink": "Der Schlüssel ist Teil des Links. Kopiere den gesamten Link aus der ursprünglichen Nachricht und versuche es erneut.",
     "titleExpired": "Abgelaufen",
-    "subtitleExpired": "Geheimnisse löschen sich nach der vom Absender gewählten Zeit selbst: zwischen einer Stunde und einer Woche."
+    "subtitleExpired": "Geheimnisse löschen sich selbst, sobald die vom Absender gewählte Zeit abgelaufen ist."
   },
   "result": {
     "title": "Geheimnis sicher gespeichert",

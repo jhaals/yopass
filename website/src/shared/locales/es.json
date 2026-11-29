@@ -92,7 +92,7 @@
     "titleBrokenLink": "Enlace incompleto",
     "subtitleBrokenLink": "La clave forma parte del enlace. Copia el enlace completo del mensaje original e inténtalo de nuevo.",
     "titleExpired": "Expirado",
-    "subtitleExpired": "Los secretos se eliminan solos tras el tiempo que eligió quien los envió: entre una hora y una semana."
+    "subtitleExpired": "Los secretos se eliminan solos cuando termina el tiempo que eligió quien los envió."
   },
   "result": {
     "title": "Secreto almacenado de forma segura",

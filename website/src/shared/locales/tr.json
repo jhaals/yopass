@@ -92,7 +92,7 @@
     "titleBrokenLink": "Eksik bağlantı",
     "subtitleBrokenLink": "Anahtar bağlantının bir parçasıdır. Bağlantının tamamını asıl mesajdan kopyalayıp tekrar deneyin.",
     "titleExpired": "Süresi dolmuş",
-    "subtitleExpired": "Sırlar, gönderenin seçtiği sürenin sonunda kendiliğinden silinir: bir saat ile bir hafta arasında."
+    "subtitleExpired": "Sırlar, gönderenin seçtiği süre dolduğunda kendiliğinden silinir."
   },
   "result": {
     "title": "Sır güvenle saklandı",

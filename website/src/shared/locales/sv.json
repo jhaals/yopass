@@ -92,7 +92,7 @@
     "titleBrokenLink": "Ofullständig länk",
     "subtitleBrokenLink": "Nyckeln är en del av länken. Kopiera hela länken från det ursprungliga meddelandet och försök igen.",
     "titleExpired": "Utgången",
-    "subtitleExpired": "Meddelanden raderas automatiskt efter den tid avsändaren valt: från en timme upp till en vecka."
+    "subtitleExpired": "Meddelanden raderas automatiskt när tiden avsändaren valt har gått ut."
   },
   "result": {
     "title": "Meddelandet sparat",

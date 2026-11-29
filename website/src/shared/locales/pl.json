@@ -92,7 +92,7 @@
     "titleBrokenLink": "Niepełny link",
     "subtitleBrokenLink": "Klucz jest częścią linku. Skopiuj cały link z oryginalnej wiadomości i spróbuj ponownie.",
     "titleExpired": "Wygasł",
-    "subtitleExpired": "Sekrety usuwają się same po czasie wybranym przez nadawcę: od godziny do tygodnia."
+    "subtitleExpired": "Sekrety usuwają się same po upływie czasu wybranego przez nadawcę."
   },
   "result": {
     "title": "Sekret bezpiecznie zapisany",
