@@ -26,10 +26,11 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
   const [now, setNow] = useState(Date.now);
   // Set when a deadline past the maximum was moved back; cleared on the next edit.
   const [clampedTo, setClampedTo] = useState('');
-  // The clamped deadline as an absolute value. Reopening Custom reuses it:
-  // reparsing the displayed local time would pick the earlier occurrence of a
-  // repeated daylight saving hour.
-  const clampedDeadline = useRef('');
+  // The current custom deadline as an absolute value, until the next edit.
+  // Reopening Custom reuses it: reparsing the displayed local time would pick
+  // the earlier occurrence of a repeated daylight saving hour. Seeded from the
+  // incoming value, since forms remount the selector with a kept deadline.
+  const customDeadline = useRef(value.startsWith('at:') ? value : '');
   const [custom, setCustom] = useState(
     value.startsWith('at:') || !expirationPresets.includes(Number(value)),
   );
@@ -87,7 +88,7 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
   });
   function update(nextDateTime: string) {
     setClampedTo('');
-    clampedDeadline.current = '';
+    customDeadline.current = '';
     hasCustomDeadline.current = true;
     setDateTime(nextDateTime);
     onChange(dateTimeExpiration(nextDateTime, config));
@@ -106,9 +107,9 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
     if (!value.startsWith('at:') || Number(value.slice(3)) <= latest)
       return false;
     hasCustomDeadline.current = true;
-    clampedDeadline.current = `at:${latest}`;
+    customDeadline.current = `at:${latest}`;
     setDateTime(localDateTime(latest));
-    onChange(clampedDeadline.current);
+    onChange(customDeadline.current);
     setClampedTo(
       new Intl.DateTimeFormat(i18n.resolvedLanguage, {
         year: 'numeric',
@@ -136,7 +137,7 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
     flushSync(() => {
       setCustom(true);
       setNow(Date.now());
-      if (clampedDeadline.current) onChange(clampedDeadline.current);
+      if (customDeadline.current) onChange(customDeadline.current);
       else update(nextDateTime);
     });
     const picker = pickerRef.current;

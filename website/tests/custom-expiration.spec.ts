@@ -524,6 +524,49 @@ test.describe('repeated daylight saving hour', () => {
   });
 });
 
+test('keeps a clamped repeated-hour deadline after Create another request', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date('2017-11-05T05:30:00Z'));
+  const api = new MockAPI(page);
+  await api.mockConfigEndpoint({ ...customConfig, MAX_EXPIRATION: 3600 });
+  const expirations: number[] = [];
+  await page.route('**/request', async route => {
+    expirations.push(route.request().postDataJSON().expiration);
+    await route.fulfill({
+      json: {
+        id: '123e4567-e89b-42d3-a456-426614174000',
+        token: 'request-token',
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+      },
+    });
+  });
+  await page.goto('/#/request');
+  await page.getByRole('radio', { name: 'Custom', exact: true }).check();
+  await page.keyboard.press('Escape');
+  const picker = page.getByLabel('Expiration date and time', { exact: true });
+  await picker.fill('2017-11-05T03:00');
+  await picker.blur();
+  await expect(picker).toHaveValue('2017-11-05T01:30');
+  await page.locator('button[type="submit"]').click();
+  await expect(
+    page.getByRole('heading', { name: 'Request created' }),
+  ).toBeVisible();
+  // The form remounts the selector with the same absolute deadline.
+  await page.getByRole('button', { name: 'Create another request' }).click();
+  await page.getByRole('radio', { name: 'Custom', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(picker).toHaveAttribute('aria-invalid', 'false');
+  await page.locator('button[type="submit"]').click();
+  await expect(
+    page.getByRole('heading', { name: 'Request created' }),
+  ).toBeVisible();
+  expect(expirations).toEqual([3600, 3600]);
+  await context.close();
+});
+
 test('does not clamp a deadline that became valid after the last timer tick', async ({
   page,
 }) => {
