@@ -102,9 +102,16 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
     // a repeated daylight saving hour the strings do not keep instant order,
     // and parsing one picks the earlier occurrence. Read the clock now: the
     // timer snapshot can be up to a second old, which would move a deadline
-    // that has just become valid.
-    const latest = maxDeadline(config, Date.now());
-    if (!value.startsWith('at:') || Number(value.slice(3)) <= latest)
+    // that has just become valid. Only move a deadline the server would
+    // refuse (the same whole-second bound as validExpiration); the
+    // replacement is the latest whole minute.
+    const clock = Date.now();
+    const latest = maxDeadline(config, clock);
+    if (
+      !value.startsWith('at:') ||
+      Number(value.slice(3)) <=
+        (Math.floor(clock / 1000) + config.MAX_EXPIRATION) * 1000
+    )
       return false;
     hasCustomDeadline.current = true;
     customDeadline.current = `at:${latest}`;

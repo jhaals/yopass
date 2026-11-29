@@ -524,6 +524,36 @@ test.describe('repeated daylight saving hour', () => {
   });
 });
 
+test('does not clamp a deadline the server still accepts after the clock moves back', async ({
+  page,
+}) => {
+  // 10:01 is below the minimum at 10:00:20, so it is kept as 10:01:20.
+  await page.clock.setFixedTime(new Date('2026-10-05T10:00:20Z'));
+  const api = new MockAPI(page);
+  await api.mockConfigEndpoint({
+    ...customConfig,
+    MAX_EXPIRATION: 120,
+    DEFAULT_EXPIRY: 120,
+  });
+  await api.mockCreateSecret({
+    message: '123e4567-e89b-42d3-a456-426614174000',
+  });
+  await page.goto('/');
+  await page.locator('textarea').fill('clock moved back');
+  const picker = page.getByLabel('Expiration date and time', { exact: true });
+  await picker.fill('2026-10-05T10:01');
+  // At 09:59:59 the maximum is 10:01:59, so 10:01:20 is still valid.
+  await page.clock.setFixedTime(new Date('2026-10-05T09:59:59Z'));
+  await picker.blur();
+  await page.locator('button[type="submit"]').click();
+  await expect(
+    page.getByRole('heading', { name: 'Secret stored securely' }),
+  ).toBeVisible();
+  expect(api.getLastRequest('/secret')?.payload).toMatchObject({
+    expiration: 81,
+  });
+});
+
 test('a held Enter does not submit after a clamp', async ({ page }) => {
   const api = new MockAPI(page);
   await api.mockConfigEndpoint(customConfig);
