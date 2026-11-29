@@ -34,10 +34,19 @@ for (const disabled of [false, true]) {
           page.getByText('One-click link', { exact: true }),
         ).toHaveCount(0);
         await expect(page.locator('code')).toHaveCount(2);
+        await expect(
+          page.getByText('Or send link and key separately'),
+        ).toHaveCount(0);
       } else {
         await expect(combinedLink).toBeVisible();
         await expect(page.locator('code')).toHaveCount(3);
+        await expect(
+          page.getByText('Or send link and key separately'),
+        ).toBeVisible();
       }
+      await expect(
+        page.getByText(/Will be deleted \d{4}-\d{2}-\d{2} \d{2}:\d{2}/),
+      ).toBeVisible();
       await expect(
         page.locator('button[title="Copy short link"]'),
       ).toBeVisible();

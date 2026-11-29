@@ -96,8 +96,9 @@
   "result": {
     "title": "Segreto archiviato in modo sicuro",
     "subtitle": "Il tuo segreto è stato criptato e archiviato. Condividi questi link per consentire l'accesso.",
-    "subtitleDownloadOnce": "Il segreto può essere scaricato una sola volta. Quindi non aprire tu stesso il link. I più prudenti dovrebbero inviare la chiave di decrittazione tramite un canale di comunicazione separato.",
-    "reminderTitle": "Attenzione",
+    "factExpires": "Verrà eliminato il {{time}}",
+    "factOneTime": "Si apre una sola volta, quindi non aprirlo tu",
+    "separateDivider": "Oppure invia link e chiave separatamente",
     "rowLabelOneClick": "Link diretto",
     "rowOneClickDescription": "Condividi questo link per accedere direttamente al segreto",
     "rowLabelShortLink": "Link breve",

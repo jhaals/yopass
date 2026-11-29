@@ -96,8 +96,9 @@
   "result": {
     "title": "Sır güvenle saklandı",
     "subtitle": "Sırrınız şifrelendi ve saklandı. Erişim sağlamak için bu bağlantıları paylaşın.",
-    "subtitleDownloadOnce": "Sır yalnızca bir kez indirilebilir, bu yüzden bağlantıyı kendiniz açmayın. Daha güvenli olması için şifre çözme anahtarını ayrı bir iletişim kanalından gönderin.",
-    "reminderTitle": "Unutmayın",
+    "factExpires": "{{time}} tarihinde silinecek",
+    "factOneTime": "Yalnızca bir kez açılır, bu yüzden kendiniz açmayın",
+    "separateDivider": "Veya bağlantıyı ve anahtarı ayrı ayrı gönderin",
     "rowLabelOneClick": "Tek tıklamalı bağlantı",
     "rowOneClickDescription": "Sırra doğrudan erişim için bu bağlantıyı paylaşın",
     "rowLabelShortLink": "Kısa bağlantı",

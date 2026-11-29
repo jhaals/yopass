@@ -96,8 +96,9 @@
   "result": {
     "title": "Salaisuus tallennettu turvallisesti",
     "subtitle": "Salaisuutesi on salattu ja tallennettu. Jaa nämä linkit antaaksesi käyttöoikeuden.",
-    "subtitleDownloadOnce": "Salaisuus voidaan ladata vain kerran. Älä siis avaa linkkiä itse. Varovaiset voivat lähettää purkuavaimen erillisessä viestikanavassa.",
-    "reminderTitle": "Muista",
+    "factExpires": "Poistetaan {{time}}",
+    "factOneTime": "Avautuu vain kerran, joten älä avaa sitä itse",
+    "separateDivider": "Tai lähetä linkki ja avain erikseen",
     "rowLabelOneClick": "Yhdellä klikkauksella avattava linkki",
     "rowOneClickDescription": "Jaa tämä linkki saadaksesi suoran pääsyn salaisuuteen",
     "rowLabelShortLink": "Lyhyt linkki",

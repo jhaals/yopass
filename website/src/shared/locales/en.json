@@ -96,8 +96,9 @@
   "result": {
     "title": "Secret stored securely",
     "subtitle": "Your secret has been encrypted and stored. Share these links to provide access.",
-    "subtitleDownloadOnce": "Secret can only be downloaded once. So do not open the link yourself. The cautious should send the decryption key in a separate communication channel.",
-    "reminderTitle": "Remember",
+    "factExpires": "Will be deleted {{time}}",
+    "factOneTime": "Opens once, so don't open it yourself",
+    "separateDivider": "Or send link and key separately",
     "rowLabelOneClick": "One-click link",
     "rowOneClickDescription": "Share this link for direct access to the secret",
     "rowLabelShortLink": "Short link",
