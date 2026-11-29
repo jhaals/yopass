@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Încercați din nou"
   },
   "error": {
-    "title": "Secretul nu există",
-    "subtitle": "Poate fi cauzat de unul dintre următoarele motive.",
+    "title": "Nu mai este nimic aici",
+    "subtitle": "Acest secret a fost deja citit, a expirat sau linkul este incomplet. Roagă expeditorul să îl trimită din nou.",
+    "why": "De ce s-a întâmplat asta?",
     "titleOpened": "Deschis anterior",
-    "subtitleOpenedBefore": "Un secret poate fi limitat la o singură descărcare. Este posibil să fi fost pierdut deoarece expeditorul a accesat acest link înainte ca tu să îl vizualizezi.",
-    "subtitleOpenedCompromised": "Secretul poate fi compromis și citit de altcineva. Ar trebui să contactezi expeditorul și să soliciți un nou secret.",
-    "titleBrokenLink": "Link invalid",
-    "subtitleBrokenLink": "Linkul trebuie să corespundă perfect pentru ca decriptarea să funcționeze. Este posibil să lipsească unele caractere.",
+    "subtitleOpenedBefore": "Secretele de unică folosință sunt șterse la prima vizualizare.",
+    "subtitleOpenedCompromised": "Dacă nu ai fost tu, anunță expeditorul: este posibil ca altcineva să îl fi citit.",
+    "titleBrokenLink": "Link incomplet",
+    "subtitleBrokenLink": "Cheia face parte din link. Copiază linkul întreg din mesajul original și încearcă din nou.",
     "titleExpired": "Expirat",
-    "subtitleExpired": "Niciun secret nu durează pentru totdeauna. Toate secretele vor expira și se vor autodistruge automat. Durata de viață variază de la o oră până la o săptămână."
+    "subtitleExpired": "Secretele se șterg singure după durata aleasă de expeditor: de la o oră la o săptămână."
   },
   "result": {
     "title": "Secret stocat în siguranță",

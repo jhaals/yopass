@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Opnieuw proberen"
   },
   "error": {
-    "title": "Geheim bestaat niet",
-    "subtitle": "Dit kan door een van deze redenen komen.",
+    "title": "Hier is niets meer",
+    "subtitle": "Dit geheim is al gelezen, is verlopen of de link is onvolledig. Vraag de afzender om het opnieuw te delen.",
+    "why": "Waarom is dit gebeurd?",
     "titleOpened": "Eerder geopend",
-    "subtitleOpenedBefore": "Een geheim kan beperkt zijn tot een enkele download. Het kan verloren zijn gegaan omdat de afzender op deze link heeft geklikt voordat je het hebt bekeken.",
-    "subtitleOpenedCompromised": "Het geheim is mogelijk gecompromitteerd en door iemand anders gelezen. Neem contact op met de afzender en vraag om een nieuw geheim.",
-    "titleBrokenLink": "Gebroken link",
-    "subtitleBrokenLink": "De link moet exact overeenkomen om de ontsleuteling te laten werken, mogelijk ontbreken er enkele cijfers.",
+    "subtitleOpenedBefore": "Eenmalige geheimen worden verwijderd zodra ze voor het eerst worden bekeken.",
+    "subtitleOpenedCompromised": "Was jij dat niet? Laat het de afzender weten: iemand anders heeft het mogelijk gelezen.",
+    "titleBrokenLink": "Onvolledige link",
+    "subtitleBrokenLink": "De sleutel is onderdeel van de link. Kopieer de volledige link uit het oorspronkelijke bericht en probeer het opnieuw.",
     "titleExpired": "Verlopen",
-    "subtitleExpired": "Geen enkel geheim duurt eeuwig. Alle opgeslagen geheimen verlopen en vernietigen zichzelf automatisch. De levensduur varieert van één uur tot één week."
+    "subtitleExpired": "Geheimen verwijderen zichzelf na de tijd die de afzender heeft gekozen: van één uur tot één week."
   },
   "result": {
     "title": "Geheim veilig opgeslagen",

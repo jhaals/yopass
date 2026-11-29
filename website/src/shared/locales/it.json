@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Riprova"
   },
   "error": {
-    "title": "Il segreto non esiste",
-    "subtitle": "Potrebbe dipendere da uno di questi motivi.",
+    "title": "Qui non c'è più niente",
+    "subtitle": "Questo segreto è già stato letto, è scaduto oppure il link è incompleto. Chiedi al mittente di condividerlo di nuovo.",
+    "why": "Perché è successo?",
     "titleOpened": "Già aperto",
-    "subtitleOpenedBefore": "Un segreto può essere limitato a un solo download. Potrebbe essere andato perso perché il mittente ha aperto questo link prima di te.",
-    "subtitleOpenedCompromised": "Il segreto potrebbe essere stato compromesso e letto da qualcun altro. Contatta il mittente e richiedi un nuovo segreto.",
-    "titleBrokenLink": "Link non valido",
-    "subtitleBrokenLink": "Il link deve corrispondere perfettamente perché la decrittazione funzioni, potrebbero mancare alcuni caratteri magici.",
+    "subtitleOpenedBefore": "I segreti monouso vengono eliminati alla prima visualizzazione.",
+    "subtitleOpenedCompromised": "Se non sei stato tu, avvisa il mittente: qualcun altro potrebbe averlo letto.",
+    "titleBrokenLink": "Link incompleto",
+    "subtitleBrokenLink": "La chiave fa parte del link. Copia il link completo dal messaggio originale e riprova.",
     "titleExpired": "Scaduto",
-    "subtitleExpired": "Nessun segreto dura per sempre. Tutti i segreti memorizzati scadono e si autodistruggono automaticamente. La durata varia da un'ora fino a una settimana."
+    "subtitleExpired": "I segreti si eliminano da soli dopo il tempo scelto dal mittente: da un'ora a una settimana."
   },
   "result": {
     "title": "Segreto archiviato in modo sicuro",

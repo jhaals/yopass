@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Erneut versuchen"
   },
   "error": {
-    "title": "Geheimnis existiert nicht",
-    "subtitle": "Dies könnte durch einen der folgenden Gründe verursacht worden sein.",
+    "title": "Hier ist nichts mehr",
+    "subtitle": "Dieses Geheimnis wurde bereits gelesen, ist abgelaufen oder der Link ist unvollständig. Bitte den Absender, es erneut zu teilen.",
+    "why": "Warum ist das passiert?",
     "titleOpened": "Bereits geöffnet",
-    "subtitleOpenedBefore": "Ein Geheimnis kann auf einen einmaligen Download beschränkt sein. Es könnte verloren gegangen sein, weil der Absender den Link geöffnet hat, bevor du es gesehen hast.",
-    "subtitleOpenedCompromised": "Das Geheimnis könnte kompromittiert und von jemand anderem gelesen worden sein. Bitte kontaktiere den Absender und fordere ein neues Geheimnis an.",
-    "titleBrokenLink": "Defekter Link",
-    "subtitleBrokenLink": "Der Link muss exakt übereinstimmen, damit die Entschlüsselung funktioniert. Möglicherweise fehlen magische Ziffern.",
+    "subtitleOpenedBefore": "Einmalige Geheimnisse werden beim ersten Aufruf gelöscht.",
+    "subtitleOpenedCompromised": "Wenn du das nicht warst, informiere den Absender: Jemand anderes könnte es gelesen haben.",
+    "titleBrokenLink": "Unvollständiger Link",
+    "subtitleBrokenLink": "Der Schlüssel ist Teil des Links. Kopiere den gesamten Link aus der ursprünglichen Nachricht und versuche es erneut.",
     "titleExpired": "Abgelaufen",
-    "subtitleExpired": "Kein Geheimnis hält ewig. Alle gespeicherten Geheimnisse laufen ab und zerstören sich automatisch. Die Lebensdauer reicht von einer Stunde bis zu einer Woche."
+    "subtitleExpired": "Geheimnisse löschen sich nach der vom Absender gewählten Zeit selbst: zwischen einer Stunde und einer Woche."
   },
   "result": {
     "title": "Geheimnis sicher gespeichert",

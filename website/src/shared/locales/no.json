@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Prøv igjen"
   },
   "error": {
-    "title": "Hemmeligheten eksisterer ikke",
-    "subtitle": "Dette kan skyldes flere ting.",
+    "title": "Det er ikke noe her lenger",
+    "subtitle": "Denne hemmeligheten er allerede lest, har utløpt, eller lenken er ufullstendig. Be avsenderen om å dele den på nytt.",
+    "why": "Hvorfor skjedde dette?",
     "titleOpened": "Den har vært åpnet tidligere",
-    "subtitleOpenedBefore": "En hemmelighet kan begrenses til en enkelt nedlasting. Den kan forsvinne hvis avsenderen klikket på denne lenken før deg.",
-    "subtitleOpenedCompromised": "Hemmeligheten kan ha blitt kompromittert. Kontakt avsenderen og be om en ny.",
-    "titleBrokenLink": "Ødelagt lenke",
-    "subtitleBrokenLink": "Lenken må være helt lik for at dekryptering skal virke, den mangler kanskje noen magiske sifre.",
+    "subtitleOpenedBefore": "Engangshemmeligheter slettes første gang de vises.",
+    "subtitleOpenedCompromised": "Hvis det ikke var deg, si fra til avsenderen: noen andre kan ha lest den.",
+    "titleBrokenLink": "Ufullstendig lenke",
+    "subtitleBrokenLink": "Nøkkelen er en del av lenken. Kopier hele lenken fra den opprinnelige meldingen og prøv igjen.",
     "titleExpired": "Utløpt",
-    "subtitleExpired": "Ingen hemmeligheter varer evig. Alle lagrede hemmeligheter utløper og fjernes automatisk. Varigheten er fra en time opptil en uke."
+    "subtitleExpired": "Hemmeligheter sletter seg selv etter tiden avsenderen valgte: fra én time til én uke."
   },
   "result": {
     "title": "Hemmeligheten er lagret",

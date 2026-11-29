@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Intentar de nuevo"
   },
   "error": {
-    "title": "El secreto no existe",
-    "subtitle": "Esto puede deberse a alguna de las siguientes razones.",
+    "title": "Aquí ya no hay nada",
+    "subtitle": "Este secreto ya se leyó, ha caducado o el enlace está incompleto. Pide a quien te lo envió que lo comparta de nuevo.",
+    "why": "¿Por qué ha ocurrido esto?",
     "titleOpened": "Ya fue abierto anteriormente",
-    "subtitleOpenedBefore": "El secreto puede haber estado limitado a una sola visualización. Es posible que se haya perdido el acceso porque alguien abrió el enlace antes que tú.",
-    "subtitleOpenedCompromised": "El secreto podría haberse comprometido y haber sido leído por otra persona. Contacta a quien te lo envió y solicita un nuevo secreto.",
-    "titleBrokenLink": "Enlace roto",
-    "subtitleBrokenLink": "El enlace debe ser exacto para que el descifrado funcione. Es posible que falten caracteres o que el enlace no se haya copiado correctamente.",
+    "subtitleOpenedBefore": "Los secretos de un solo uso se eliminan al verse por primera vez.",
+    "subtitleOpenedCompromised": "Si no fuiste tú, avisa a quien te lo envió: puede que otra persona lo haya leído.",
+    "titleBrokenLink": "Enlace incompleto",
+    "subtitleBrokenLink": "La clave forma parte del enlace. Copia el enlace completo del mensaje original e inténtalo de nuevo.",
     "titleExpired": "Expirado",
-    "subtitleExpired": "Los secretos no duran para siempre. Todos los secretos almacenados expiran y se eliminan automáticamente. El periodo de vida puede variar entre una hora y una semana."
+    "subtitleExpired": "Los secretos se eliminan solos tras el tiempo que eligió quien los envió: entre una hora y una semana."
   },
   "result": {
     "title": "Secreto almacenado de forma segura",

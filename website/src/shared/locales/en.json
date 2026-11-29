@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Try again"
   },
   "error": {
-    "title": "Secret does not exist",
-    "subtitle": "It might be caused by any of these reasons.",
-    "titleOpened": "Opened before",
-    "subtitleOpenedBefore": "A secret can be restricted to a single download. It might be lost because the sender clicked this link before you viewed it.",
-    "subtitleOpenedCompromised": "The secret might have been compromised and read by someone else. You should contact the sender and request a new secret.",
-    "titleBrokenLink": "Broken link",
-    "subtitleBrokenLink": "The link must match perfectly in order for the decryption to work, it might be missing some magic digits.",
+    "title": "Nothing here anymore",
+    "subtitle": "This secret was already read, has expired, or the link is incomplete. Ask the sender to share it again.",
+    "why": "Why did this happen?",
+    "titleOpened": "Already opened",
+    "subtitleOpenedBefore": "One-time secrets are deleted on the first view.",
+    "subtitleOpenedCompromised": "If that was not you, tell the sender: someone else may have read it.",
+    "titleBrokenLink": "Incomplete link",
+    "subtitleBrokenLink": "The key is part of the link. Copy the whole link from the original message and try again.",
     "titleExpired": "Expired",
-    "subtitleExpired": "No secret lasts forever. All stored secrets will expire and self destruct automatically. Lifetime varies from one hour up to one week."
+    "subtitleExpired": "Secrets delete themselves after one hour to one week, as the sender chose."
   },
   "result": {
     "title": "Secret stored securely",
