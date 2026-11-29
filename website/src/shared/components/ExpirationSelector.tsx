@@ -234,8 +234,10 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
             onKeyDown={e => {
               // Enter also finishes editing. Clamp, and hold this submission
               // so the adjusted deadline is seen before the secret is created.
-              // Stop propagation too: the form submits on Ctrl/Cmd+Enter.
-              if (e.key === 'Enter' && clampToMaximum()) {
+              // Stop propagation too: the form submits on Ctrl/Cmd+Enter. A
+              // held key repeats, so only a fresh press submits, as the form's
+              // own shortcut handler does.
+              if (e.key === 'Enter' && (e.repeat || clampToMaximum())) {
                 e.preventDefault();
                 e.stopPropagation();
               }

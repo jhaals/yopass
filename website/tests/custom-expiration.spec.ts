@@ -524,6 +524,39 @@ test.describe('repeated daylight saving hour', () => {
   });
 });
 
+test('a held Enter does not submit after a clamp', async ({ page }) => {
+  const api = new MockAPI(page);
+  await api.mockConfigEndpoint(customConfig);
+  await api.mockCreateSecret({
+    message: '123e4567-e89b-42d3-a456-426614174000',
+  });
+  await page.goto('/');
+  await page.locator('textarea').fill('held enter');
+  await page.getByRole('radio', { name: 'Custom', exact: true }).check();
+  await page.keyboard.press('Escape');
+  const picker = page.getByLabel('Expiration date and time', { exact: true });
+  await picker.fill(pickerDate(91 * 86400));
+  await picker.focus();
+  // Repeated keydowns without a keyup, as when the key is held.
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await expect(picker).toHaveValue(pickerDate(90 * 86400));
+  await expect(
+    page
+      .getByRole('group', { name: 'Deleted automatically after' })
+      .getByRole('status'),
+  ).toContainText('set to the latest allowed time');
+  await page.keyboard.up('Enter');
+  await expect(picker).toBeVisible();
+  expect(api.getLastRequest('/secret')).toBeUndefined();
+  // A fresh press submits.
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Secret stored securely' }),
+  ).toBeVisible();
+});
+
 test('keeps a clamped repeated-hour deadline after Create another request', async ({
   browser,
 }) => {
