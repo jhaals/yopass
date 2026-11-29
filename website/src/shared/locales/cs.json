@@ -142,21 +142,18 @@
     "dateTime": "Datum a čas vypršení",
     "timezone": "Časy jsou uvedeny ve vašem místním časovém pásmu ({{timezone}})."
   },
-  "features": {
-    "title": "Sdílejte tajné zprávy snadno a bezpečně",
-    "subtitle": "Yopass byl vytvořen ke snížení množství hesel zasílaných v textu e-mailových a chatových konverzací. Toho dosáhne pomocí šifrování a generování krátkodobého odkazu, který lze zobrazit pouze jednou.",
-    "featureEndToEndTitle": "End-to-End šifrování",
-    "featureEndToEndText": "Šifrování a dešifrování se provádí lokálně v prohlížeči. Klíč není nikdy uložen u yopass.",
-    "featureSelfDestructionTitle": "Sebedestrukce",
-    "featureSelfDestructionText": "Šifrované zprávy mají pevně stanovenou dobu platnosti a po jejím uplynutí budou automaticky smazány.",
-    "featureOneTimeTitle": "Jednorázová stažení",
-    "featureOneTimeText": "Šifrovanou zprávu lze stáhnout pouze jednou. To snižuje riziko, že si vaši zprávu přečte někdo nezvaný.",
-    "featureSimpleSharingTitle": "Jednoduché sdílení",
-    "featureSimpleSharingText": "Yopass generuje pro šifrovaný soubor nebo zprávu jedinečný odkaz, který lze otevřít jedním kliknutím. Heslo pro dešifrování lze alternativně zaslat samostatně.",
-    "featureNoAccountsTitle": "Není třeba zakládat účty",
-    "featureNoAccountsText": "Sdílení je rychlé a snadné. V databázi nejsou uloženy žádné další informace kromě šifrované zprávy.",
-    "featureOpenSourceTitle": "Open source software",
-    "featureOpenSourceText": "Šifrovací mechanismus Yopass je postaven na open source softwaru, který je transparentní a má možnost auditu a návrhu funkcí."
+  "help": {
+    "title": "Jak to funguje",
+    "intro": "Sdílejte heslo nebo jinou tajnou zprávu pomocí odkazu, místo abyste ji nechávali v e-mailu nebo chatu. Tajná zpráva se smaže automaticky.",
+    "encryptedTitle": "Šifrováno ve vašem prohlížeči",
+    "encryptedText": "Tajná zpráva se zašifruje dříve, než opustí vaše zařízení. Server ukládá pouze zašifrovanou verzi a klíč nikdy nevidí.",
+    "shareTitle": "Sdílejte odkaz",
+    "shareText": "Získáte odkaz, který pošlete příjemci. Pro větší bezpečnost pošlete odkaz a dešifrovací klíč různými kanály.",
+    "deletedTitle": "Automatické smazání",
+    "deletedText": "Každá tajná zpráva se smaže po uplynutí nastavené doby. S volbou „{{option}}“ se smaže také při prvním otevření.",
+    "deletedTextOneTime": "Každá tajná zpráva se smaže při prvním otevření, nebo po uplynutí nastavené doby, pokud ji nikdo neotevře.",
+    "lostTitle": "Nelze obnovit",
+    "lostText": "Pokud se odkaz nebo klíč ztratí, tajnou zprávu už nikdo nezíská, ani správce. Vytvořte novou."
   },
   "header": {
     "buttonUpload": "Nahrát",
@@ -167,7 +164,8 @@
     "requestsWithCount_few": "{{count}} tajné zprávy čekají na vyzvednutí",
     "requestsWithCount_many": "{{count}} tajné zprávy čekají na vyzvednutí",
     "requestsWithCount_other": "{{count}} tajných zpráv čeká na vyzvednutí",
-    "buttonReceipts": "Potvrzení"
+    "buttonReceipts": "Potvrzení",
+    "buttonHelp": "Nápověda"
   },
   "common": {
     "copy": "Kopírovat",

@@ -142,21 +142,18 @@
     "dateTime": "Vanhenemispäivä ja kellonaika",
     "timezone": "Ajat näytetään paikallisella aikavyöhykkeelläsi ({{timezone}})."
   },
-  "features": {
-    "title": "Jaa salaisuuksia turvallisesti ja vaivattomasti",
-    "subtitle": "Yopass on luotu vähentämään selväkielisten salasanojen määrää sähköposti- ja chat‑keskusteluissa salaamalla ne ja luomalla lyhytikäisen linkin, jonka voi avata vain kerran.",
-    "featureEndToEndTitle": "Päästä päähän -salaus",
-    "featureEndToEndText": "Salaus ja salauksen purku tehdään paikallisesti selaimessa. Purkuavainta ei koskaan tallenneta Yopassin palvelimelle.",
-    "featureSelfDestructionTitle": "Automaattinen tuhoutuminen",
-    "featureSelfDestructionText": "Salatuilla viesteillä on kiinteä elinkaari ja ne poistetaan automaattisesti vanhentumisen jälkeen.",
-    "featureOneTimeTitle": "Kertaluonteiset lataukset",
-    "featureOneTimeText": "Salattu viesti voidaan ladata vain kerran, mikä vähentää riskiä siitä, että joku pääsee kurkistamaan salaisuuksiisi.",
-    "featureSimpleSharingTitle": "Helppo jakaminen",
-    "featureSimpleSharingText": "Yopass luo yksilöllisen yhden klikkauksen linkin salattuun tiedostoon tai viestiin. Purkuavain voidaan vaihtoehtoisesti lähettää erikseen.",
-    "featureNoAccountsTitle": "Ei käyttäjätilejä",
-    "featureNoAccountsText": "Jakamisen tulee olla nopeaa ja helppoa; tietokantaan ei tallenneta mitään muuta kuin salattu salaisuus.",
-    "featureOpenSourceTitle": "Avoimen lähdekoodin ohjelmisto",
-    "featureOpenSourceText": "Yopassin salausmekanismit perustuvat avoimeen lähdekoodiin, mikä takaa täyden läpinäkyvyyden sekä mahdollisuuden auditointiin ja parannusten lähettämiseen."
+  "help": {
+    "title": "Näin se toimii",
+    "intro": "Jaa salasana tai muu salaisuus linkillä sen sijaan, että jättäisit sen sähköpostiin tai chattiin. Salaisuus poistetaan automaattisesti.",
+    "encryptedTitle": "Salataan selaimessasi",
+    "encryptedText": "Salaisuus salataan ennen kuin se lähtee laitteeltasi. Palvelin tallentaa vain salatun version eikä näe avainta koskaan.",
+    "shareTitle": "Jaa linkki",
+    "shareText": "Saat linkin, jonka lähetät vastaanottajalle. Lisäturvaa saat lähettämällä linkin ja purkuavaimen eri kanavia pitkin.",
+    "deletedTitle": "Poistetaan automaattisesti",
+    "deletedText": "Jokainen salaisuus poistetaan, kun sen aika päättyy. Valinnalla ”{{option}}” se poistetaan myös heti, kun se avataan ensimmäisen kerran.",
+    "deletedTextOneTime": "Jokainen salaisuus poistetaan, kun se avataan ensimmäisen kerran, tai kun sen aika päättyy, jos kukaan ei avaa sitä.",
+    "lostTitle": "Ei voi palauttaa",
+    "lostText": "Jos linkki tai avain katoaa, kukaan ei saa salaisuutta takaisin, ei edes ylläpitäjä. Luo uusi."
   },
   "header": {
     "buttonUpload": "Lataa",
@@ -165,7 +162,8 @@
     "buttonRequests": "Pyynnöt",
     "requestsWithCount_one": "{{count}} salaisuus odottaa noutamista",
     "requestsWithCount_other": "{{count}} salaisuutta odottaa noutamista",
-    "buttonReceipts": "Kuittaukset"
+    "buttonReceipts": "Kuittaukset",
+    "buttonHelp": "Ohje"
   },
   "common": {
     "copy": "Kopioi",

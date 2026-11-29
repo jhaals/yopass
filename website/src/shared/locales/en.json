@@ -142,21 +142,18 @@
     "dateTime": "Expiration date and time",
     "timezone": "Times are in your local time zone ({{timezone}})."
   },
-  "features": {
-    "title": "Share secrets securely with ease",
-    "subtitle": "Yopass is created to reduce the amount of clear text passwords stored in email and chat conversations by encrypting and generating a short lived link which can only be viewed once.",
-    "featureEndToEndTitle": "End-to-End Encryption",
-    "featureEndToEndText": "Encryption and decryption are being made locally in the browser. The key is never stored with yopass.",
-    "featureSelfDestructionTitle": "Self Destruction",
-    "featureSelfDestructionText": "Encrypted messages have a fixed lifetime and will be deleted automatically after expiration.",
-    "featureOneTimeTitle": "One-time Downloads",
-    "featureOneTimeText": "The encrypted message can only be downloaded once which reduces the risk of someone peeking at your secrets.",
-    "featureSimpleSharingTitle": "Simple Sharing",
-    "featureSimpleSharingText": "Yopass generates a unique one click link for the encrypted file or message. The decryption password can alternatively be sent separately.",
-    "featureNoAccountsTitle": "No Accounts Needed",
-    "featureNoAccountsText": "Sharing should be quick and easy; No additional information except the encrypted secret is stored in the database.",
-    "featureOpenSourceTitle": "Open Source Software",
-    "featureOpenSourceText": "Yopass encryption mechanism are built on open source software meaning full transparency with the possibility to audit and submit features."
+  "help": {
+    "title": "How it works",
+    "intro": "Share a password or other secret through a link instead of leaving it in email or chat. The secret is deleted automatically.",
+    "encryptedTitle": "Encrypted in your browser",
+    "encryptedText": "The secret is encrypted before it leaves your device. The server stores only the encrypted version and never sees the key.",
+    "shareTitle": "Share the link",
+    "shareText": "You get a link to send to the recipient. For extra safety, send the link and the decryption key through different channels.",
+    "deletedTitle": "Deleted automatically",
+    "deletedText": "Every secret is deleted when its time runs out. With “{{option}}” it is also deleted the first time it is opened.",
+    "deletedTextOneTime": "Every secret is deleted the first time it is opened, or when its time runs out if nobody opens it.",
+    "lostTitle": "Cannot be recovered",
+    "lostText": "If the link or key is lost, nobody can get the secret back, not even the administrator. Create a new one."
   },
   "header": {
     "buttonUpload": "Upload",
@@ -165,7 +162,8 @@
     "buttonRequests": "Requests",
     "requestsWithCount_one": "{{count}} secret waiting to be collected",
     "requestsWithCount_other": "{{count}} secrets waiting to be collected",
-    "buttonReceipts": "Receipts"
+    "buttonReceipts": "Receipts",
+    "buttonHelp": "Help"
   },
   "common": {
     "copy": "Copy",

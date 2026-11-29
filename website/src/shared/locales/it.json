@@ -142,21 +142,18 @@
     "dateTime": "Data e ora di scadenza",
     "timezone": "Gli orari sono nel tuo fuso orario locale ({{timezone}})."
   },
-  "features": {
-    "title": "Condividi segreti in modo sicuro e semplice",
-    "subtitle": "Yopass è stato creato per ridurre la quantità di password in chiaro salvate in email e chat, criptando il contenuto e generando un link a breve durata visualizzabile una sola volta.",
-    "featureEndToEndTitle": "Crittografia end-to-end",
-    "featureEndToEndText": "La crittografia e la decrittazione avvengono localmente nel browser. La chiave non viene mai salvata su Yopass.",
-    "featureSelfDestructionTitle": "Autodistruzione",
-    "featureSelfDestructionText": "I messaggi criptati hanno una durata fissa e vengono eliminati automaticamente alla scadenza.",
-    "featureOneTimeTitle": "Scaricabile una sola volta",
-    "featureOneTimeText": "Il messaggio criptato può essere scaricato una sola volta, riducendo il rischio che qualcuno sbirci i tuoi segreti.",
-    "featureSimpleSharingTitle": "Condivisione semplice",
-    "featureSimpleSharingText": "Yopass genera un link univoco apribile con un solo clic per il file o il messaggio crittografato. La password di decrittazione può essere inviata separatamente.",
-    "featureNoAccountsTitle": "Nessun account necessario",
-    "featureNoAccountsText": "La condivisione deve essere rapida e semplice; nel database non viene memorizzata alcuna informazione oltre al segreto criptato.",
-    "featureOpenSourceTitle": "Software open source",
-    "featureOpenSourceText": "Il meccanismo di crittografia di Yopass è basato su software open source, offrendo piena trasparenza e la possibilità di audit e contributi."
+  "help": {
+    "title": "Come funziona",
+    "intro": "Condividi una password o un altro segreto tramite un link invece di lasciarlo in e-mail o chat. Il segreto viene eliminato automaticamente.",
+    "encryptedTitle": "Crittografato nel tuo browser",
+    "encryptedText": "Il segreto viene crittografato prima di lasciare il tuo dispositivo. Il server conserva solo la versione crittografata e non vede mai la chiave.",
+    "shareTitle": "Condividi il link",
+    "shareText": "Ricevi un link da inviare al destinatario. Per maggiore sicurezza, invia il link e la chiave di decrittazione tramite canali diversi.",
+    "deletedTitle": "Eliminato automaticamente",
+    "deletedText": "Ogni segreto viene eliminato allo scadere del tempo. Con “{{option}}” viene eliminato anche alla prima apertura.",
+    "deletedTextOneTime": "Ogni segreto viene eliminato alla prima apertura, oppure allo scadere del tempo se nessuno lo apre.",
+    "lostTitle": "Non recuperabile",
+    "lostText": "Se il link o la chiave vanno persi, nessuno può recuperare il segreto, nemmeno l’amministratore. Creane uno nuovo."
   },
   "header": {
     "buttonUpload": "Carica",
@@ -166,7 +163,8 @@
     "requestsWithCount_one": "{{count}} segreto in attesa di essere raccolto",
     "requestsWithCount_many": "{{count}} di segreti in attesa di essere raccolti",
     "requestsWithCount_other": "{{count}} segreti in attesa di essere raccolti",
-    "buttonReceipts": "Conferme"
+    "buttonReceipts": "Conferme",
+    "buttonHelp": "Aiuto"
   },
   "common": {
     "copy": "Copia",

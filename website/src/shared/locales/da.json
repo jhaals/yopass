@@ -142,21 +142,18 @@
     "dateTime": "Udløbsdato og tidspunkt",
     "timezone": "Tidspunkter vises i din lokale tidszone ({{timezone}})."
   },
-  "features": {
-    "title": "Del nemt hemmeligheder sikkert",
-    "subtitle": "Yopass er skabt for at mindske antallet af adgangskoder i klartekst i e-mails og chats ved at kryptere dem og generere et kortvarigt link, der kun kan åbnes én gang.",
-    "featureEndToEndTitle": "End-to-end-kryptering",
-    "featureEndToEndText": "Kryptering og dekryptering foregår lokalt i browseren. Nøglen gemmes aldrig hos Yopass.",
-    "featureSelfDestructionTitle": "Automatisk sletning",
-    "featureSelfDestructionText": "Krypterede beskeder har en fast levetid og slettes automatisk, når de udløber.",
-    "featureOneTimeTitle": "Download én gang",
-    "featureOneTimeText": "Den krypterede besked kan kun downloades én gang, hvilket mindsker risikoen for, at andre læser dine hemmeligheder.",
-    "featureSimpleSharingTitle": "Nem deling",
-    "featureSimpleSharingText": "Yopass genererer et unikt link, der giver adgang til den krypterede fil eller besked med ét klik. Adgangskoden til dekryptering kan også sendes separat.",
-    "featureNoAccountsTitle": "Ingen konto nødvendig",
-    "featureNoAccountsText": "Deling skal være hurtig og nem. Kun den krypterede hemmelighed gemmes i databasen.",
-    "featureOpenSourceTitle": "Open source-software",
-    "featureOpenSourceText": "Yopass' kryptering bygger på open source-software, som giver fuld gennemsigtighed og mulighed for at gennemgå koden og bidrage med funktioner."
+  "help": {
+    "title": "Sådan fungerer det",
+    "intro": "Del en adgangskode eller en anden hemmelighed via et link i stedet for at lade den ligge i e-mail eller chat. Hemmeligheden slettes automatisk.",
+    "encryptedTitle": "Krypteres i din browser",
+    "encryptedText": "Hemmeligheden krypteres, før den forlader din enhed. Serveren gemmer kun den krypterede version og ser aldrig nøglen.",
+    "shareTitle": "Del linket",
+    "shareText": "Du får et link, som du sender til modtageren. For ekstra sikkerhed kan du sende linket og dekrypteringsnøglen via forskellige kanaler.",
+    "deletedTitle": "Slettes automatisk",
+    "deletedText": "Alle hemmeligheder slettes, når tiden udløber. Med “{{option}}” slettes hemmeligheden også, første gang den åbnes.",
+    "deletedTextOneTime": "Alle hemmeligheder slettes, første gang de åbnes, eller når tiden udløber, hvis ingen åbner dem.",
+    "lostTitle": "Kan ikke gendannes",
+    "lostText": "Hvis linket eller nøglen går tabt, kan ingen få hemmeligheden tilbage, heller ikke administratoren. Opret en ny."
   },
   "header": {
     "buttonUpload": "Upload",
@@ -165,7 +162,8 @@
     "buttonRequests": "Anmodninger",
     "requestsWithCount_one": "{{count}} hemmelighed venter på at blive hentet",
     "requestsWithCount_other": "{{count}} hemmeligheder venter på at blive hentet",
-    "buttonReceipts": "Kvitteringer"
+    "buttonReceipts": "Kvitteringer",
+    "buttonHelp": "Hjælp"
   },
   "common": {
     "copy": "Kopiér",

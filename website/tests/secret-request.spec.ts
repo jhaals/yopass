@@ -510,11 +510,8 @@ test.describe('Secret Requests', () => {
     // Logged out, so the Login link shows outside the responder page.
     await page.route('**/auth/me', route => route.fulfill({ status: 401 }));
     await page.goto('/#/request');
-    await expect(
-      page.getByText('Share secrets securely with ease'),
-    ).toBeVisible();
     // Present elsewhere, so the absence checks below are meaningful.
-    for (const href of ['#/requests', '#/upload', '#/receipts']) {
+    for (const href of ['#/requests', '#/upload', '#/receipts', '#/help']) {
       await expect(page.locator(`header a[href="${href}"]`)).toBeVisible();
     }
     await expect(page.locator('header a[href$="/auth/login"]')).toBeVisible();
@@ -536,9 +533,7 @@ test.describe('Secret Requests', () => {
     await expect(header.locator('a[href="#/upload"]')).toHaveCount(0);
     await expect(header.locator('a[href="#/receipts"]')).toHaveCount(0);
     await expect(header.locator('a[href$="/auth/login"]')).toHaveCount(0);
-    await expect(
-      page.getByText('Share secrets securely with ease'),
-    ).toHaveCount(0);
+    await expect(header.locator('a[href="#/help"]')).toHaveCount(0);
 
     // The language can still be changed from the minimal header.
     await header.getByRole('button', { name: 'Settings' }).click();

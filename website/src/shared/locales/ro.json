@@ -142,21 +142,18 @@
     "dateTime": "Data și ora expirării",
     "timezone": "Orele sunt afișate în fusul orar local ({{timezone}})."
   },
-  "features": {
-    "title": "Distribuie secrete în siguranță și simplu",
-    "subtitle": "Yopass a fost creat pentru a reduce numărul parolelor necriptate din emailuri și chat prin criptare și generarea unui link temporar care poate fi vizualizat o singură dată.",
-    "featureEndToEndTitle": "Criptare end-to-end",
-    "featureEndToEndText": "Criptarea și decriptarea sunt efectuate local, în browser. Cheia de decriptare nu e stocată în Yopass.",
-    "featureSelfDestructionTitle": "Autodistrugere",
-    "featureSelfDestructionText": "Mesajele criptate au o durată de viață fixă și limitată și vor fi șterse automat după expirare.",
-    "featureOneTimeTitle": "Descărcări unice",
-    "featureOneTimeText": "Mesajul criptat poate fi descărcat o singură dată, reducând riscul ca cineva să vadă secretele tale.",
-    "featureSimpleSharingTitle": "Partajare simplă",
-    "featureSimpleSharingText": "Yopass generează un link unic pentru fișierul sau mesajul criptat. Parola de decriptare poate fi trimisă separat.",
-    "featureNoAccountsTitle": "Nu necesită cont",
-    "featureNoAccountsText": "Partajarea trebuie să fie rapidă și simplă; în baza de date nu sunt stocate alte informații în afară de secretul criptat.",
-    "featureOpenSourceTitle": "Software open source",
-    "featureOpenSourceText": "Mecanismele de criptare Yopass sunt construite pe software open source, oferind transparență totală și posibilitatea de audit și contribuții."
+  "help": {
+    "title": "Cum funcționează",
+    "intro": "Trimite o parolă sau un alt secret printr-un link, în loc să îl lași în e-mail sau chat. Secretul este șters automat.",
+    "encryptedTitle": "Criptat în browserul tău",
+    "encryptedText": "Secretul este criptat înainte să părăsească dispozitivul tău. Serverul păstrează doar versiunea criptată și nu vede niciodată cheia.",
+    "shareTitle": "Trimite linkul",
+    "shareText": "Primești un link pe care îl trimiți destinatarului. Pentru mai multă siguranță, trimite linkul și cheia de decriptare pe canale diferite.",
+    "deletedTitle": "Șters automat",
+    "deletedText": "Fiecare secret este șters când îi expiră timpul. Cu „{{option}}” este șters și la prima deschidere.",
+    "deletedTextOneTime": "Fiecare secret este șters la prima deschidere sau când îi expiră timpul, dacă nu îl deschide nimeni.",
+    "lostTitle": "Nu poate fi recuperat",
+    "lostText": "Dacă linkul sau cheia se pierde, nimeni nu poate recupera secretul, nici măcar administratorul. Creează unul nou."
   },
   "header": {
     "buttonUpload": "Încarcă",
@@ -166,7 +163,8 @@
     "requestsWithCount_one": "{{count}} secret așteaptă să fie colectat",
     "requestsWithCount_few": "{{count}} secrete așteaptă să fie colectate",
     "requestsWithCount_other": "{{count}} de secrete așteaptă să fie colectate",
-    "buttonReceipts": "Confirmări"
+    "buttonReceipts": "Confirmări",
+    "buttonHelp": "Ajutor"
   },
   "common": {
     "copy": "Copiază",

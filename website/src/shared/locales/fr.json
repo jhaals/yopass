@@ -142,21 +142,18 @@
     "dateTime": "Date et heure d’expiration",
     "timezone": "Les heures sont indiquées dans votre fuseau horaire local ({{timezone}})."
   },
-  "features": {
-    "title": "Partagez facilement vos secrets de manière sécurisée",
-    "subtitle": "Yopass a été créé pour réduire le nombre de mot de passe en clair dans les emails et les chats, en chiffrant votre secret et en générant un lien visible une seule fois.",
-    "featureEndToEndTitle": "Chiffrement de bout-en-bout",
-    "featureEndToEndText": "Les chiffrements et déchiffrements sont faits localement dans le navigateur. La clé n'est jamais stockée sur le serveur.",
-    "featureSelfDestructionTitle": "Auto-destruction",
-    "featureSelfDestructionText": "Les messages chiffrés ont une durée de vie définie, et seront supprimés après expiration.",
-    "featureOneTimeTitle": "Téléchargement unique",
-    "featureOneTimeText": "Les messages chiffrés sont consultables qu'une seule fois, réduisant le risque de consultation par un tiers.",
-    "featureSimpleSharingTitle": "Partage rapide",
-    "featureSimpleSharingText": "Yopass génère un lien unique pour le message ou le fichier chiffré. La clé de déchiffrement peut aussi être envoyée séparément.",
-    "featureNoAccountsTitle": "Pas besoin de compte",
-    "featureNoAccountsText": "Partager des secrets doit être simple et rapide. Aucune information additionnelle n'est stockée en base de données.",
-    "featureOpenSourceTitle": "Logiciel Open Source",
-    "featureOpenSourceText": "Yopass utilise un protocole de chiffrement basé sur un logiciel Open Source afin de rendre possible les audits et la soumission de fonctionnalités."
+  "help": {
+    "title": "Comment ça marche",
+    "intro": "Partagez un mot de passe ou un autre secret par un lien au lieu de le laisser dans un e-mail ou une conversation. Le secret est supprimé automatiquement.",
+    "encryptedTitle": "Chiffré dans votre navigateur",
+    "encryptedText": "Le secret est chiffré avant de quitter votre appareil. Le serveur ne conserve que la version chiffrée et ne voit jamais la clé.",
+    "shareTitle": "Partagez le lien",
+    "shareText": "Vous obtenez un lien à envoyer au destinataire. Pour plus de sécurité, envoyez le lien et la clé de déchiffrement par des canaux différents.",
+    "deletedTitle": "Supprimé automatiquement",
+    "deletedText": "Chaque secret est supprimé à la fin de sa durée de vie. Avec « {{option}} », il est aussi supprimé dès sa première ouverture.",
+    "deletedTextOneTime": "Chaque secret est supprimé dès sa première ouverture, ou à la fin de sa durée de vie si personne ne l’ouvre.",
+    "lostTitle": "Impossible à récupérer",
+    "lostText": "Si le lien ou la clé est perdu, personne ne peut récupérer le secret, pas même l’administrateur. Créez-en un nouveau."
   },
   "header": {
     "buttonUpload": "Téléverser",
@@ -166,7 +163,8 @@
     "requestsWithCount_one": "{{count}} secret en attente de récupération",
     "requestsWithCount_many": "{{count}} de secrets en attente de récupération",
     "requestsWithCount_other": "{{count}} secrets en attente de récupération",
-    "buttonReceipts": "Accusés"
+    "buttonReceipts": "Accusés",
+    "buttonHelp": "Aide"
   },
   "common": {
     "copy": "Copier",
