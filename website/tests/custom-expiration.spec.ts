@@ -448,7 +448,11 @@ test.describe('repeated daylight saving hour', () => {
     await page.clock.setFixedTime(new Date('2017-11-05T04:30:00Z'));
     const api = new MockAPI(page);
     await api.mockConfigEndpoint({ ...customConfig, MAX_EXPIRATION: 7200 });
+    await api.mockCreateSecret({
+      message: '123e4567-e89b-42d3-a456-426614174000',
+    });
     await page.goto('/');
+    await page.locator('textarea').fill('repeated hour');
     await page.getByRole('radio', { name: 'Custom', exact: true }).check();
     await page.keyboard.press('Escape');
     const picker = page.getByLabel('Expiration date and time', {
@@ -464,6 +468,14 @@ test.describe('repeated daylight saving hour', () => {
         .getByRole('group', { name: 'Deleted automatically after' })
         .getByRole('status'),
     ).toBeEmpty();
+    // The browser must not block it either.
+    await page.locator('button[type="submit"]').click();
+    await expect(
+      page.getByRole('heading', { name: 'Secret stored securely' }),
+    ).toBeVisible();
+    expect(api.getLastRequest('/secret')?.payload).toMatchObject({
+      expiration: 75 * 60,
+    });
   });
 
   test('clamps to the second occurrence when that is the maximum', async ({
@@ -472,7 +484,11 @@ test.describe('repeated daylight saving hour', () => {
     await page.clock.setFixedTime(new Date('2017-11-05T05:30:00Z'));
     const api = new MockAPI(page);
     await api.mockConfigEndpoint({ ...customConfig, MAX_EXPIRATION: 3600 });
+    await api.mockCreateSecret({
+      message: '123e4567-e89b-42d3-a456-426614174000',
+    });
     await page.goto('/');
+    await page.locator('textarea').fill('repeated hour');
     await page.getByRole('radio', { name: 'Custom', exact: true }).check();
     await page.keyboard.press('Escape');
     const picker = page.getByLabel('Expiration date and time', {
@@ -489,5 +505,36 @@ test.describe('repeated daylight saving hour', () => {
         .getByRole('group', { name: 'Deleted automatically after' })
         .getByRole('status'),
     ).toContainText('EST');
+    // The clamped deadline can be submitted.
+    await page.locator('button[type="submit"]').click();
+    await expect(
+      page.getByRole('heading', { name: 'Secret stored securely' }),
+    ).toBeVisible();
+    expect(api.getLastRequest('/secret')?.payload).toMatchObject({
+      expiration: 3600,
+    });
   });
+});
+
+test('does not clamp a deadline that became valid after the last timer tick', async ({
+  page,
+}) => {
+  // The component's clock snapshot updates once a second. Move the clock past
+  // a minute boundary between ticks: 11:01 is then within one hour.
+  await page.clock.setFixedTime(new Date('2026-10-05T10:00:59.500Z'));
+  const api = new MockAPI(page);
+  await api.mockConfigEndpoint({ ...customConfig, MAX_EXPIRATION: 3600 });
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Custom', exact: true }).check();
+  await page.keyboard.press('Escape');
+  const picker = page.getByLabel('Expiration date and time', { exact: true });
+  await picker.fill('2026-10-05T11:01');
+  await page.clock.setFixedTime(new Date('2026-10-05T10:01:00.100Z'));
+  await picker.blur();
+  await expect(picker).toHaveValue('2026-10-05T11:01');
+  await expect(
+    page
+      .getByRole('group', { name: 'Deleted automatically after' })
+      .getByRole('status'),
+  ).toBeEmpty();
 });

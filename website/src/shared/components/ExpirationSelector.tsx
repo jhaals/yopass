@@ -94,8 +94,10 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
   function clampToMaximum() {
     // Compare and set absolute timestamps, not datetime-local strings: during
     // a repeated daylight saving hour the strings do not keep instant order,
-    // and parsing one picks the earlier occurrence.
-    const latest = maxDeadline(config, now);
+    // and parsing one picks the earlier occurrence. Read the clock now: the
+    // timer snapshot can be up to a second old, which would move a deadline
+    // that has just become valid.
+    const latest = maxDeadline(config, Date.now());
     if (!value.startsWith('at:') || Number(value.slice(3)) <= latest)
       return false;
     hasCustomDeadline.current = true;
@@ -214,10 +216,10 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
             dir="ltr"
             step="60"
             required
-            min={localDateTime(
-              Math.floor((now + config.MIN_EXPIRATION * 1000) / 60000) * 60000,
-            )}
-            max={localDateTime(maxDeadline(config, now))}
+            // No native min/max: they compare local strings, which contradict
+            // each other or reject a valid deadline during a repeated daylight
+            // saving hour. validExpiration checks the absolute deadline on
+            // every submit path instead.
             value={dateTime}
             onChange={e => update(e.target.value)}
             onBlur={clampToMaximum}
