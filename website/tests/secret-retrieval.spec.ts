@@ -4,6 +4,8 @@ import { encrypt, createMessage } from 'openpgp';
 import { MockAPI } from './helpers/mock-api';
 import { mockResponses } from './helpers/test-data';
 
+const notFoundHeading = 'h2:has-text("Nothing here anymore")';
+
 test.describe('Secret Retrieval', () => {
   let mockAPI: MockAPI;
 
@@ -36,10 +38,10 @@ test.describe('Secret Retrieval', () => {
     await expect(
       page.locator("text=You've received a secure message"),
     ).toBeVisible();
-    await expect(page.locator('text=Important')).toBeVisible();
-    await expect(
-      page.locator('text=This message will self-destruct'),
-    ).toBeVisible();
+    await expect(page.locator("text=Make sure you're ready")).toBeVisible();
+    await expect(page.locator('text=End-to-end encrypted')).toBeVisible();
+    // Recipients get the minimal header, without navigation links.
+    await expect(page.locator('header a[href="#/upload"]')).toHaveCount(0);
     await expect(
       page.locator('button:has-text("Reveal Secure Message")'),
     ).toBeVisible();
@@ -136,9 +138,7 @@ test.describe('Secret Retrieval', () => {
     await page.goto(`/#/secret/${secretId}/test-password`);
 
     // Should show error page
-    await expect(
-      page.locator('h2:has-text("Secret does not exist")'),
-    ).toBeVisible();
+    await expect(page.locator(notFoundHeading)).toBeVisible();
   });
 
   for (const reducedMotion of [false, true]) {
@@ -220,9 +220,7 @@ test.describe('Secret Retrieval', () => {
     await page.goto(`/#/secret/${secretId}/test-password`);
 
     // Should show error page
-    await expect(
-      page.locator('h2:has-text("Secret does not exist")'),
-    ).toBeVisible();
+    await expect(page.locator(notFoundHeading)).toBeVisible();
   });
 
   test('should handle status check failure', async ({ page }) => {
@@ -239,9 +237,7 @@ test.describe('Secret Retrieval', () => {
     await page.goto(`/#/secret/${secretId}/test-password`);
 
     // Should show error page
-    await expect(
-      page.locator('h2:has-text("Secret does not exist")'),
-    ).toBeVisible();
+    await expect(page.locator(notFoundHeading)).toBeVisible();
   });
 
   test('should show loading spinner during decryption', async ({ page }) => {
@@ -447,9 +443,7 @@ test.describe('Secret Retrieval', () => {
     await page.goto(`/#/secret/${secretId}/test-password`);
 
     // Should show error page
-    await expect(
-      page.locator('h2:has-text("Secret does not exist")'),
-    ).toBeVisible();
+    await expect(page.locator(notFoundHeading)).toBeVisible();
   });
 
   test('should prevent multiple fetches in React StrictMode', async ({
@@ -488,8 +482,6 @@ test.describe('Secret Retrieval', () => {
     await page.goto(`/#/secret/${secretId}/test-password`);
 
     // Should show error page due to invalid response
-    await expect(
-      page.locator('h2:has-text("Secret does not exist")'),
-    ).toBeVisible();
+    await expect(page.locator(notFoundHeading)).toBeVisible();
   });
 });

@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Kräv autentisering för att öppna",
     "inputReadReceiptLabel": "Läskvitto (se när meddelandet öppnas)",
     "inputEmailNotifyLabel": "Mejla mig när meddelandet öppnas",
+    "inputOneTimeHint": "Raderas så snart det öppnas",
+    "inputGenerateKeyHint": "En stark nyckel skapas automatiskt",
+    "inputRequireAuthHint": "Bara inloggade personer kan öppna det",
+    "inputReadReceiptHint": "Kvittot sparas bara i den här webbläsaren",
+    "inputEmailNotifyHint": "Skickas till adressen du är inloggad med",
     "inputEmailLabelLabel": "Etikett som visas i mejlet (valfritt)",
     "inputEmailLabelHint": "Etiketten skickas till servern och visas i mejlet. Skriv inte hemligheten eller något känsligt i den.",
     "inputRecipientLabel": "Begränsa till mottagare (valfritt)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Det gick inte att läsa filen",
     "expirationLegendFile": "Den krypterade filen kommer att tas bort automatiskt efter",
     "fileTooLarge": "Filen överskrider den maximala tillåtna storleken på {{maxSize}}",
-    "encrypting": "Krypterar och laddar upp..."
+    "encrypting": "Krypterar och laddar upp...",
+    "removeFile": "Ta bort fil"
   },
   "display": {
     "titleDecryptionKey": "Ange dekrypteringsnyckel",
@@ -52,9 +58,8 @@
     "loading": "Laddar...",
     "secureMessageTitle": "Säkert meddelande",
     "secureMessageSubtitle": "Du har fått ett säkert meddelande som bara kan ses en gång",
-    "importantTitle": "Viktigt",
-    "oneTimeWarning": "Detta meddelande kommer att självförstöras efter visning. När det öppnats kan det inte ses igen.",
-    "oneTimeWarningReady": "Var säker på att du är redo att visa det nu.",
+    "oneTimeWarningReady": "Se till att du är redo att visa det nu.",
+    "encryptedNotice": "Totalsträckskrypterat. Servern kan inte läsa meddelandet.",
     "buttonRevealMessage": "Visa meddelande",
     "authRequiredTitle": "Autentisering krävs",
     "authRequiredDescription": "Det här meddelandet kan bara visas av autentiserade användare. Vänligen logga in för att fortsätta.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Försök igen"
   },
   "error": {
-    "title": "Meddelandet finns inte",
-    "subtitle": "Det kan bero på någon av dessa anledningar.",
+    "title": "Här finns inget längre",
+    "subtitle": "Meddelandet har redan lästs, har gått ut eller så är länken ofullständig. Be avsändaren att dela det igen.",
+    "why": "Varför hände detta?",
     "titleOpened": "Redan öppnad",
-    "subtitleOpenedBefore": "Ett meddelande kan begränsas till en enda nedladdning. Det kan ha gått förlorat om avsändaren öppnade länken innan du.",
-    "subtitleOpenedCompromised": "Meddelandet kan ha komprometterats och lästs av någon annan. Du bör kontakta avsändaren och begära ett nytt meddelande.",
-    "titleBrokenLink": "Ogiltig länk",
-    "subtitleBrokenLink": "Länken måste matcha perfekt för att dekrypteringen ska fungera, den kanske saknar några tecken.",
+    "subtitleOpenedBefore": "Engångsmeddelanden raderas första gången de visas.",
+    "subtitleOpenedCompromised": "Om det inte var du, säg till avsändaren: någon annan kan ha läst det.",
+    "titleBrokenLink": "Ofullständig länk",
+    "subtitleBrokenLink": "Nyckeln är en del av länken. Kopiera hela länken från det ursprungliga meddelandet och försök igen.",
     "titleExpired": "Utgången",
-    "subtitleExpired": "Meddelanden sparas inte för evigt. Alla lagrade meddelanden kommer att förfalla och självförstöras automatiskt. Livslängden varierar från en timme upp till en vecka."
+    "subtitleExpired": "Meddelanden raderas automatiskt när tiden avsändaren valt har gått ut."
   },
   "result": {
     "title": "Meddelandet sparat",
     "subtitle": "Ditt meddelande har krypterats och lagrats. Dela dessa länkar för att ge åtkomst.",
-    "subtitleDownloadOnce": "Meddelandet kan bara laddas ner en gång. Så öppna inte länken själv. För extra säkerhet, skicka dekrypteringsnyckeln i en separat kanal.",
-    "reminderTitle": "Kom ihåg",
+    "factExpires": "Raderas {{time}}",
+    "factOneTime": "Kan bara öppnas en gång, så öppna den inte själv",
+    "separateDivider": "Eller skicka länk och nyckel var för sig",
     "rowLabelOneClick": "Direktlänk",
     "rowOneClickDescription": "Dela denna länk för direkt åtkomst till meddelandet",
     "rowLabelShortLink": "Kort länk",
@@ -137,21 +144,18 @@
     "dateTime": "Utgångsdatum och tid",
     "timezone": "Tiderna anges i din lokala tidszon ({{timezone}})."
   },
-  "features": {
-    "title": "Dela meddelanden säkert med enkelhet",
-    "subtitle": "Yopass skapades för att minska mängden lösenord i klartext som lagras i e-post och chattkonversationer genom att kryptera och generera en kortlivad länk som bara kan visas en gång.",
-    "featureEndToEndTitle": "End-to-end-kryptering",
-    "featureEndToEndText": "Kryptering och dekryptering sker lokalt i webbläsaren. Nyckeln lagras aldrig med yopass.",
-    "featureSelfDestructionTitle": "Självförstöring",
-    "featureSelfDestructionText": "Krypterade meddelanden har en fast livslängd och kommer att tas bort automatiskt efter konfigurerad livslängd.",
-    "featureOneTimeTitle": "Endast en nedladdning",
-    "featureOneTimeText": "Det krypterade meddelandet kan bara laddas ner en gång vilket minskar risken för att någon kikar på dina meddelanden.",
-    "featureSimpleSharingTitle": "Enkel delning",
-    "featureSimpleSharingText": "Yopass genererar en unik direktlänk för den krypterade filen eller meddelandet. Dekrypteringslösenordet kan alternativt skickas separat.",
-    "featureNoAccountsTitle": "Inga konton behövs",
-    "featureNoAccountsText": "Delning ska vara snabb och enkel; ingen ytterligare information förutom det krypterade meddelandet lagras i databasen.",
-    "featureOpenSourceTitle": "Programvara med öppen källkod",
-    "featureOpenSourceText": "Yopass krypteringsmekanism är byggd på programvara med öppen källkod vilket innebär full transparens samt möjlighet att granska och bidra med nya funktioner."
+  "help": {
+    "title": "Så fungerar det",
+    "intro": "Dela ett lösenord eller en annan hemlighet via en länk i stället för att lämna den i mejl eller chatt. Hemligheten raderas automatiskt.",
+    "encryptedTitle": "Krypteras i din webbläsare",
+    "encryptedText": "Hemligheten krypteras innan den lämnar din enhet. Servern lagrar bara den krypterade versionen och ser aldrig nyckeln.",
+    "shareTitle": "Dela länken",
+    "shareText": "Du får en länk att skicka till mottagaren. För extra säkerhet kan du skicka länken och dekrypteringsnyckeln i olika kanaler.",
+    "deletedTitle": "Raderas automatiskt",
+    "deletedText": "Varje hemlighet raderas när tiden går ut. Med ”{{option}}” raderas den också första gången den öppnas.",
+    "deletedTextOneTime": "Varje hemlighet raderas första gången den öppnas, eller när tiden går ut om ingen öppnar den.",
+    "lostTitle": "Kan inte återställas",
+    "lostText": "Om länken eller nyckeln försvinner kan ingen få tillbaka hemligheten, inte ens administratören. Skapa en ny."
   },
   "header": {
     "buttonUpload": "Ladda upp",
@@ -160,7 +164,8 @@
     "buttonRequests": "Förfrågningar",
     "requestsWithCount_one": "{{count}} meddelande väntar på att hämtas",
     "requestsWithCount_other": "{{count}} meddelanden väntar på att hämtas",
-    "buttonReceipts": "Kvitton"
+    "buttonReceipts": "Kvitton",
+    "buttonHelp": "Hjälp"
   },
   "common": {
     "copy": "Kopiera",
@@ -194,7 +199,8 @@
     "inputLabelHint": "Krypteras i din webbläsare. Bara de som har förfrågningslänken kan läsa den.",
     "inputNoteLabel": "Meddelande (valfritt)",
     "inputNotePlaceholder": "t.ex. Skicka de skrivskyddade inloggningsuppgifterna till staging-databasen.",
-    "inputNoteHint": "Krypteras i din webbläsare. Bara de som har förfrågningslänken kan läsa den.",
+    "buttonAddNote": "Lägg till ett meddelande",
+    "fieldsNotice": "Etiketten och meddelandet krypteras i din webbläsare. Bara de som har förfrågningslänken kan läsa dem.",
     "inputEmailNotifyLabel": "Mejla mig när hemligheten har lämnats",
     "buttonCreate": "Skapa förfrågningslänk",
     "errorCreateFailed": "Kunde inte skapa förfrågan. Försök igen.",

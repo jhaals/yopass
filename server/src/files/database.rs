@@ -3,6 +3,7 @@
 
 use super::{ByteStream, FileError, FileStore};
 use crate::db::{Database, DbError, Secret};
+use crate::util::lock;
 use async_trait::async_trait;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -46,7 +47,7 @@ impl AsRef<[u8]> for SharedFile {
 
 impl Drop for SharedFile {
     fn drop(&mut self) {
-        let mut buffers = self.buffers.0.lock().unwrap_or_else(|e| e.into_inner());
+        let mut buffers = lock(&self.buffers.0);
         // A new buffer for this key may already have replaced this dead entry.
         if buffers
             .get(&self.key)
@@ -125,8 +126,9 @@ impl FileStore for DatabaseFileStore {
             .await
             .map_err(storage)?;
         let buffer_key: BufferKey = (key.to_owned(), Sha256::digest(&secret.message).into());
-        let lock = || self.buffers.0.lock().unwrap_or_else(|e| e.into_inner());
-        let active = lock().get(&buffer_key).and_then(Weak::upgrade);
+        let active = lock(&self.buffers.0)
+            .get(&buffer_key)
+            .and_then(Weak::upgrade);
         let shared = match active {
             Some(shared) => shared,
             None => {
@@ -134,7 +136,7 @@ impl FileStore for DatabaseFileStore {
                 let data = STANDARD
                     .decode(&secret.message)
                     .map_err(|e| FileError::Storage(format!("decoding file data: {e}")))?;
-                let mut buffers = lock();
+                let mut buffers = lock(&self.buffers.0);
                 // Another download may have decoded the same content meanwhile.
                 match buffers.get(&buffer_key).and_then(Weak::upgrade) {
                     Some(shared) => shared,

@@ -272,6 +272,8 @@ describe.each([true, false])('prefetch enabled: %s', prefetch => {
       await render();
       expect(getSecret).not.toHaveBeenCalled();
       if (prefetch && oneTime) {
+        expect(container.textContent).toContain('display.oneTimeWarningReady');
+        expect(container.textContent).toContain('display.encryptedNotice');
         await reveal();
         expect(getSecret).not.toHaveBeenCalled();
       }

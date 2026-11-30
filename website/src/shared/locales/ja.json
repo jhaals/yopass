@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "開くには認証が必要",
     "inputReadReceiptLabel": "開封確認(シークレットが開かれたことを確認する)",
     "inputEmailNotifyLabel": "シークレットが開かれたらメールで通知する",
+    "inputOneTimeHint": "開かれるとすぐに削除されます",
+    "inputGenerateKeyHint": "強力なキーが自動的に作成されます",
+    "inputRequireAuthHint": "サインインしたユーザーのみ開けます",
+    "inputReadReceiptHint": "確認はこのブラウザにのみ保存されます",
+    "inputEmailNotifyHint": "サインイン中のアドレスに送信されます",
     "inputEmailLabelLabel": "メールに表示するラベル(任意)",
     "inputEmailLabelHint": "ラベルはサーバーに送信され、メールに表示されます。シークレットや機密情報は入力しないでください。",
     "inputRecipientLabel": "受信者を限定する（任意）",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "ファイルの読み込みに失敗しました",
     "expirationLegendFile": "暗号化されたファイルは、次の期間が過ぎると自動的に削除されます",
     "fileTooLarge": "ファイルサイズが上限の {{maxSize}} を超えています",
-    "encrypting": "暗号化してアップロード中..."
+    "encrypting": "暗号化してアップロード中...",
+    "removeFile": "ファイルを削除"
   },
   "display": {
     "titleDecryptionKey": "復号キーを入力",
@@ -52,9 +58,8 @@
     "loading": "読み込み中...",
     "secureMessageTitle": "保護されたメッセージ",
     "secureMessageSubtitle": "1回だけ閲覧できる保護されたメッセージを受信しました",
-    "importantTitle": "重要",
-    "oneTimeWarning": "このメッセージは閲覧後に自動削除されます。一度表示すると再びアクセスできません。",
     "oneTimeWarningReady": "今すぐ表示して問題ないことを確認してください。",
+    "encryptedNotice": "エンドツーエンドで暗号化されています。サーバーはこのメッセージを読めません。",
     "buttonRevealMessage": "保護されたメッセージを表示",
     "authRequiredTitle": "認証が必要です",
     "authRequiredDescription": "このシークレットは認証されたユーザーのみが閲覧できます。続行するにはサインインしてください。",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "再試行"
   },
   "error": {
-    "title": "シークレットが見つかりません",
-    "subtitle": "考えられる原因は次のとおりです。",
+    "title": "ここにはもう何もありません",
+    "subtitle": "このシークレットはすでに読まれたか、有効期限が切れたか、リンクが不完全です。送信者にもう一度共有してもらってください。",
+    "why": "なぜこうなったのですか？",
     "titleOpened": "すでに開かれています",
-    "subtitleOpenedBefore": "シークレットは1回だけダウンロードできるよう制限されている場合があります。あなたが見る前に、送信者がこのリンクを開いてしまった可能性があります。",
-    "subtitleOpenedCompromised": "シークレットが漏えいし、第三者に読まれた可能性があります。送信者に連絡して、新しいシークレットを送ってもらってください。",
-    "titleBrokenLink": "リンクが壊れています",
-    "subtitleBrokenLink": "復号するにはリンクが完全に一致している必要があります。一部の文字が欠けている可能性があります。",
+    "subtitleOpenedBefore": "1回限りのシークレットは、最初に表示された時点で削除されます。",
+    "subtitleOpenedCompromised": "開いたのがあなたでない場合は、送信者に知らせてください。第三者に読まれた可能性があります。",
+    "titleBrokenLink": "リンクが不完全です",
+    "subtitleBrokenLink": "鍵はリンクの一部です。元のメッセージからリンク全体をコピーして、もう一度お試しください。",
     "titleExpired": "期限切れ",
-    "subtitleExpired": "シークレットは永遠には残りません。保存されたシークレットはすべて、有効期限が切れると自動的に削除されます。有効期間は1時間から1週間です。"
+    "subtitleExpired": "シークレットは、送信者が選んだ期間が過ぎると自動的に削除されます。"
   },
   "result": {
     "title": "シークレットを安全に保存しました",
     "subtitle": "シークレットは暗号化されて保存されました。以下のリンクを共有してください。",
-    "subtitleDownloadOnce": "シークレットは1回しかダウンロードできません。自分ではリンクを開かないでください。より安全を期すなら、復号キーは別の連絡手段で送ることをおすすめします。",
-    "reminderTitle": "確認",
+    "factExpires": "{{time}} に削除されます",
+    "factOneTime": "一度しか開けないため、自分では開かないでください",
+    "separateDivider": "または、リンクとキーを別々に送信",
     "rowLabelOneClick": "ワンクリックリンク",
     "rowOneClickDescription": "このリンクを共有すると、シークレットに直接アクセスできます",
     "rowLabelShortLink": "ショートリンク",
@@ -137,21 +144,18 @@
     "dateTime": "有効期限の日時",
     "timezone": "時刻はローカルタイムゾーン（{{timezone}}）で表示されます。"
   },
-  "features": {
-    "title": "シークレットを安全かつ簡単に共有",
-    "subtitle": "Yopassは、メールやチャットに平文のパスワードが残るのを減らすために作られました。シークレットを暗号化し、1回だけ閲覧できる短期間有効なリンクを生成します。",
-    "featureEndToEndTitle": "エンドツーエンド暗号化",
-    "featureEndToEndText": "暗号化と復号はブラウザ内でローカルに行われます。キーがYopassに保存されることはありません。",
-    "featureSelfDestructionTitle": "自動削除",
-    "featureSelfDestructionText": "暗号化されたメッセージには有効期限があり、期限切れ後に自動的に削除されます。",
-    "featureOneTimeTitle": "1回限りのダウンロード",
-    "featureOneTimeText": "暗号化されたメッセージは1回しかダウンロードできないため、シークレットをのぞき見されるリスクを減らせます。",
-    "featureSimpleSharingTitle": "簡単な共有",
-    "featureSimpleSharingText": "Yopassは、暗号化されたファイルやメッセージごとに固有のワンクリックリンクを生成します。復号パスワードは別の手段で送ることもできます。",
-    "featureNoAccountsTitle": "アカウント不要",
-    "featureNoAccountsText": "共有は素早く簡単に行えるべきです。データベースに保存されるのは、暗号化されたシークレットだけです。",
-    "featureOpenSourceTitle": "オープンソース",
-    "featureOpenSourceText": "Yopassの暗号化の仕組みはオープンソースで公開されており、透明性が高く、監査や機能改善の提案も行えます。"
+  "help": {
+    "title": "使い方",
+    "intro": "パスワードなどのシークレットを、メールやチャットに残さずリンクで共有できます。シークレットは自動的に削除されます。",
+    "encryptedTitle": "ブラウザ内で暗号化",
+    "encryptedText": "シークレットは端末から送信される前に暗号化されます。サーバーには暗号化されたデータだけが保存され、キーがサーバーに渡ることはありません。",
+    "shareTitle": "リンクを共有",
+    "shareText": "受信者に送るためのリンクが発行されます。より安全にするには、リンクと復号キーを別々の手段で送ってください。",
+    "deletedTitle": "自動的に削除",
+    "deletedText": "シークレットは有効期限が切れると削除されます。「{{option}}」を選ぶと、最初に開かれた時点でも削除されます。",
+    "deletedTextOneTime": "シークレットは最初に開かれた時点で削除されます。誰も開かなかった場合は、有効期限が切れると削除されます。",
+    "lostTitle": "復元はできません",
+    "lostText": "リンクやキーを紛失すると、管理者を含め誰もシークレットを取り戻せません。新しく作成してください。"
   },
   "header": {
     "buttonUpload": "アップロード",
@@ -159,7 +163,8 @@
     "appName": "Yopass",
     "buttonRequests": "リクエスト",
     "requestsWithCount_other": "{{count}}件のシークレットが受け取り待ちです",
-    "buttonReceipts": "開封確認"
+    "buttonReceipts": "開封確認",
+    "buttonHelp": "ヘルプ"
   },
   "common": {
     "copy": "コピー",
@@ -186,7 +191,8 @@
     "inputLabelHint": "ブラウザ内で暗号化されます。リクエストリンクを持つ人だけが読めます。",
     "inputNoteLabel": "メモ（任意）",
     "inputNotePlaceholder": "例：ステージングデータベースの読み取り専用の認証情報を送ってください。",
-    "inputNoteHint": "ブラウザ内で暗号化されます。リクエストリンクを持つ人だけが読めます。",
+    "buttonAddNote": "メモを追加",
+    "fieldsNotice": "ラベルとメモはブラウザ内で暗号化されます。リクエストリンクを持つ人だけが読めます。",
     "inputEmailNotifyLabel": "シークレットが提供されたらメールで通知する",
     "buttonCreate": "リクエストリンクを作成",
     "errorCreateFailed": "シークレットリクエストを作成できませんでした。もう一度お試しください。",

@@ -1,10 +1,10 @@
 //! Creating, reading, inspecting and deleting secrets.
 
 use super::{
-    AppState, BodyError, Key, client_ip, json_body_limit, json_error, json_error_code, json_ok,
-    no_store, read_body, seal_notify, seal_restriction,
+    AppState, BodyError, Key, auditor, db_unavailable, file_too_large, json_body_limit, json_error,
+    json_error_code, json_ok, no_store, read_json, seal_notify, seal_restriction,
 };
-use crate::app::{App, STREAM_KEY_PREFIX};
+use crate::app::App;
 use crate::armor::is_pgp_encrypted;
 use crate::audit::{Auditor, Fields};
 use crate::auth::Session;
@@ -13,12 +13,11 @@ use crate::lifecycle::{self, AccessError, Kind, Revoked, StoreError, Track};
 use crate::util::{
     expiration_in_seconds, generate_id, generate_restricted_id, is_preset_expiration, redact_error,
 };
-use crate::webhook::{KIND_SECRET, WebhookNotifier};
+use crate::webhook::WebhookNotifier;
 use axum::extract::Request;
 use axum::http::{StatusCode, request::Parts};
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
-
 use std::sync::Arc;
 
 /// Client-requested attributes validated by `check_creation_policy`.
@@ -95,8 +94,7 @@ pub async fn create_secret(state: AppState, request: Request) -> Response {
     let app = state.0;
     let (parts, body) = request.into_parts();
     let session = app.session(&parts).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "secret.created", ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, "secret.created", session.as_ref());
 
     #[derive(Deserialize)]
     struct CreateBody {
@@ -114,26 +112,20 @@ pub async fn create_secret(state: AppState, request: Request) -> Response {
         recipient: String,
     }
     let limit = json_body_limit(app.settings.max_length);
-    let data = match read_body(body, limit, app.settings.request_timeout).await {
-        Ok(data) => data,
-        Err(BodyError::TooLarge) => {
-            audit.failure("request body too large");
-            return json_error(StatusCode::PAYLOAD_TOO_LARGE, "Request body too large");
-        }
-        Err(BodyError::TimedOut) => {
-            return json_error(StatusCode::REQUEST_TIMEOUT, "Request timed out");
-        }
-        Err(BodyError::Read) => return json_error(StatusCode::BAD_REQUEST, "Unable to parse json"),
-    };
-    let Ok(CreateBody {
+    let CreateBody {
         mut secret,
         receipt,
         notify,
         label,
         recipient,
-    }) = serde_json::from_slice(&data)
-    else {
-        return json_error(StatusCode::BAD_REQUEST, "Unable to parse json");
+    } = match read_json(&app, body, limit).await {
+        Ok(body) => body,
+        Err(error) => {
+            if let BodyError::TooLarge = error {
+                audit.failure("request body too large");
+            }
+            return error.response();
+        }
     };
 
     let policy = CreationPolicy {
@@ -175,24 +167,37 @@ pub async fn create_secret(state: AppState, request: Request) -> Response {
         Ok(token) => token,
         Err(error) => return store_failure(error, &audit),
     };
+    report_created(&app, &audit, &key, Kind::Text, &secret, receipt_token)
+}
+
+/// Reports a stored secret or file, whose policy `secret` holds, and answers
+/// with its ID.
+pub fn report_created(
+    app: &App,
+    audit: &Auditor,
+    key: &str,
+    kind: Kind,
+    secret: &Secret,
+    receipt_token: Option<String>,
+) -> Response {
+    let restricted = secret.restriction.is_some();
+    audit.success(Fields {
+        one_time: Some(secret.one_time),
+        expiration: Some(secret.expiration),
+        require_auth: Some(secret.require_auth),
+        restricted: Some(restricted),
+        ..Fields::default()
+    });
+    if let Some(webhook) = app.webhook() {
+        webhook.secret_created(key, kind.webhook_kind(), secret.one_time, secret.expiration);
+    }
     let mut response = serde_json::json!({ "message": key });
     if let Some(token) = receipt_token {
         response["receipt_token"] = token.into();
     }
     // Confirms the restriction, so a client can tell a server that ignored it.
-    if secret.restriction.is_some() {
+    if restricted {
         response["restricted"] = true.into();
-    }
-
-    audit.success(Fields {
-        one_time: Some(secret.one_time),
-        expiration: Some(secret.expiration),
-        require_auth: Some(secret.require_auth),
-        restricted: Some(secret.restriction.is_some()),
-        ..Fields::default()
-    });
-    if let Some(webhook) = app.webhook() {
-        webhook.secret_created(&key, KIND_SECRET, secret.one_time, secret.expiration);
     }
     json_ok(&response)
 }
@@ -200,11 +205,7 @@ pub async fn create_secret(state: AppState, request: Request) -> Response {
 /// Translates a failed store into its audit record and response.
 pub fn store_failure(error: StoreError, audit: &Auditor) -> Response {
     let (reason, status, message) = match error {
-        StoreError::TooLarge => (
-            "file too large",
-            StatusCode::PAYLOAD_TOO_LARGE,
-            "File too large",
-        ),
+        StoreError::TooLarge => return file_too_large(audit),
         StoreError::FileWrite => (
             "failed to store file",
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -324,12 +325,6 @@ pub fn access_failure(
         one_time: Some(true),
         ..Fields::default()
     };
-    let unavailable = || {
-        json_error(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "Database temporarily unavailable",
-        )
-    };
     match error {
         AccessError::NotFound => {
             audit.failure(not_found_reason);
@@ -353,11 +348,11 @@ pub fn access_failure(
         }
         AccessError::ReceiptUnavailable => {
             audit.failure("failed to store read receipt");
-            unavailable()
+            db_unavailable()
         }
         AccessError::DbUnavailable => {
             audit.failure("database error");
-            unavailable()
+            db_unavailable()
         }
         AccessError::FileStoreUnavailable => {
             audit.failure("file store unavailable");
@@ -376,8 +371,7 @@ pub fn access_failure(
 pub async fn get_secret(state: AppState, Key(key): Key, parts: Parts) -> Response {
     let app = state.0;
     let session = app.viewer_session(&parts, &Kind::Text.db_key(&key)).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), "secret.accessed", ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, "secret.accessed", session.as_ref());
     audit.set_secret_id(&key);
 
     let mut secret = match lifecycle::read_text(&app, &key, session.as_ref()).await {
@@ -399,14 +393,13 @@ async fn status(
     app: Arc<App>,
     key: String,
     parts: Parts,
-    prefix: &str,
+    kind: Kind,
     event: &'static str,
 ) -> Response {
     let session = app.session(&parts).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), event, ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, event, session.as_ref());
     audit.set_secret_id(&key);
-    let response = match app.db.status(&format!("{prefix}{key}")).await {
+    let response = match app.db.status(&kind.db_key(&key)).await {
         Ok(secret) => {
             audit.success(Fields {
                 one_time: Some(secret.one_time),
@@ -432,10 +425,7 @@ async fn status(
                 "Unable to read secret status"
             );
             audit.failure("database error");
-            json_error(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "Database temporarily unavailable",
-            )
+            db_unavailable()
         }
     };
     no_store(response)
@@ -443,18 +433,11 @@ async fn status(
 
 /// Non-destructive, so the browser can warn before spending a one-time link.
 pub async fn secret_status(state: AppState, Key(key): Key, parts: Parts) -> Response {
-    status(state.0, key, parts, "", "secret.status_checked").await
+    status(state.0, key, parts, Kind::Text, "secret.status_checked").await
 }
 
 pub async fn file_status(state: AppState, Key(key): Key, parts: Parts) -> Response {
-    status(
-        state.0,
-        key,
-        parts,
-        STREAM_KEY_PREFIX,
-        "file.status_checked",
-    )
-    .await
+    status(state.0, key, parts, Kind::File, "file.status_checked").await
 }
 
 /// Revokes a secret or file ahead of its expiration.
@@ -466,8 +449,7 @@ pub async fn delete_entry(
     event: &'static str,
 ) -> Response {
     let session = app.session(&parts).await;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), event, ip, session.as_ref());
+    let mut audit = auditor(&app, &parts, event, session.as_ref());
     audit.set_secret_id(&key);
 
     let revoked = lifecycle::revoke(&app, kind, &key, session.as_ref()).await;

@@ -221,3 +221,64 @@ export function SpinnerIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function FireIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      {path(
+        'M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z',
+      )}
+      {path(
+        'M12 18a3.75 3.75 0 0 0 .495-7.468 5.99 5.99 0 0 0-1.925 3.547 5.975 5.975 0 0 1-2.133-1.001A3.75 3.75 0 0 0 12 18Z',
+      )}
+    </Icon>
+  );
+}
+
+export function UserIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      {path(
+        'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z',
+      )}
+    </Icon>
+  );
+}
+
+export function MailIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      {path(
+        'M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75',
+      )}
+    </Icon>
+  );
+}
+
+export function UploadIcon({ className }: IconProps) {
+  return (
+    <Icon className={className} strokeWidth={2}>
+      {path(
+        'M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5',
+      )}
+    </Icon>
+  );
+}
+
+export function DocumentIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      {path(
+        'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z',
+      )}
+    </Icon>
+  );
+}
+
+export function XMarkIcon({ className }: IconProps) {
+  return (
+    <Icon className={className} strokeWidth={2}>
+      {path('M6 18 18 6M6 6l12 12')}
+    </Icon>
+  );
+}

@@ -1,6 +1,7 @@
 //! The accept loop: connection limits, TLS and graceful shutdown.
 
 use crate::handlers::ConnInfo;
+use crate::util::lock;
 use axum::Router;
 use axum::body::Body;
 use axum::http::Version;
@@ -19,7 +20,7 @@ use std::io;
 use std::net::SocketAddr;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker, ready};
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
@@ -547,10 +548,6 @@ struct Unsent {
     progress: Instant,
     /// The body waiting to report its end until every piece is written.
     ended: Option<Waker>,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// Shared by a response body and its data; the watchdog stands down once all of

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { defaultConfig, parseConfig } from './config';
 import {
   dateTimeExpiration,
+  deletionTime,
   expirationSeconds,
   expirationForSubmission,
   initialExpiration,
@@ -129,4 +130,10 @@ it('keeps submission validation and conversion consistent across a second bounda
   } finally {
     clock.mockRestore();
   }
+});
+
+describe('deletionTime', () => {
+  it('adds the lifetime to the current time in whole seconds', () => {
+    expect(deletionTime(3600, 1_700_000_000_999)).toBe(1_700_003_600);
+  });
 });

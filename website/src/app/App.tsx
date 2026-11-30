@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import FeaturesSection from '@shared/components/FeaturesSection';
 import CreateSecret from '@features/CreateSecret';
 import { Routes, Route, HashRouter } from 'react-router-dom';
 import { useConfig } from '@shared/hooks/useConfig';
@@ -18,11 +17,16 @@ import { useCopy } from '@shared/hooks/useCopy';
 import { downloadBlob } from '@shared/lib/download';
 import ProvideSecret from '@features/request-secret/ProvideSecret';
 import ReceiptList from '@features/receipts/ReceiptList';
+import Help from '@features/Help';
 import { useTranslation } from 'react-i18next';
+
+const footerLink =
+  'text-base-content/80 underline decoration-base-content/50 underline-offset-4 hover:text-base-content hover:decoration-base-content transition-colors duration-200';
 
 export default function App() {
   const {
     DISABLE_UPLOAD,
+    DISABLE_FEATURES,
     READ_ONLY,
     PRIVACY_NOTICE_URL,
     IMPRINT_URL,
@@ -103,91 +107,150 @@ export default function App() {
       <HashRouter>
         <Navbar />
 
-        {/* Main Content */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-3xl mx-auto mb-auto px-4 py-12 sm:py-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <div className="card bg-base-100 border border-base-300">
-            <div className="card-body p-6 sm:p-10">
-              <Routes>
-                <Route
-                  path="/"
-                  element={
-                    <>
-                      {loginAlert}
-                      {READ_ONLY ? (
-                        <ReadOnlyLanding />
-                      ) : needsLogin ? (
-                        <LoginRequired />
-                      ) : (
-                        <CreateSecret />
-                      )}
-                    </>
-                  }
-                />
-                {READ_ONLY ? (
-                  <Route path="/upload" element={<ReadOnlyLanding />} />
-                ) : needsLogin ? (
-                  <Route path="/upload" element={<LoginRequired />} />
-                ) : (
-                  !DISABLE_UPLOAD && (
-                    <Route path="/upload" element={<StreamingUpload />} />
-                  )
-                )}
-                {(SECRET_REQUESTS || SECRET_REQUESTS_DRAINING) && (
-                  <>
-                    {/* An expired license blocks new requests; a link to the
-                        form shows the list and its notice instead. */}
-                    <Route
-                      path="/request"
-                      element={
-                        needsLoginAll || (SECRET_REQUESTS && needsLogin) ? (
-                          <LoginRequired />
-                        ) : !SECRET_REQUESTS ? (
-                          <RequestList onReveal={reveal} />
-                        ) : (
-                          <CreateRequest />
-                        )
-                      }
-                    />
-                    <Route
-                      path="/requests"
-                      element={
-                        needsLoginAll ? (
-                          <LoginRequired />
-                        ) : (
-                          <RequestList onReveal={reveal} />
-                        )
-                      }
-                    />
-                    <Route path="/r/:key" element={<ProvideSecret />} />
-                    <Route path="/r/:key/:fp" element={<ProvideSecret />} />
-                    <Route
-                      path="/r/:key/:fp/:labelKey"
-                      element={<ProvideSecret />}
-                    />
-                  </>
-                )}
-                {READ_RECEIPTS && (
+        <div className="relative flex-1 flex flex-col">
+          <div className="page-backdrop" aria-hidden="true" />
+          {/* Main Content */}
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="relative mb-auto w-full max-w-4xl mx-auto px-4 py-12 sm:py-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <div className="card bg-base-100 border border-base-300 shadow-2xl">
+              <div className="card-body p-6 sm:p-10">
+                <Routes>
                   <Route
-                    path="/receipts"
+                    path="/"
                     element={
-                      needsLoginAll ? <LoginRequired /> : <ReceiptList />
+                      <>
+                        {loginAlert}
+                        {READ_ONLY ? (
+                          <ReadOnlyLanding />
+                        ) : needsLogin ? (
+                          <LoginRequired />
+                        ) : (
+                          <CreateSecret />
+                        )}
+                      </>
                     }
                   />
-                )}
-                <Route
-                  path="/:format/:key/:password"
-                  element={<Prefetcher />}
-                />
-                <Route path="/:format/:key" element={<Prefetcher />} />
-              </Routes>
+                  {READ_ONLY ? (
+                    <Route path="/upload" element={<ReadOnlyLanding />} />
+                  ) : needsLogin ? (
+                    <Route path="/upload" element={<LoginRequired />} />
+                  ) : (
+                    !DISABLE_UPLOAD && (
+                      <Route path="/upload" element={<StreamingUpload />} />
+                    )
+                  )}
+                  {(SECRET_REQUESTS || SECRET_REQUESTS_DRAINING) && (
+                    <>
+                      {/* An expired license blocks new requests; a link to the
+                        form shows the list and its notice instead. */}
+                      <Route
+                        path="/request"
+                        element={
+                          needsLoginAll || (SECRET_REQUESTS && needsLogin) ? (
+                            <LoginRequired />
+                          ) : !SECRET_REQUESTS ? (
+                            <RequestList onReveal={reveal} />
+                          ) : (
+                            <CreateRequest />
+                          )
+                        }
+                      />
+                      <Route
+                        path="/requests"
+                        element={
+                          needsLoginAll ? (
+                            <LoginRequired />
+                          ) : (
+                            <RequestList onReveal={reveal} />
+                          )
+                        }
+                      />
+                      <Route path="/r/:key" element={<ProvideSecret />} />
+                      <Route path="/r/:key/:fp" element={<ProvideSecret />} />
+                      <Route
+                        path="/r/:key/:fp/:labelKey"
+                        element={<ProvideSecret />}
+                      />
+                    </>
+                  )}
+                  {READ_RECEIPTS && (
+                    <Route
+                      path="/receipts"
+                      element={
+                        needsLoginAll ? <LoginRequired /> : <ReceiptList />
+                      }
+                    />
+                  )}
+                  {!DISABLE_FEATURES && !READ_ONLY && (
+                    <Route path="/help" element={<Help />} />
+                  )}
+                  <Route
+                    path="/:format/:key/:password"
+                    element={<Prefetcher />}
+                  />
+                  <Route path="/:format/:key" element={<Prefetcher />} />
+                </Routes>
+              </div>
             </div>
-          </div>
-          <FeaturesSection />
-        </main>
+          </main>
+          {/* Footer */}
+          <footer className="relative">
+            <div className="max-w-5xl mx-auto px-4 py-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+                  {!DISABLE_FEATURES && !READ_ONLY && (
+                    <>
+                      <a href="#/help" className={footerLink}>
+                        {t('header.buttonHelp')}
+                      </a>
+                      <span className="text-base-content/30">•</span>
+                    </>
+                  )}
+                  {PRIVACY_NOTICE_URL && PRIVACY_NOTICE_URL.trim() && (
+                    <>
+                      <a
+                        href={PRIVACY_NOTICE_URL}
+                        className={footerLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t('footer.privacyNotice')}
+                      </a>
+                      <span className="text-base-content/30">•</span>
+                    </>
+                  )}
+                  {IMPRINT_URL && IMPRINT_URL.trim() && (
+                    <>
+                      <a
+                        href={IMPRINT_URL}
+                        className={footerLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t('footer.imprint')}
+                      </a>
+                      <span className="text-base-content/30">•</span>
+                    </>
+                  )}
+                  <span className="text-base-content/70">
+                    &copy; 2014&ndash;{new Date().getFullYear()}{' '}
+                    <a
+                      href="https://yopass.se"
+                      className={footerLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Yopass
+                    </a>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </footer>
+        </div>
         {revealed && (
           <RevealSecretModal
             key={revealed.id}
@@ -206,52 +269,6 @@ export default function App() {
           />
         )}
       </HashRouter>
-      {/* Footer */}
-      <footer className="bg-base-100 border-t border-base-300">
-        <div className="max-w-5xl mx-auto px-4 py-8">
-          <div className="flex flex-col items-center text-center space-y-4">
-            <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-              {PRIVACY_NOTICE_URL && PRIVACY_NOTICE_URL.trim() && (
-                <>
-                  <a
-                    href={PRIVACY_NOTICE_URL}
-                    className="text-base-content/70 hover:text-primary transition-colors duration-200 underline decoration-dotted underline-offset-4 hover:decoration-solid"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('footer.privacyNotice')}
-                  </a>
-                  <span className="text-base-content/40">•</span>
-                </>
-              )}
-              {IMPRINT_URL && IMPRINT_URL.trim() && (
-                <>
-                  <a
-                    href={IMPRINT_URL}
-                    className="text-base-content/70 hover:text-primary transition-colors duration-200 underline decoration-dotted underline-offset-4 hover:decoration-solid"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('footer.imprint')}
-                  </a>
-                  <span className="text-base-content/40">•</span>
-                </>
-              )}
-              <span className="text-base-content/70">
-                &copy; 2014&ndash;{new Date().getFullYear()}{' '}
-                <a
-                  href="https://yopass.se"
-                  className="text-primary hover:text-primary-focus font-medium transition-colors duration-200 underline decoration-dotted underline-offset-4 hover:decoration-solid"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Yopass
-                </a>
-              </span>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

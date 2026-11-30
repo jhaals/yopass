@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Exigir autenticação para abrir",
     "inputReadReceiptLabel": "Confirmação de leitura (acompanhar quando o segredo é aberto)",
     "inputEmailNotifyLabel": "Enviar-me um e-mail quando o segredo for aberto",
+    "inputOneTimeHint": "Excluído assim que for aberto",
+    "inputGenerateKeyHint": "Uma chave forte é criada automaticamente",
+    "inputRequireAuthHint": "Só quem fizer login pode abrir",
+    "inputReadReceiptHint": "A confirmação fica salva apenas neste navegador",
+    "inputEmailNotifyHint": "Para o endereço da conta conectada",
     "inputEmailLabelLabel": "Etiqueta mostrada no e-mail (opcional)",
     "inputEmailLabelHint": "A etiqueta é enviada para o servidor e mostrada no e-mail. Não coloque nela o segredo nem nada sensível.",
     "inputRecipientLabel": "Restringir a um destinatário (opcional)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Não foi possível ler o arquivo",
     "expirationLegendFile": "O arquivo criptografado será excluído automaticamente após",
     "fileTooLarge": "O arquivo excede o tamanho máximo permitido de {{maxSize}}",
-    "encrypting": "Criptografando e enviando..."
+    "encrypting": "Criptografando e enviando...",
+    "removeFile": "Remover arquivo"
   },
   "display": {
     "titleDecryptionKey": "Digite a chave de descriptografia",
@@ -52,9 +58,8 @@
     "loading": "Carregando...",
     "secureMessageTitle": "Mensagem segura",
     "secureMessageSubtitle": "Você recebeu uma mensagem segura que só pode ser visualizada uma vez",
-    "importantTitle": "Importante",
-    "oneTimeWarning": "Esta mensagem será excluída após a visualização. Depois de revelada, não poderá ser acessada novamente.",
     "oneTimeWarningReady": "Certifique-se de que pode visualizá-la agora.",
+    "encryptedNotice": "Criptografado de ponta a ponta. O servidor não consegue ler esta mensagem.",
     "buttonRevealMessage": "Revelar mensagem segura",
     "authRequiredTitle": "Autenticação necessária",
     "authRequiredDescription": "Este segredo só pode ser visualizado por usuários autenticados. Entre para continuar.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Tentar novamente"
   },
   "error": {
-    "title": "O segredo não existe",
-    "subtitle": "Isso pode ter ocorrido por um dos seguintes motivos.",
+    "title": "Não há mais nada aqui",
+    "subtitle": "Este segredo já foi lido, expirou ou o link está incompleto. Peça ao remetente para compartilhá-lo novamente.",
+    "why": "Por que isso aconteceu?",
     "titleOpened": "Já foi aberto",
-    "subtitleOpenedBefore": "Um segredo pode estar limitado a um único download. Ele pode ter sido perdido porque o remetente clicou neste link antes de você abri-lo.",
-    "subtitleOpenedCompromised": "O segredo pode ter sido comprometido e lido por outra pessoa. Entre em contato com o remetente e solicite um novo segredo.",
-    "titleBrokenLink": "Link inválido",
-    "subtitleBrokenLink": "O link deve estar exatamente correto para que a descriptografia funcione. Alguns caracteres podem estar faltando.",
+    "subtitleOpenedBefore": "Segredos de uso único são excluídos na primeira visualização.",
+    "subtitleOpenedCompromised": "Se não foi você, avise o remetente: outra pessoa pode tê-lo lido.",
+    "titleBrokenLink": "Link incompleto",
+    "subtitleBrokenLink": "A chave faz parte do link. Copie o link inteiro da mensagem original e tente novamente.",
     "titleExpired": "Expirado",
-    "subtitleExpired": "Nenhum segredo dura para sempre. Todos os segredos armazenados expiram e são excluídos automaticamente. A duração varia de uma hora a uma semana."
+    "subtitleExpired": "Os segredos se excluem sozinhos quando termina o tempo escolhido pelo remetente."
   },
   "result": {
     "title": "Segredo armazenado com segurança",
     "subtitle": "Seu segredo foi criptografado e armazenado. Compartilhe estes links para permitir o acesso.",
-    "subtitleDownloadOnce": "O segredo só pode ser baixado uma vez. Portanto, não abra o link. Para maior segurança, envie a chave de descriptografia por um canal de comunicação separado.",
-    "reminderTitle": "Lembre-se",
+    "factExpires": "Será eliminado em {{time}}",
+    "factOneTime": "Só abre uma vez, por isso não o abra você mesmo",
+    "separateDivider": "Ou envie o link e a chave separadamente",
     "rowLabelOneClick": "Link de acesso direto",
     "rowOneClickDescription": "Compartilhe este link para dar acesso direto ao segredo",
     "rowLabelShortLink": "Link curto",
@@ -137,21 +144,18 @@
     "dateTime": "Data e hora de expiração",
     "timezone": "As horas são apresentadas no seu fuso horário local ({{timezone}})."
   },
-  "features": {
-    "title": "Compartilhe segredos com segurança e facilidade",
-    "subtitle": "O Yopass foi criado para reduzir a quantidade de senhas em texto simples armazenadas em e-mails e conversas, criptografando-as e gerando um link de curta duração que só pode ser aberto uma vez.",
-    "featureEndToEndTitle": "Criptografia de ponta a ponta",
-    "featureEndToEndText": "A criptografia e a descriptografia são feitas localmente no navegador. A chave nunca é armazenada no Yopass.",
-    "featureSelfDestructionTitle": "Exclusão automática",
-    "featureSelfDestructionText": "As mensagens criptografadas têm um prazo de validade fixo e são excluídas automaticamente quando expiram.",
-    "featureOneTimeTitle": "Download único",
-    "featureOneTimeText": "A mensagem criptografada só pode ser baixada uma vez, reduzindo o risco de outras pessoas acessarem seus segredos.",
-    "featureSimpleSharingTitle": "Compartilhamento simples",
-    "featureSimpleSharingText": "O Yopass gera um link exclusivo que permite acessar o arquivo ou a mensagem criptografada com um clique. A senha de descriptografia também pode ser enviada separadamente.",
-    "featureNoAccountsTitle": "Sem necessidade de conta",
-    "featureNoAccountsText": "Compartilhar deve ser rápido e fácil. Nenhuma informação além do segredo criptografado é armazenada no banco de dados.",
-    "featureOpenSourceTitle": "Software de código aberto",
-    "featureOpenSourceText": "A criptografia do Yopass é baseada em software de código aberto, oferecendo total transparência e a possibilidade de auditar o código e contribuir com funcionalidades."
+  "help": {
+    "title": "Como funciona",
+    "intro": "Compartilhe uma senha ou outro segredo por um link em vez de deixá-lo no e-mail ou no chat. O segredo é excluído automaticamente.",
+    "encryptedTitle": "Criptografado no seu navegador",
+    "encryptedText": "O segredo é criptografado antes de sair do seu dispositivo. O servidor guarda apenas a versão criptografada e nunca vê a chave.",
+    "shareTitle": "Compartilhe o link",
+    "shareText": "Você recebe um link para enviar ao destinatário. Para mais segurança, envie o link e a chave de descriptografia por canais diferentes.",
+    "deletedTitle": "Excluído automaticamente",
+    "deletedText": "Todo segredo é excluído quando o tempo acaba. Com “{{option}}”, ele também é excluído na primeira vez que é aberto.",
+    "deletedTextOneTime": "Todo segredo é excluído na primeira vez que é aberto, ou quando o tempo acaba se ninguém o abrir.",
+    "lostTitle": "Não pode ser recuperado",
+    "lostText": "Se o link ou a chave se perder, ninguém consegue recuperar o segredo, nem mesmo o administrador. Crie um novo."
   },
   "header": {
     "buttonUpload": "Enviar arquivo",
@@ -161,7 +165,8 @@
     "requestsWithCount_one": "{{count}} segredo aguardando coleta",
     "requestsWithCount_many": "{{count}} de segredos aguardando coleta",
     "requestsWithCount_other": "{{count}} segredos aguardando coleta",
-    "buttonReceipts": "Confirmações"
+    "buttonReceipts": "Confirmações",
+    "buttonHelp": "Ajuda"
   },
   "common": {
     "copy": "Copiar",
@@ -195,7 +200,8 @@
     "inputLabelHint": "Criptografado no seu navegador. Somente quem tem o link da solicitação pode ler.",
     "inputNoteLabel": "Nota (opcional)",
     "inputNotePlaceholder": "ex. Envie as credenciais somente leitura do banco de dados de staging.",
-    "inputNoteHint": "Criptografado no seu navegador. Somente quem tem o link da solicitação pode ler.",
+    "buttonAddNote": "Adicionar uma nota",
+    "fieldsNotice": "O rótulo e a nota são criptografados no seu navegador. Somente quem tem o link da solicitação pode lê-los.",
     "inputEmailNotifyLabel": "Enviar-me um e-mail quando o segredo for fornecido",
     "buttonCreate": "Criar link de solicitação",
     "errorCreateFailed": "Não foi possível criar a solicitação de segredo. Tente novamente.",

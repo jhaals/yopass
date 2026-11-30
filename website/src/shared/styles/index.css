@@ -6,10 +6,53 @@
 }
 
 /* Monospace for secrets, links and keys; everything else keeps Tailwind's
-   system font. Colours and radii come from the active DaisyUI theme. */
+   system font. Colours and radii come from the active DaisyUI theme, apart
+   from the brand primary below. */
 @theme {
   --font-mono:
     'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+/* Brand green as primary on the two default themes, unless the operator sets
+   a primary of their own (ThemeProvider marks that case). */
+[data-theme='light']:not([data-custom-primary]),
+[data-theme='dark']:not([data-custom-primary]) {
+  --color-primary: #15cb7e;
+  --color-primary-content: #04261a;
+}
+
+/* Page backdrop: a primary wash with faint dots on top, both from theme
+   tokens so they follow any theme. Both fade out just above the footer text,
+   so the page ends on the plain background color. */
+.page-backdrop,
+.page-backdrop::before,
+.page-backdrop::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.page-backdrop {
+  /* About one footer line plus its padding, so the fade ends above the text. */
+  --backdrop-fade-end: calc(100% - 4rem);
+}
+
+.page-backdrop::before {
+  content: '';
+  background: linear-gradient(
+    color-mix(in oklab, var(--color-primary) 26%, transparent),
+    transparent var(--backdrop-fade-end)
+  );
+}
+
+.page-backdrop::after {
+  content: '';
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-base-content) 7%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 22px 22px;
+  mask-image: linear-gradient(#000 35%, transparent var(--backdrop-fade-end));
 }
 
 @layer base {

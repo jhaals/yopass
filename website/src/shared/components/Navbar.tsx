@@ -29,14 +29,18 @@ export default function Navbar() {
   const { t } = useTranslation();
   const location = useLocation();
   const responderPage = useResponderPage();
+  // The responder page of a secret request and the pages of a received secret
+  // (#/:format/:key) keep only branding and the settings menu (language,
+  // theme), so nothing distracts the recipient.
+  const minimalHeader = responderPage || /^\/[^/]+\/./.test(location.pathname);
   const [fulfilledCount, setFulfilledCount] = useState(0);
 
   // Badge with the number of requests whose secret is waiting to be
   // collected. Refreshes on navigation, whenever the local request store
   // changes, and on a slow poll for secrets provided while the tab is open.
   useEffect(() => {
-    // The minimal responder header has no badge, so skip the polling there.
-    if ((!SECRET_REQUESTS && !SECRET_REQUESTS_DRAINING) || responderPage)
+    // The minimal header has no badge, so skip the polling there.
+    if ((!SECRET_REQUESTS && !SECRET_REQUESTS_DRAINING) || minimalHeader)
       return;
     let cancelled = false;
     async function refresh() {
@@ -54,7 +58,7 @@ export default function Navbar() {
   }, [
     SECRET_REQUESTS,
     SECRET_REQUESTS_DRAINING,
-    responderPage,
+    minimalHeader,
     location.pathname,
   ]);
 
@@ -86,9 +90,7 @@ export default function Navbar() {
     </a>
   );
 
-  // The responder page of a secret request gets a minimal header: branding
-  // and the settings menu (language, theme), no navigation links.
-  if (responderPage) {
+  if (minimalHeader) {
     return (
       <header className="sticky top-0 z-50 bg-base-100/80 backdrop-blur-lg border-b border-base-300">
         <div className="max-w-5xl mx-auto px-4">

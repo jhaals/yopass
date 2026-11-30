@@ -1,7 +1,9 @@
 //! Read receipts: access metadata that lives as long as its secret. A receipt
 //! never contains secret content.
 
-use super::{AppState, Key, client_ip, gate_session, header_str, json_error, json_ok, no_store};
+use super::{
+    AppState, Key, auditor, db_unavailable, gate_session, header_str, json_error, json_ok, no_store,
+};
 use crate::app::RECEIPT_TOKEN_HEADER;
 use crate::audit::{Auditor, Fields};
 use crate::lifecycle;
@@ -17,13 +19,7 @@ const NO_RECEIPT_HASH: &str = "0000000000000000000000000000000000000000000000000
 /// anyone holding only the secret ID.
 pub async fn get_receipt(state: AppState, Key(id): Key, parts: Parts) -> Response {
     let app = state.0;
-    let ip = client_ip(&app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(
-        app.audit(),
-        "secret.receipt_checked",
-        ip,
-        gate_session(&parts),
-    );
+    let mut audit = auditor(&app, &parts, "secret.receipt_checked", gate_session(&parts));
     audit.set_secret_id(&id);
     let not_found = |audit: &Auditor, reason| {
         audit.failure(reason);
@@ -34,10 +30,7 @@ pub async fn get_receipt(state: AppState, Key(id): Key, parts: Parts) -> Respons
         Ok(receipt) => receipt,
         Err(lifecycle::ReceiptLookupFailed) => {
             audit.failure("database error");
-            return no_store(json_error(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "Database temporarily unavailable",
-            ));
+            return no_store(db_unavailable());
         }
     };
     // The caller chooses the token's length, so hashing it only when a receipt

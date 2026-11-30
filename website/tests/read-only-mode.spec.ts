@@ -64,7 +64,7 @@ test.describe('Read-Only Mode', () => {
     ).not.toBeVisible();
   });
 
-  test('should hide features section in read-only mode', async ({ page }) => {
+  test('should hide help in read-only mode', async ({ page }) => {
     await mockAPI.mockConfigEndpoint({
       READ_ONLY: true,
       DISABLE_FEATURES: false,
@@ -72,10 +72,10 @@ test.describe('Read-Only Mode', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Features section should be hidden even if DISABLE_FEATURES is false
-    await expect(
-      page.locator('h2:has-text("Share secrets securely with ease")'),
-    ).not.toBeVisible();
+    // No help link or page, even if DISABLE_FEATURES is false
+    await expect(page.locator('a[href="#/help"]')).toHaveCount(0);
+    await page.goto('/#/help');
+    await expect(page.locator('h2:has-text("How it works")')).not.toBeVisible();
   });
 
   test('should allow secret retrieval in read-only mode', async ({ page }) => {
@@ -143,7 +143,7 @@ test.describe('Read-Only Mode', () => {
     await expect(page.locator('a[href="#/upload"]')).toBeVisible();
   });
 
-  test('should show features section in normal mode when DISABLE_FEATURES is false', async ({
+  test('should show help in normal mode when DISABLE_FEATURES is false', async ({
     page,
   }) => {
     await mockAPI.mockConfigEndpoint({
@@ -153,9 +153,38 @@ test.describe('Read-Only Mode', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Features section should be visible
+    // The help page is reached from the footer
+    await page.locator('a[href="#/help"]').click();
+    await expect(page.locator('h2:has-text("How it works")')).toBeVisible();
     await expect(
-      page.locator('h2:has-text("Share secrets securely with ease")'),
+      page.getByRole('heading', { name: 'Cannot be recovered' }),
     ).toBeVisible();
+  });
+
+  test('help describes one-time deletion as optional unless it is forced', async ({
+    page,
+  }) => {
+    await mockAPI.mockConfigEndpoint({ DISABLE_FEATURES: false });
+    await page.goto('/#/help');
+    await expect(
+      page.getByText('With “One-time download” it is also deleted'),
+    ).toBeVisible();
+
+    await mockAPI.mockConfigEndpoint({
+      DISABLE_FEATURES: false,
+      FORCE_ONETIME_SECRETS: true,
+    });
+    await page.reload();
+    await expect(
+      page.getByText('Every secret is deleted the first time it is opened'),
+    ).toBeVisible();
+  });
+
+  test('DISABLE_FEATURES hides the help link and page', async ({ page }) => {
+    await mockAPI.mockConfigEndpoint({ DISABLE_FEATURES: true });
+    await page.goto('/#/help');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('a[href="#/help"]')).toHaveCount(0);
+    await expect(page.locator('h2:has-text("How it works")')).toHaveCount(0);
   });
 });

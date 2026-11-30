@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Vyžadovat ověření pro otevření",
     "inputReadReceiptLabel": "Potvrzení o přečtení (sledujte, kdy bude tajná zpráva otevřena)",
     "inputEmailNotifyLabel": "Poslat mi e-mail, až bude tajná zpráva otevřena",
+    "inputOneTimeHint": "Smaže se hned po otevření",
+    "inputGenerateKeyHint": "Silný klíč se vytvoří automaticky",
+    "inputRequireAuthHint": "Otevřít mohou jen přihlášení uživatelé",
+    "inputReadReceiptHint": "Potvrzení se uloží jen v tomto prohlížeči",
+    "inputEmailNotifyHint": "Na adresu, pod kterou jste přihlášeni",
     "inputEmailLabelLabel": "Popisek zobrazený v e-mailu (volitelné)",
     "inputEmailLabelHint": "Popisek se odesílá na server a zobrazí se v e-mailu. Nepište do něj tajnou zprávu ani nic citlivého.",
     "inputRecipientLabel": "Omezit na příjemce (volitelné)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Nepodařilo se načíst soubor",
     "expirationLegendFile": "Šifrovaný soubor bude automaticky smazán za",
     "fileTooLarge": "Soubor překračuje maximální povolenou velikost {{maxSize}}",
-    "encrypting": "Šifrování a nahrávání..."
+    "encrypting": "Šifrování a nahrávání...",
+    "removeFile": "Odebrat soubor"
   },
   "display": {
     "titleDecryptionKey": "Zadejte dešifrovací klíč",
@@ -52,9 +58,8 @@
     "loading": "Načítání...",
     "secureMessageTitle": "Zabezpečená zpráva",
     "secureMessageSubtitle": "Obdrželi jste zabezpečenou zprávu, kterou lze zobrazit pouze jednou.",
-    "importantTitle": "Důležité",
-    "oneTimeWarning": "Tato zpráva se po přečtení sama smaže. Jakmile bude jednou zobrazena, nebude ji možné otevřít znovu.",
     "oneTimeWarningReady": "Ujistěte se, že jste připraveni si zprávu nyní přečíst.",
+    "encryptedNotice": "Koncové šifrování. Server tuto zprávu nemůže přečíst.",
     "buttonRevealMessage": "Zobrazit zabezpečenou zprávu",
     "authRequiredTitle": "Vyžadováno ověření",
     "authRequiredDescription": "Tento tajný obsah mohou zobrazit pouze ověření uživatelé. Přihlaste se, abyste mohli pokračovat.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Zkusit znovu"
   },
   "error": {
-    "title": "Zabezpečená zpráva neexistuje",
-    "subtitle": "Může to být způsobeno některým z těchto důvodů.",
+    "title": "Už tu nic není",
+    "subtitle": "Tato zpráva již byla přečtena, vypršela, nebo je odkaz neúplný. Požádejte odesílatele, aby ji poslal znovu.",
+    "why": "Proč se to stalo?",
     "titleOpened": "Již byla otevřená",
-    "subtitleOpenedBefore": "Zpráva může být omezena na jedno stažení. Může dojít k její ztrátě, protože odesílatel na odkaz se zprávou klikl dříve, než jste si ji stihli prohlédnout.",
-    "subtitleOpenedCompromised": "Zabezpečená zpráva mohla být prozrazena a přečtena někým jiným. Kontaktujte odesílatele a požádejte o novou.",
-    "titleBrokenLink": "Nefunkční odkaz",
-    "subtitleBrokenLink": "Aby dešifrování fungovalo, musí být odkaz naprosto shodný. Mohou chybět některé důležité znaky.",
+    "subtitleOpenedBefore": "Jednorázové zprávy se po prvním zobrazení smažou.",
+    "subtitleOpenedCompromised": "Pokud jste to nebyli vy, dejte vědět odesílateli: zprávu si mohl přečíst někdo jiný.",
+    "titleBrokenLink": "Neúplný odkaz",
+    "subtitleBrokenLink": "Klíč je součástí odkazu. Zkopírujte celý odkaz z původní zprávy a zkuste to znovu.",
     "titleExpired": "Vypršela platnost",
-    "subtitleExpired": "Žádná tajná zpráva netrvá věčně. Všechny uložené tajné zprávy vyprší a automaticky se smažou. Životnost se pohybuje od jedné hodiny do jednoho týdne."
+    "subtitleExpired": "Zprávy se samy smažou po uplynutí doby, kterou zvolil odesílatel."
   },
   "result": {
     "title": "Tajná zpráva bezpečně uložena",
     "subtitle": "Vaše zpráva byla zašifrována a uložena. Níže naleznete odkazy ke sdílení přístupu.",
-    "subtitleDownloadOnce": "Tajnou zprávu lze stáhnout pouze jednou. Odkaz neotevírejte! Ke zvýšení bezpečnosti odešlete dešifrovací klíč jiným kanálem.",
-    "reminderTitle": "Pamatujte",
+    "factExpires": "Bude smazáno {{time}}",
+    "factOneTime": "Otevře se jen jednou, proto jej sami neotvírejte",
+    "separateDivider": "Nebo pošlete odkaz a klíč zvlášť",
     "rowLabelOneClick": "Odkaz na jedno kliknutí",
     "rowOneClickDescription": "Tento odkaz sdílejte pro přímý přístup ke zprávě",
     "rowLabelShortLink": "Krátký odkaz",
@@ -137,21 +144,18 @@
     "dateTime": "Datum a čas vypršení",
     "timezone": "Časy jsou uvedeny ve vašem místním časovém pásmu ({{timezone}})."
   },
-  "features": {
-    "title": "Sdílejte tajné zprávy snadno a bezpečně",
-    "subtitle": "Yopass byl vytvořen ke snížení množství hesel zasílaných v textu e-mailových a chatových konverzací. Toho dosáhne pomocí šifrování a generování krátkodobého odkazu, který lze zobrazit pouze jednou.",
-    "featureEndToEndTitle": "End-to-End šifrování",
-    "featureEndToEndText": "Šifrování a dešifrování se provádí lokálně v prohlížeči. Klíč není nikdy uložen u yopass.",
-    "featureSelfDestructionTitle": "Sebedestrukce",
-    "featureSelfDestructionText": "Šifrované zprávy mají pevně stanovenou dobu platnosti a po jejím uplynutí budou automaticky smazány.",
-    "featureOneTimeTitle": "Jednorázová stažení",
-    "featureOneTimeText": "Šifrovanou zprávu lze stáhnout pouze jednou. To snižuje riziko, že si vaši zprávu přečte někdo nezvaný.",
-    "featureSimpleSharingTitle": "Jednoduché sdílení",
-    "featureSimpleSharingText": "Yopass generuje pro šifrovaný soubor nebo zprávu jedinečný odkaz, který lze otevřít jedním kliknutím. Heslo pro dešifrování lze alternativně zaslat samostatně.",
-    "featureNoAccountsTitle": "Není třeba zakládat účty",
-    "featureNoAccountsText": "Sdílení je rychlé a snadné. V databázi nejsou uloženy žádné další informace kromě šifrované zprávy.",
-    "featureOpenSourceTitle": "Open source software",
-    "featureOpenSourceText": "Šifrovací mechanismus Yopass je postaven na open source softwaru, který je transparentní a má možnost auditu a návrhu funkcí."
+  "help": {
+    "title": "Jak to funguje",
+    "intro": "Sdílejte heslo nebo jinou tajnou zprávu pomocí odkazu, místo abyste ji nechávali v e-mailu nebo chatu. Tajná zpráva se smaže automaticky.",
+    "encryptedTitle": "Šifrováno ve vašem prohlížeči",
+    "encryptedText": "Tajná zpráva se zašifruje dříve, než opustí vaše zařízení. Server ukládá pouze zašifrovanou verzi a klíč nikdy nevidí.",
+    "shareTitle": "Sdílejte odkaz",
+    "shareText": "Získáte odkaz, který pošlete příjemci. Pro větší bezpečnost pošlete odkaz a dešifrovací klíč různými kanály.",
+    "deletedTitle": "Automatické smazání",
+    "deletedText": "Každá tajná zpráva se smaže po uplynutí nastavené doby. S volbou „{{option}}“ se smaže také při prvním otevření.",
+    "deletedTextOneTime": "Každá tajná zpráva se smaže při prvním otevření, nebo po uplynutí nastavené doby, pokud ji nikdo neotevře.",
+    "lostTitle": "Nelze obnovit",
+    "lostText": "Pokud se odkaz nebo klíč ztratí, tajnou zprávu už nikdo nezíská, ani správce. Vytvořte novou."
   },
   "header": {
     "buttonUpload": "Nahrát",
@@ -162,7 +166,8 @@
     "requestsWithCount_few": "{{count}} tajné zprávy čekají na vyzvednutí",
     "requestsWithCount_many": "{{count}} tajné zprávy čekají na vyzvednutí",
     "requestsWithCount_other": "{{count}} tajných zpráv čeká na vyzvednutí",
-    "buttonReceipts": "Potvrzení"
+    "buttonReceipts": "Potvrzení",
+    "buttonHelp": "Nápověda"
   },
   "common": {
     "copy": "Kopírovat",
@@ -196,7 +201,8 @@
     "inputLabelHint": "Šifruje se ve vašem prohlížeči. Přečíst to může jen ten, kdo má odkaz požadavku.",
     "inputNoteLabel": "Poznámka (volitelné)",
     "inputNotePlaceholder": "např. Pošlete prosím přístupové údaje jen pro čtení ke stagingové databázi.",
-    "inputNoteHint": "Šifruje se ve vašem prohlížeči. Přečíst to může jen ten, kdo má odkaz požadavku.",
+    "buttonAddNote": "Přidat poznámku",
+    "fieldsNotice": "Štítek i poznámka se šifrují ve vašem prohlížeči. Přečíst je může jen ten, kdo má odkaz požadavku.",
     "inputEmailNotifyLabel": "Poslat mi e-mail, až bude tajná zpráva poskytnuta",
     "buttonCreate": "Vytvořit odkaz na žádost",
     "errorCreateFailed": "Žádost o tajnou zprávu nelze vytvořit. Zkuste to znovu.",

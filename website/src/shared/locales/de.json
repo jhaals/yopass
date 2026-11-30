@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Authentifizierung zum Öffnen erforderlich",
     "inputReadReceiptLabel": "Lesebestätigung (verfolgen, wann das Geheimnis geöffnet wird)",
     "inputEmailNotifyLabel": "E-Mail an mich, wenn das Geheimnis geöffnet wird",
+    "inputOneTimeHint": "Wird sofort nach dem Öffnen gelöscht",
+    "inputGenerateKeyHint": "Ein starker Schlüssel wird automatisch erstellt",
+    "inputRequireAuthHint": "Nur angemeldete Personen können es öffnen",
+    "inputReadReceiptHint": "Die Bestätigung wird nur in diesem Browser gespeichert",
+    "inputEmailNotifyHint": "An die Adresse des angemeldeten Kontos",
     "inputEmailLabelLabel": "Bezeichnung in der E-Mail (optional)",
     "inputEmailLabelHint": "Die Bezeichnung wird an den Server gesendet und in der E-Mail angezeigt. Trage dort weder das Geheimnis noch andere sensible Daten ein.",
     "inputRecipientLabel": "Auf Empfänger beschränken (optional)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Datei konnte nicht gelesen werden",
     "expirationLegendFile": "Die verschlüsselte Datei wird automatisch gelöscht nach",
     "fileTooLarge": "Die Datei überschreitet die maximal zulässige Größe von {{maxSize}}",
-    "encrypting": "Verschlüsseln und Hochladen..."
+    "encrypting": "Verschlüsseln und Hochladen...",
+    "removeFile": "Datei entfernen"
   },
   "display": {
     "titleDecryptionKey": "Entschlüsselungsschlüssel eingeben",
@@ -52,9 +58,8 @@
     "loading": "Lädt...",
     "secureMessageTitle": "Sichere Nachricht",
     "secureMessageSubtitle": "Du hast eine sichere Nachricht erhalten, die nur einmal angesehen werden kann",
-    "importantTitle": "Wichtig",
-    "oneTimeWarning": "Diese Nachricht zerstört sich nach dem Anzeigen selbst. Nach der Enthüllung kann sie nicht erneut aufgerufen werden.",
     "oneTimeWarningReady": "Stelle sicher, dass du bereit bist, sie jetzt anzusehen.",
+    "encryptedNotice": "Ende-zu-Ende-verschlüsselt. Der Server kann diese Nachricht nicht lesen.",
     "buttonRevealMessage": "Sichere Nachricht anzeigen",
     "authRequiredTitle": "Anmeldung erforderlich",
     "authRequiredDescription": "Dieses Geheimnis kann nur von angemeldeten Benutzern angezeigt werden. Bitte melde dich an, um fortzufahren.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Erneut versuchen"
   },
   "error": {
-    "title": "Geheimnis existiert nicht",
-    "subtitle": "Dies könnte durch einen der folgenden Gründe verursacht worden sein.",
+    "title": "Hier ist nichts mehr",
+    "subtitle": "Dieses Geheimnis wurde bereits gelesen, ist abgelaufen oder der Link ist unvollständig. Bitte den Absender, es erneut zu teilen.",
+    "why": "Warum ist das passiert?",
     "titleOpened": "Bereits geöffnet",
-    "subtitleOpenedBefore": "Ein Geheimnis kann auf einen einmaligen Download beschränkt sein. Es könnte verloren gegangen sein, weil der Absender den Link geöffnet hat, bevor du es gesehen hast.",
-    "subtitleOpenedCompromised": "Das Geheimnis könnte kompromittiert und von jemand anderem gelesen worden sein. Bitte kontaktiere den Absender und fordere ein neues Geheimnis an.",
-    "titleBrokenLink": "Defekter Link",
-    "subtitleBrokenLink": "Der Link muss exakt übereinstimmen, damit die Entschlüsselung funktioniert. Möglicherweise fehlen magische Ziffern.",
+    "subtitleOpenedBefore": "Einmalige Geheimnisse werden beim ersten Aufruf gelöscht.",
+    "subtitleOpenedCompromised": "Wenn du das nicht warst, informiere den Absender: Jemand anderes könnte es gelesen haben.",
+    "titleBrokenLink": "Unvollständiger Link",
+    "subtitleBrokenLink": "Der Schlüssel ist Teil des Links. Kopiere den gesamten Link aus der ursprünglichen Nachricht und versuche es erneut.",
     "titleExpired": "Abgelaufen",
-    "subtitleExpired": "Kein Geheimnis hält ewig. Alle gespeicherten Geheimnisse laufen ab und zerstören sich automatisch. Die Lebensdauer reicht von einer Stunde bis zu einer Woche."
+    "subtitleExpired": "Geheimnisse löschen sich selbst, sobald die vom Absender gewählte Zeit abgelaufen ist."
   },
   "result": {
     "title": "Geheimnis sicher gespeichert",
     "subtitle": "Dein Geheimnis wurde verschlüsselt und gespeichert. Teile diese Links, um Zugriff zu gewähren.",
-    "subtitleDownloadOnce": "Geheimnis kann nur einmal heruntergeladen werden. Öffne den Link also nicht selbst. Vorsichtige senden den Entschlüsselungsschlüssel über einen separaten Kommunikationskanal.",
-    "reminderTitle": "Merke",
+    "factExpires": "Wird gelöscht am {{time}}",
+    "factOneTime": "Lässt sich nur einmal öffnen, also nicht selbst öffnen",
+    "separateDivider": "Oder Link und Schlüssel getrennt senden",
     "rowLabelOneClick": "Ein-Klick-Link",
     "rowOneClickDescription": "Teile diesen Link für direkten Zugriff auf das Geheimnis",
     "rowLabelShortLink": "Kurzlink",
@@ -137,21 +144,18 @@
     "dateTime": "Ablaufdatum und Uhrzeit",
     "timezone": "Die Zeiten gelten für deine lokale Zeitzone ({{timezone}})."
   },
-  "features": {
-    "title": "Geheimnisse sicher und einfach teilen",
-    "subtitle": "Yopass wurde entwickelt, um die Menge an Klartext-Passwörtern in E-Mails und Chats zu reduzieren, indem es diese verschlüsselt und einen kurzlebigen Link erstellt, der nur einmal angesehen werden kann.",
-    "featureEndToEndTitle": "Ende-zu-Ende-Verschlüsselung",
-    "featureEndToEndText": "Verschlüsselung und Entschlüsselung erfolgen lokal im Browser. Der Schlüssel wird nie bei Yopass gespeichert.",
-    "featureSelfDestructionTitle": "Selbstzerstörung",
-    "featureSelfDestructionText": "Verschlüsselte Nachrichten haben eine feste Lebensdauer und werden nach Ablauf automatisch gelöscht.",
-    "featureOneTimeTitle": "Einmal-Downloads",
-    "featureOneTimeText": "Die verschlüsselte Nachricht kann nur einmal heruntergeladen werden, was das Risiko verringert, dass jemand deine Geheimnisse ausspäht.",
-    "featureSimpleSharingTitle": "Einfaches Teilen",
-    "featureSimpleSharingText": "Yopass erstellt einen eindeutigen Ein-Klick-Link für die verschlüsselte Datei oder Nachricht. Das Entschlüsselungspasswort kann alternativ separat gesendet werden.",
-    "featureNoAccountsTitle": "Keine Konten erforderlich",
-    "featureNoAccountsText": "Teilen soll schnell und einfach sein; außer dem verschlüsselten Geheimnis werden keine weiteren Informationen in der Datenbank gespeichert.",
-    "featureOpenSourceTitle": "Open-Source-Software",
-    "featureOpenSourceText": "Der Yopass-Verschlüsselungsmechanismus basiert auf Open-Source-Software, was volle Transparenz sowie die Möglichkeit zur Prüfung und Einreichung von Features bietet."
+  "help": {
+    "title": "So funktioniert es",
+    "intro": "Teile ein Passwort oder ein anderes Geheimnis über einen Link, statt es in E-Mails oder Chats stehen zu lassen. Das Geheimnis wird automatisch gelöscht.",
+    "encryptedTitle": "Im Browser verschlüsselt",
+    "encryptedText": "Das Geheimnis wird verschlüsselt, bevor es dein Gerät verlässt. Der Server speichert nur die verschlüsselte Version und sieht den Schlüssel nie.",
+    "shareTitle": "Link teilen",
+    "shareText": "Du erhältst einen Link, den du dem Empfänger sendest. Für zusätzliche Sicherheit sende den Link und den Entschlüsselungsschlüssel über verschiedene Kanäle.",
+    "deletedTitle": "Automatisch gelöscht",
+    "deletedText": "Jedes Geheimnis wird gelöscht, wenn seine Zeit abläuft. Mit „{{option}}“ wird es außerdem beim ersten Öffnen gelöscht.",
+    "deletedTextOneTime": "Jedes Geheimnis wird beim ersten Öffnen gelöscht, oder wenn seine Zeit abläuft, falls es niemand öffnet.",
+    "lostTitle": "Nicht wiederherstellbar",
+    "lostText": "Geht der Link oder der Schlüssel verloren, kann niemand das Geheimnis zurückholen, auch nicht der Administrator. Erstelle ein neues."
   },
   "header": {
     "buttonUpload": "Hochladen",
@@ -160,7 +164,8 @@
     "buttonRequests": "Anfragen",
     "requestsWithCount_one": "{{count}} Geheimnis wartet auf Abholung",
     "requestsWithCount_other": "{{count}} Geheimnisse warten auf Abholung",
-    "buttonReceipts": "Bestätigungen"
+    "buttonReceipts": "Bestätigungen",
+    "buttonHelp": "Hilfe"
   },
   "common": {
     "copy": "Kopieren",
@@ -194,7 +199,8 @@
     "inputLabelHint": "Wird in deinem Browser verschlüsselt. Nur wer den Anfrage-Link hat, kann es lesen.",
     "inputNoteLabel": "Notiz (optional)",
     "inputNotePlaceholder": "z. B. Bitte sende die Lesezugangsdaten für die Staging-Datenbank.",
-    "inputNoteHint": "Wird in deinem Browser verschlüsselt. Nur wer den Anfrage-Link hat, kann es lesen.",
+    "buttonAddNote": "Notiz hinzufügen",
+    "fieldsNotice": "Bezeichnung und Notiz werden in deinem Browser verschlüsselt. Nur wer den Anfrage-Link hat, kann sie lesen.",
     "inputEmailNotifyLabel": "E-Mail an mich, wenn das Geheimnis bereitgestellt wurde",
     "buttonCreate": "Anfrage-Link erstellen",
     "errorCreateFailed": "Anfrage konnte nicht erstellt werden. Bitte versuche es erneut.",

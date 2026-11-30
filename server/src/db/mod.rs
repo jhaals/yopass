@@ -80,6 +80,12 @@ pub enum DbError {
     Backend(String),
 }
 
+impl From<serde_json::Error> for DbError {
+    fn from(error: serde_json::Error) -> Self {
+        Self::Backend(error.to_string())
+    }
+}
+
 pub type Authorize<'a> = dyn Fn(&Secret) -> Result<(), Abort> + Send + Sync + 'a;
 pub type UpdateFn<'a> = dyn Fn(Secret) -> Result<Secret, DbError> + Send + Sync + 'a;
 
@@ -137,7 +143,7 @@ pub(crate) fn require_lifetime(secret: &Secret) -> Result<(), DbError> {
 /// The margin covers escaped newlines, one per 64-column line of an armored message.
 pub(crate) fn encode(secret: &Secret) -> Result<String, DbError> {
     let mut json = Vec::with_capacity(secret.message.len() + secret.message.len() / 32 + 128);
-    serde_json::to_writer(&mut json, secret).map_err(|e| DbError::Backend(e.to_string()))?;
+    serde_json::to_writer(&mut json, secret)?;
     String::from_utf8(json).map_err(|e| DbError::Backend(e.to_string()))
 }
 
@@ -148,6 +154,12 @@ pub(crate) fn decode(value: &[u8]) -> Result<Secret, DbError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_json_error_is_a_backend_error() {
+        let error = serde_json::from_str::<Secret>("{").unwrap_err();
+        assert!(matches!(DbError::from(error), DbError::Backend(_)));
+    }
 
     #[test]
     fn an_armored_message_encodes_without_reallocating() {

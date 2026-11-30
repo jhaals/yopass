@@ -329,10 +329,10 @@ test.describe('Secret Requests', () => {
       MAX_REQUEST_NOTE_LENGTH: 20,
     });
     await page.goto('/#/request');
-    await expect(page.locator('#request-note-hint')).toContainText(
-      'Encrypted in your browser',
-    );
-    // The limit counts characters (code points) like the server. Going over
+    await expect(
+      page.getByText('The label and note are encrypted in your browser'),
+    ).toBeVisible();
+    // The limit counts characters (code points), not UTF-16 units. Going over
     // keeps the text, marks the field invalid and blocks submit.
     const submit = page.locator('button:has-text("Create request link")');
     await page.fill('#request-note', '😀'.repeat(20));
@@ -366,10 +366,62 @@ test.describe('Secret Requests', () => {
     await expect(page.getByText('Read-only creds')).toBeVisible();
   });
 
+  test('note is collapsed on small screens until added', async ({ page }) => {
+    await mockAPI.mockConfigEndpoint({
+      SECRET_REQUESTS: true,
+      MAX_REQUEST_NOTE_LENGTH: 20,
+    });
+    await page.goto('/#/request');
+    const addNote = page.getByRole('button', { name: 'Add a note' });
+    // Large screens always show the note.
+    await expect(page.locator('#request-note')).toBeVisible();
+    await expect(addNote).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#request-note')).toBeHidden();
+    await addNote.click();
+    await expect(page.locator('#request-note')).toBeFocused();
+    await expect(addNote).toHaveCount(0);
+  });
+
   test('note field is hidden when notes are disabled', async ({ page }) => {
     await page.goto('/#/request');
     await expect(page.locator('#request-label')).toBeVisible();
     await expect(page.locator('#request-note')).toHaveCount(0);
+  });
+
+  test('responder can remove a chosen file and pick it again', async ({
+    page,
+  }) => {
+    await page.goto('/#/request');
+    await page.fill('#request-label', 'TLS certificate');
+    await page.click('button:has-text("Create request link")');
+    await expect(page.locator('h2:has-text("Request created")')).toBeVisible({
+      timeout: 15000,
+    });
+    const link = await page.locator('code').textContent();
+
+    await page.goto(link!);
+    await page.click('[role="tab"]:has-text("File")');
+    const file = {
+      name: 'server.pem',
+      mimeType: 'application/x-pem-file',
+      buffer: Buffer.from('pem'),
+    };
+    await page.setInputFiles('#provide-file-input', file);
+    await expect(page.locator('text=server.pem')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Remove file' }).click();
+    await expect(page.locator('text=server.pem')).not.toBeVisible();
+    await expect(page.locator('#provide-file-input')).toBeFocused();
+    await expect(
+      page.locator('button:has-text("Encrypt and send")'),
+    ).toBeDisabled();
+
+    await page.setInputFiles('#provide-file-input', file);
+    await expect(page.locator('text=server.pem')).toBeVisible();
+    await expect(
+      page.locator('button:has-text("Encrypt and send")'),
+    ).toBeEnabled();
   });
 
   test('full flow with a file response: upload, decrypt, download', async ({
@@ -523,9 +575,6 @@ test.describe('Secret Requests', () => {
     // Logged out, so the Login link shows outside the responder page.
     await page.route('**/auth/me', route => route.fulfill({ status: 401 }));
     await page.goto('/#/request');
-    await expect(
-      page.getByText('Share secrets securely with ease'),
-    ).toBeVisible();
     // Present elsewhere, so the absence checks below are meaningful.
     for (const href of ['#/requests', '#/upload', '#/receipts']) {
       await expect(page.locator(`header a[href="${href}"]`)).toBeVisible();
@@ -549,9 +598,6 @@ test.describe('Secret Requests', () => {
     await expect(header.locator('a[href="#/upload"]')).toHaveCount(0);
     await expect(header.locator('a[href="#/receipts"]')).toHaveCount(0);
     await expect(header.locator('a[href$="/auth/login"]')).toHaveCount(0);
-    await expect(
-      page.getByText('Share secrets securely with ease'),
-    ).toHaveCount(0);
 
     // The language can still be changed from the minimal header.
     await header.getByRole('button', { name: 'Settings' }).click();

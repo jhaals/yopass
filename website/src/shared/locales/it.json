@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Richiedi autenticazione per aprire",
     "inputReadReceiptLabel": "Conferma di lettura (sapere quando il segreto viene aperto)",
     "inputEmailNotifyLabel": "Inviami un'e-mail quando il segreto viene aperto",
+    "inputOneTimeHint": "Eliminato non appena viene aperto",
+    "inputGenerateKeyHint": "Una chiave robusta viene creata automaticamente",
+    "inputRequireAuthHint": "Solo chi ha effettuato l'accesso può aprirlo",
+    "inputReadReceiptHint": "La conferma viene salvata solo in questo browser",
+    "inputEmailNotifyHint": "All'indirizzo dell'account connesso",
     "inputEmailLabelLabel": "Etichetta mostrata nell'e-mail (facoltativa)",
     "inputEmailLabelHint": "L'etichetta viene inviata al server e mostrata nell'e-mail. Non inserirvi il segreto né informazioni sensibili.",
     "inputRecipientLabel": "Limita a un destinatario (facoltativo)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Impossibile leggere il file",
     "expirationLegendFile": "Il file criptato verrà eliminato automaticamente dopo",
     "fileTooLarge": "Il file supera la dimensione massima consentita di {{maxSize}}",
-    "encrypting": "Crittografia e caricamento..."
+    "encrypting": "Crittografia e caricamento...",
+    "removeFile": "Rimuovi file"
   },
   "display": {
     "titleDecryptionKey": "Inserisci la chiave di decrittazione",
@@ -52,9 +58,8 @@
     "loading": "Caricamento...",
     "secureMessageTitle": "Messaggio sicuro",
     "secureMessageSubtitle": "Hai ricevuto un messaggio sicuro visualizzabile una sola volta",
-    "importantTitle": "Importante",
-    "oneTimeWarning": "Questo messaggio si autodistruggerà dopo la visualizzazione. Una volta rivelato, non potrà più essere consultato.",
     "oneTimeWarningReady": "Assicurati di essere pronto a visualizzarlo ora.",
+    "encryptedNotice": "Crittografia end-to-end. Il server non può leggere questo messaggio.",
     "buttonRevealMessage": "Rivela il messaggio sicuro",
     "authRequiredTitle": "Autenticazione richiesta",
     "authRequiredDescription": "Questo segreto può essere visualizzato solo da utenti autenticati. Accedi per continuare.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Riprova"
   },
   "error": {
-    "title": "Il segreto non esiste",
-    "subtitle": "Potrebbe dipendere da uno di questi motivi.",
+    "title": "Qui non c'è più niente",
+    "subtitle": "Questo segreto è già stato letto, è scaduto oppure il link è incompleto. Chiedi al mittente di condividerlo di nuovo.",
+    "why": "Perché è successo?",
     "titleOpened": "Già aperto",
-    "subtitleOpenedBefore": "Un segreto può essere limitato a un solo download. Potrebbe essere andato perso perché il mittente ha aperto questo link prima di te.",
-    "subtitleOpenedCompromised": "Il segreto potrebbe essere stato compromesso e letto da qualcun altro. Contatta il mittente e richiedi un nuovo segreto.",
-    "titleBrokenLink": "Link non valido",
-    "subtitleBrokenLink": "Il link deve corrispondere perfettamente perché la decrittazione funzioni, potrebbero mancare alcuni caratteri magici.",
+    "subtitleOpenedBefore": "I segreti monouso vengono eliminati alla prima visualizzazione.",
+    "subtitleOpenedCompromised": "Se non sei stato tu, avvisa il mittente: qualcun altro potrebbe averlo letto.",
+    "titleBrokenLink": "Link incompleto",
+    "subtitleBrokenLink": "La chiave fa parte del link. Copia il link completo dal messaggio originale e riprova.",
     "titleExpired": "Scaduto",
-    "subtitleExpired": "Nessun segreto dura per sempre. Tutti i segreti memorizzati scadono e si autodistruggono automaticamente. La durata varia da un'ora fino a una settimana."
+    "subtitleExpired": "I segreti si eliminano da soli allo scadere del tempo scelto dal mittente."
   },
   "result": {
     "title": "Segreto archiviato in modo sicuro",
     "subtitle": "Il tuo segreto è stato criptato e archiviato. Condividi questi link per consentire l'accesso.",
-    "subtitleDownloadOnce": "Il segreto può essere scaricato una sola volta. Quindi non aprire tu stesso il link. I più prudenti dovrebbero inviare la chiave di decrittazione tramite un canale di comunicazione separato.",
-    "reminderTitle": "Attenzione",
+    "factExpires": "Verrà eliminato il {{time}}",
+    "factOneTime": "Si apre una sola volta, quindi non aprirlo tu",
+    "separateDivider": "Oppure invia link e chiave separatamente",
     "rowLabelOneClick": "Link diretto",
     "rowOneClickDescription": "Condividi questo link per accedere direttamente al segreto",
     "rowLabelShortLink": "Link breve",
@@ -137,21 +144,18 @@
     "dateTime": "Data e ora di scadenza",
     "timezone": "Gli orari sono nel tuo fuso orario locale ({{timezone}})."
   },
-  "features": {
-    "title": "Condividi segreti in modo sicuro e semplice",
-    "subtitle": "Yopass è stato creato per ridurre la quantità di password in chiaro salvate in email e chat, criptando il contenuto e generando un link a breve durata visualizzabile una sola volta.",
-    "featureEndToEndTitle": "Crittografia end-to-end",
-    "featureEndToEndText": "La crittografia e la decrittazione avvengono localmente nel browser. La chiave non viene mai salvata su Yopass.",
-    "featureSelfDestructionTitle": "Autodistruzione",
-    "featureSelfDestructionText": "I messaggi criptati hanno una durata fissa e vengono eliminati automaticamente alla scadenza.",
-    "featureOneTimeTitle": "Scaricabile una sola volta",
-    "featureOneTimeText": "Il messaggio criptato può essere scaricato una sola volta, riducendo il rischio che qualcuno sbirci i tuoi segreti.",
-    "featureSimpleSharingTitle": "Condivisione semplice",
-    "featureSimpleSharingText": "Yopass genera un link univoco apribile con un solo clic per il file o il messaggio crittografato. La password di decrittazione può essere inviata separatamente.",
-    "featureNoAccountsTitle": "Nessun account necessario",
-    "featureNoAccountsText": "La condivisione deve essere rapida e semplice; nel database non viene memorizzata alcuna informazione oltre al segreto criptato.",
-    "featureOpenSourceTitle": "Software open source",
-    "featureOpenSourceText": "Il meccanismo di crittografia di Yopass è basato su software open source, offrendo piena trasparenza e la possibilità di audit e contributi."
+  "help": {
+    "title": "Come funziona",
+    "intro": "Condividi una password o un altro segreto tramite un link invece di lasciarlo in e-mail o chat. Il segreto viene eliminato automaticamente.",
+    "encryptedTitle": "Crittografato nel tuo browser",
+    "encryptedText": "Il segreto viene crittografato prima di lasciare il tuo dispositivo. Il server conserva solo la versione crittografata e non vede mai la chiave.",
+    "shareTitle": "Condividi il link",
+    "shareText": "Ricevi un link da inviare al destinatario. Per maggiore sicurezza, invia il link e la chiave di decrittazione tramite canali diversi.",
+    "deletedTitle": "Eliminato automaticamente",
+    "deletedText": "Ogni segreto viene eliminato allo scadere del tempo. Con “{{option}}” viene eliminato anche alla prima apertura.",
+    "deletedTextOneTime": "Ogni segreto viene eliminato alla prima apertura, oppure allo scadere del tempo se nessuno lo apre.",
+    "lostTitle": "Non recuperabile",
+    "lostText": "Se il link o la chiave vanno persi, nessuno può recuperare il segreto, nemmeno l’amministratore. Creane uno nuovo."
   },
   "header": {
     "buttonUpload": "Carica",
@@ -161,7 +165,8 @@
     "requestsWithCount_one": "{{count}} segreto in attesa di essere raccolto",
     "requestsWithCount_many": "{{count}} di segreti in attesa di essere raccolti",
     "requestsWithCount_other": "{{count}} segreti in attesa di essere raccolti",
-    "buttonReceipts": "Conferme"
+    "buttonReceipts": "Conferme",
+    "buttonHelp": "Aiuto"
   },
   "common": {
     "copy": "Copia",
@@ -195,7 +200,8 @@
     "inputLabelHint": "Cifrato nel tuo browser. Solo chi ha il link della richiesta può leggerlo.",
     "inputNoteLabel": "Nota (facoltativa)",
     "inputNotePlaceholder": "es. Invia le credenziali di sola lettura del database di staging.",
-    "inputNoteHint": "Cifrato nel tuo browser. Solo chi ha il link della richiesta può leggerlo.",
+    "buttonAddNote": "Aggiungi una nota",
+    "fieldsNotice": "L'etichetta e la nota vengono cifrate nel tuo browser. Solo chi ha il link della richiesta può leggerle.",
     "inputEmailNotifyLabel": "Inviami un'e-mail quando il segreto viene fornito",
     "buttonCreate": "Crea link di richiesta",
     "errorCreateFailed": "Impossibile creare la richiesta di segreto. Riprova.",

@@ -15,6 +15,7 @@ use bytes::{Bytes, BytesMut};
 use futures_util::{StreamExt, stream};
 use http_body_util::BodyExt;
 use serde::Serialize;
+use serde::de::DeserializeOwned;
 use std::io;
 use std::net::IpAddr;
 use std::sync::Arc;
@@ -51,6 +52,19 @@ pub fn json_error_code(status: StatusCode, code: &str, message: &str) -> Respons
         axum::Json(serde_json::json!({ "message": message, "error": code })),
     )
         .into_response()
+}
+
+/// The backend did not answer: unlike a 404, nothing is known to be gone.
+pub fn db_unavailable() -> Response {
+    json_error(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "Database temporarily unavailable",
+    )
+}
+
+pub fn file_too_large(audit: &Auditor) -> Response {
+    audit.failure("file too large");
+    json_error(StatusCode::PAYLOAD_TOO_LARGE, "File too large")
 }
 
 pub fn json_ok<T: Serialize>(value: &T) -> Response {
@@ -185,8 +199,7 @@ pub async fn audit_origin_denied(app: &App, request: Request) {
     let Some(event) = origin_checked_event(&parts.method, &template) else {
         return;
     };
-    let ip = client_ip(app, &parts.headers, &parts.extensions);
-    let mut audit = Auditor::new(app.audit(), event, ip, None);
+    let mut audit = auditor(app, &parts, event, None);
     if template.contains("{key}") {
         // As in the handlers, a malformed key is not an event.
         let Ok(Key(key)) = Key::from_request_parts(&mut parts, &()).await else {
@@ -195,6 +208,17 @@ pub async fn audit_origin_denied(app: &App, request: Request) {
         audit.set_secret_id(&key);
     }
     audit.denied("cross-origin request");
+}
+
+/// The auditor of one request, logging `event` on behalf of `session`.
+pub fn auditor(
+    app: &App,
+    parts: &Parts,
+    event: &'static str,
+    session: Option<&Session>,
+) -> Auditor {
+    let ip = client_ip(app, &parts.headers, &parts.extensions);
+    Auditor::new(app.audit(), event, ip, session)
 }
 
 /// The nearest untrusted client IP. A trusted proxy may append to a
@@ -449,11 +473,36 @@ pub fn json_body_limit(n: u64) -> u64 {
 pub enum BodyError {
     TooLarge,
     TimedOut,
+    /// The body could not be read, or is not the JSON that was expected.
     Read,
 }
 
+impl BodyError {
+    pub fn response(&self) -> Response {
+        match self {
+            Self::TooLarge => json_error(StatusCode::PAYLOAD_TOO_LARGE, "Request body too large"),
+            Self::TimedOut => json_error(StatusCode::REQUEST_TIMEOUT, "Request timed out"),
+            Self::Read => json_error(StatusCode::BAD_REQUEST, "Unable to parse json"),
+        }
+    }
+}
+
+/// Reads a JSON body of at most `limit` bytes within the request timeout.
+pub async fn read_json<T: DeserializeOwned>(
+    app: &App,
+    body: Body,
+    limit: u64,
+) -> Result<T, BodyError> {
+    let data = read_body(body, limit, app.settings.request_timeout).await?;
+    serde_json::from_slice(&data).map_err(|_| BodyError::Read)
+}
+
+pub fn transfer_timed_out() -> io::Error {
+    io::Error::new(io::ErrorKind::TimedOut, "file transfer timed out")
+}
+
 /// Reads at most `limit` bytes within `deadline`.
-pub async fn read_body(
+async fn read_body(
     mut body: Body,
     limit: u64,
     deadline: Option<Duration>,
@@ -492,11 +541,7 @@ pub fn limited_stream(body: Body, limit: u64, deadline: Option<Instant>) -> Byte
             let next = match deadline {
                 Some(at) => match tokio::time::timeout_at(at, body.next()).await {
                     Ok(next) => next,
-                    Err(_) => {
-                        let error =
-                            io::Error::new(io::ErrorKind::TimedOut, "file transfer timed out");
-                        return Some((Err(error), (body, seen, true)));
-                    }
+                    Err(_) => return Some((Err(transfer_timed_out()), (body, seen, true))),
                 },
                 None => body.next().await,
             };

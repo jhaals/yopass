@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import { ExpirationSelector } from '@shared/components/ExpirationSelector';
@@ -14,7 +14,7 @@ import { encryptMessage, generateRequestKeyPair } from '@shared/lib/crypto';
 import { randomString } from '@shared/lib/random';
 import { createSecretRequest } from '@shared/lib/api';
 import { MAX_LABEL_LENGTH, saveStoredRequest } from '@shared/lib/requestStore';
-import { CheckCircleIcon, InfoIcon } from '@shared/components/icons';
+import { CheckCircleIcon, InfoIcon, LockIcon } from '@shared/components/icons';
 import { requestLink, shortFingerprint } from './requestLink';
 import ValueBox from '@shared/components/ValueBox';
 
@@ -30,6 +30,11 @@ export default function CreateRequest() {
   const config = useConfig();
   const [label, setLabel] = useState('');
   const [note, setNote] = useState('');
+  const [noteOpen, setNoteOpen] = useState(false);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (noteOpen) noteRef.current?.focus();
+  }, [noteOpen]);
   const { isAuthenticated } = useAuth();
   const canEmailNotify = config.EMAIL_NOTIFICATIONS && isAuthenticated;
   const [emailNotify, setEmailNotify] = useState(false);
@@ -184,6 +189,7 @@ export default function CreateRequest() {
               setCreated(null);
               setLabel('');
               setNote('');
+              setNoteOpen(false);
             }}
           >
             {t('request.buttonCreateAnother')}
@@ -210,54 +216,82 @@ export default function CreateRequest() {
             <span>{error}</span>
           </div>
         )}
-        <div className="form-control">
-          <label className="label" htmlFor="request-label">
-            <span className="label-text">{t('request.inputLabelLabel')}</span>
-          </label>
-          <input
-            id="request-label"
-            dir="ltr"
-            type="text"
-            maxLength={MAX_LABEL_LENGTH}
-            className="content-input input input-bordered w-full text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
-            value={label}
-            onChange={e => setLabel(e.target.value)}
-            placeholder={t('request.inputLabelPlaceholder')}
-          />
-          <p className="text-xs text-base-content/60 mt-2">
-            {t('request.inputLabelHint')}
+        <div className="p-4 bg-base-200/50 border border-base-300 rounded-lg">
+          <p
+            id="request-fields-notice"
+            className="flex items-start gap-2 text-sm text-base-content/80"
+          >
+            <LockIcon className="w-5 h-5 shrink-0" />
+            <span>
+              {maxNoteLength
+                ? t('request.fieldsNotice')
+                : t('request.inputLabelHint')}
+            </span>
           </p>
-        </div>
-        {maxNoteLength ? (
-          <div className="form-control mt-4">
-            <label className="label" htmlFor="request-note">
-              <span className="label-text">{t('request.inputNoteLabel')}</span>
+          <div className="form-control mt-2">
+            <label className="label" htmlFor="request-label">
+              <span className="label-text">{t('request.inputLabelLabel')}</span>
             </label>
-            <textarea
-              id="request-note"
+            <input
+              id="request-label"
               dir="ltr"
-              rows={3}
-              className="content-input textarea textarea-bordered w-full text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
-              value={note}
-              onChange={e => setNote(e.target.value)}
-              placeholder={t('request.inputNotePlaceholder')}
-              aria-describedby="request-note-hint"
-              aria-invalid={noteTooLong}
+              type="text"
+              maxLength={MAX_LABEL_LENGTH}
+              className="content-input input input-bordered w-full text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
+              value={label}
+              onChange={e => setLabel(e.target.value)}
+              placeholder={t('request.inputLabelPlaceholder')}
+              aria-describedby="request-fields-notice"
             />
-            <div
-              id="request-note-hint"
-              className="flex justify-between gap-4 text-xs text-base-content/60 mt-2"
-            >
-              <span>{t('request.inputNoteHint')}</span>
-              <span
-                data-testid="request-note-count"
-                className={`shrink-0 tabular-nums${noteTooLong ? ' text-error font-semibold' : ''}`}
-              >
-                {noteLength}/{maxNoteLength}
-              </span>
-            </div>
           </div>
-        ) : null}
+          {maxNoteLength ? (
+            <>
+              {!noteOpen && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm text-primary mt-3 px-1 lg:hidden"
+                  onClick={() => setNoteOpen(true)}
+                >
+                  <span aria-hidden="true">+</span>
+                  {t('request.buttonAddNote')}
+                </button>
+              )}
+              {/* Collapsed on small screens to keep the form short; always open on large ones. */}
+              <div
+                className={`form-control mt-4 ${noteOpen ? '' : 'hidden lg:block'}`}
+              >
+                <label className="label" htmlFor="request-note">
+                  <span className="label-text">
+                    {t('request.inputNoteLabel')}
+                  </span>
+                </label>
+                <textarea
+                  id="request-note"
+                  ref={noteRef}
+                  dir="ltr"
+                  rows={3}
+                  className="content-input textarea textarea-bordered w-full text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
+                  value={note}
+                  onChange={e => {
+                    setNote(e.target.value);
+                    // Keeps a note typed on a large screen open after shrinking, even once emptied.
+                    setNoteOpen(true);
+                  }}
+                  placeholder={t('request.inputNotePlaceholder')}
+                  aria-describedby="request-fields-notice request-note-count"
+                  aria-invalid={noteTooLong}
+                />
+                <div
+                  id="request-note-count"
+                  data-testid="request-note-count"
+                  className={`text-end text-xs mt-2 tabular-nums${noteTooLong ? ' text-error font-semibold' : ' text-base-content/60'}`}
+                >
+                  {noteLength}/{maxNoteLength}
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
         <ExpirationSelector value={expiration} onChange={setExpiration} />
         {canEmailNotify && (
           <label className="cursor-pointer flex items-center space-x-3 p-2 mt-6 rounded-field hover:bg-base-200 transition-colors">

@@ -2,7 +2,14 @@
 
 use base64::Engine;
 use sha2::{Digest, Sha256};
+use std::sync::{Mutex, MutexGuard};
 use subtle::ConstantTimeEq;
+
+/// Locks through poison: the data behind these locks stays valid when a holder
+/// panics, and one failed request must not fail every later one.
+pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 const BASE62: &[u8; 62] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 

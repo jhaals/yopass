@@ -9,7 +9,7 @@ use crate::app::App;
 use crate::auth::Recipients;
 use crate::db::{Abort, DbError, Secret};
 use crate::lifecycle::Kind;
-use crate::util::{constant_time_digest_eq, generate_code, now_unix, redact_error};
+use crate::util::{constant_time_digest_eq, generate_code, lock, now_unix, redact_error};
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 
@@ -258,7 +258,7 @@ pub async fn verify(app: &App, kind: Kind, id: &str, email: &str, code: &str) ->
                     state.code.clear();
                 }
             }
-            *matched.lock().unwrap_or_else(|e| e.into_inner()) = hit;
+            *lock(&matched) = hit;
             let ttl = state.ttl(now);
             if ttl == 0 {
                 return Err(DbError::NotFound);
@@ -267,9 +267,7 @@ pub async fn verify(app: &App, kind: Kind, id: &str, email: &str, code: &str) ->
         })
         .await;
     match result {
-        Ok(()) if *matched.lock().unwrap_or_else(|e| e.into_inner()) => {
-            Verified::Granted(recipient)
-        }
+        Ok(()) if *lock(&matched) => Verified::Granted(recipient),
         Ok(()) => Verified::Wrong,
         Err(DbError::Aborted(_) | DbError::NotFound) => Verified::NoCode,
         Err(error) => {

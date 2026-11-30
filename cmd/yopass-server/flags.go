@@ -83,7 +83,7 @@ func init() {
 	pflag.Bool("disable-upload", false, "disable the /file upload endpoints")
 	pflag.Bool("read-only", false, "disable all secret creation endpoints (retrieval-only mode)")
 	pflag.Bool("prefetch-secret", true, "Display information that the secret might be one time use")
-	pflag.Bool("disable-features", false, "disable features")
+	pflag.Bool("disable-features", false, "hide the help page and its navigation link")
 	pflag.Bool("disable-one-click-link", false, "hide the combined one-click link in the UI")
 	pflag.Bool("no-language-switcher", false, "disable the language switcher in the UI")
 	pflag.Bool("no-theme-switcher", false, "hide the theme switcher and always use the light theme")

@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Verificatie vereist om te openen",
     "inputReadReceiptLabel": "Leesbevestiging (volg wanneer het geheim wordt geopend)",
     "inputEmailNotifyLabel": "E-mail mij wanneer het geheim wordt geopend",
+    "inputOneTimeHint": "Wordt verwijderd zodra het is geopend",
+    "inputGenerateKeyHint": "Er wordt automatisch een sterke sleutel gemaakt",
+    "inputRequireAuthHint": "Alleen ingelogde personen kunnen het openen",
+    "inputReadReceiptHint": "De bevestiging wordt alleen in deze browser opgeslagen",
+    "inputEmailNotifyHint": "Naar het adres van het ingelogde account",
     "inputEmailLabelLabel": "Label in de e-mail (optioneel)",
     "inputEmailLabelHint": "Het label wordt naar de server gestuurd en in de e-mail getoond. Zet er niet het geheim of iets gevoeligs in.",
     "inputRecipientLabel": "Beperken tot ontvanger (optioneel)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Bestand lezen mislukt",
     "expirationLegendFile": "Het versleutelde bestand wordt automatisch verwijderd na",
     "fileTooLarge": "Het bestand overschrijdt de maximaal toegestane grootte van {{maxSize}}",
-    "encrypting": "Versleutelen en uploaden..."
+    "encrypting": "Versleutelen en uploaden...",
+    "removeFile": "Bestand verwijderen"
   },
   "display": {
     "titleDecryptionKey": "Voer ontsleutelingssleutel in",
@@ -52,9 +58,8 @@
     "loading": "Laden...",
     "secureMessageTitle": "Beveiligd bericht",
     "secureMessageSubtitle": "Je hebt een beveiligd bericht ontvangen dat slechts één keer kan worden bekeken",
-    "importantTitle": "Belangrijk",
-    "oneTimeWarning": "Dit bericht vernietigt zichzelf na weergave. Zodra het is onthuld, kan het niet opnieuw worden geopend.",
     "oneTimeWarningReady": "Zorg ervoor dat je klaar bent om het nu te bekijken.",
+    "encryptedNotice": "End-to-end versleuteld. De server kan dit bericht niet lezen.",
     "buttonRevealMessage": "Beveiligd bericht onthullen",
     "authRequiredTitle": "Verificatie vereist",
     "authRequiredDescription": "Dit geheim kan alleen worden bekeken door geverifieerde gebruikers. Meld u aan om door te gaan.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Opnieuw proberen"
   },
   "error": {
-    "title": "Geheim bestaat niet",
-    "subtitle": "Dit kan door een van deze redenen komen.",
+    "title": "Hier is niets meer",
+    "subtitle": "Dit geheim is al gelezen, is verlopen of de link is onvolledig. Vraag de afzender om het opnieuw te delen.",
+    "why": "Waarom is dit gebeurd?",
     "titleOpened": "Eerder geopend",
-    "subtitleOpenedBefore": "Een geheim kan beperkt zijn tot een enkele download. Het kan verloren zijn gegaan omdat de afzender op deze link heeft geklikt voordat je het hebt bekeken.",
-    "subtitleOpenedCompromised": "Het geheim is mogelijk gecompromitteerd en door iemand anders gelezen. Neem contact op met de afzender en vraag om een nieuw geheim.",
-    "titleBrokenLink": "Gebroken link",
-    "subtitleBrokenLink": "De link moet exact overeenkomen om de ontsleuteling te laten werken, mogelijk ontbreken er enkele cijfers.",
+    "subtitleOpenedBefore": "Eenmalige geheimen worden verwijderd zodra ze voor het eerst worden bekeken.",
+    "subtitleOpenedCompromised": "Was jij dat niet? Laat het de afzender weten: iemand anders heeft het mogelijk gelezen.",
+    "titleBrokenLink": "Onvolledige link",
+    "subtitleBrokenLink": "De sleutel is onderdeel van de link. Kopieer de volledige link uit het oorspronkelijke bericht en probeer het opnieuw.",
     "titleExpired": "Verlopen",
-    "subtitleExpired": "Geen enkel geheim duurt eeuwig. Alle opgeslagen geheimen verlopen en vernietigen zichzelf automatisch. De levensduur varieert van één uur tot één week."
+    "subtitleExpired": "Geheimen verwijderen zichzelf zodra de tijd die de afzender heeft gekozen voorbij is."
   },
   "result": {
     "title": "Geheim veilig opgeslagen",
     "subtitle": "Je geheim is versleuteld en opgeslagen. Deel deze links om toegang te geven.",
-    "subtitleDownloadOnce": "Het geheim kan slechts één keer worden gedownload. Open de link dus niet zelf. Voorzichtigheidshalve moet de ontsleutelingssleutel via een apart communicatiekanaal worden verzonden.",
-    "reminderTitle": "Onthoud",
+    "factExpires": "Wordt verwijderd op {{time}}",
+    "factOneTime": "Kan maar één keer worden geopend, open het dus niet zelf",
+    "separateDivider": "Of verstuur link en sleutel apart",
     "rowLabelOneClick": "Eén-klik link",
     "rowOneClickDescription": "Deel deze link voor directe toegang tot het geheim",
     "rowLabelShortLink": "Korte link",
@@ -137,21 +144,18 @@
     "dateTime": "Vervaldatum en tijd",
     "timezone": "Tijden worden weergegeven in je lokale tijdzone ({{timezone}})."
   },
-  "features": {
-    "title": "Deel geheimen veilig en eenvoudig",
-    "subtitle": "Yopass is gemaakt om het aantal platte tekstwachtwoorden dat in e-mail- en chatgesprekken wordt opgeslagen te verminderen door deze te versleutelen en een kortlevende link te genereren die slechts één keer kan worden bekeken.",
-    "featureEndToEndTitle": "End-to-end versleuteling",
-    "featureEndToEndText": "Versleuteling en ontsleuteling vinden lokaal in de browser plaats. De sleutel wordt nooit opgeslagen bij Yopass.",
-    "featureSelfDestructionTitle": "Zelfvernietiging",
-    "featureSelfDestructionText": "Versleutelde berichten hebben een vaste levensduur en worden automatisch verwijderd na verloop van tijd.",
-    "featureOneTimeTitle": "Eenmalige downloads",
-    "featureOneTimeText": "Het versleutelde bericht kan slechts één keer worden gedownload, wat het risico vermindert dat iemand je geheimen bekijkt.",
-    "featureSimpleSharingTitle": "Eenvoudig delen",
-    "featureSimpleSharingText": "Yopass genereert een unieke één-klik link voor het versleutelde bestand of bericht. Het ontsleutelingswachtwoord kan eventueel apart worden verzonden.",
-    "featureNoAccountsTitle": "Geen accounts nodig",
-    "featureNoAccountsText": "Delen moet snel en eenvoudig zijn; Geen extra informatie behalve het versleutelde geheim wordt in de database opgeslagen.",
-    "featureOpenSourceTitle": "Open source software",
-    "featureOpenSourceText": "Het versleutelingsmechanisme van Yopass is gebaseerd op open source software, wat volledige transparantie betekent met de mogelijkheid om te controleren en functies in te dienen."
+  "help": {
+    "title": "Zo werkt het",
+    "intro": "Deel een wachtwoord of een ander geheim via een link in plaats van het in e-mail of chat te laten staan. Het geheim wordt automatisch verwijderd.",
+    "encryptedTitle": "Versleuteld in je browser",
+    "encryptedText": "Het geheim wordt versleuteld voordat het je apparaat verlaat. De server bewaart alleen de versleutelde versie en ziet de sleutel nooit.",
+    "shareTitle": "Deel de link",
+    "shareText": "Je krijgt een link om naar de ontvanger te sturen. Stuur voor extra veiligheid de link en de ontsleutelingssleutel via verschillende kanalen.",
+    "deletedTitle": "Automatisch verwijderd",
+    "deletedText": "Elk geheim wordt verwijderd wanneer de tijd verstrijkt. Met “{{option}}” wordt het ook verwijderd zodra het voor het eerst wordt geopend.",
+    "deletedTextOneTime": "Elk geheim wordt verwijderd zodra het voor het eerst wordt geopend, of wanneer de tijd verstrijkt als niemand het opent.",
+    "lostTitle": "Kan niet worden hersteld",
+    "lostText": "Als de link of de sleutel kwijtraakt, kan niemand het geheim terughalen, ook de beheerder niet. Maak een nieuw geheim aan."
   },
   "header": {
     "buttonUpload": "Uploaden",
@@ -160,7 +164,8 @@
     "buttonRequests": "Verzoeken",
     "requestsWithCount_one": "{{count}} geheim wacht op ophaling",
     "requestsWithCount_other": "{{count}} geheimen wachten op ophaling",
-    "buttonReceipts": "Bevestigingen"
+    "buttonReceipts": "Bevestigingen",
+    "buttonHelp": "Help"
   },
   "common": {
     "copy": "Kopiëren",
@@ -194,7 +199,8 @@
     "inputLabelHint": "Versleuteld in je browser. Alleen wie de aanvraaglink heeft, kan het lezen.",
     "inputNoteLabel": "Notitie (optioneel)",
     "inputNotePlaceholder": "bijv. Stuur de alleen-lezen inloggegevens voor de stagingdatabase.",
-    "inputNoteHint": "Versleuteld in je browser. Alleen wie de aanvraaglink heeft, kan het lezen.",
+    "buttonAddNote": "Notitie toevoegen",
+    "fieldsNotice": "Het label en de notitie worden in je browser versleuteld. Alleen wie de aanvraaglink heeft, kan ze lezen.",
     "inputEmailNotifyLabel": "E-mail mij wanneer het geheim is aangeleverd",
     "buttonCreate": "Aanvraaglink maken",
     "errorCreateFailed": "Kon de geheimenaanvraag niet aanmaken. Probeer het opnieuw.",

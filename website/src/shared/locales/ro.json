@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Solicită autentificare pentru deschidere",
     "inputReadReceiptLabel": "Confirmare de citire (urmărește când este deschis secretul)",
     "inputEmailNotifyLabel": "Trimite-mi un e-mail când secretul este deschis",
+    "inputOneTimeHint": "Șters imediat ce este deschis",
+    "inputGenerateKeyHint": "O cheie puternică este creată automat",
+    "inputRequireAuthHint": "Doar persoanele autentificate îl pot deschide",
+    "inputReadReceiptHint": "Confirmarea este salvată doar în acest browser",
+    "inputEmailNotifyHint": "La adresa contului autentificat",
     "inputEmailLabelLabel": "Etichetă afișată în e-mail (opțional)",
     "inputEmailLabelHint": "Eticheta este trimisă către server și afișată în e-mail. Nu introduceți în ea secretul sau alte informații sensibile.",
     "inputRecipientLabel": "Restricționează la un destinatar (opțional)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Citirea fișierului eșuată",
     "expirationLegendFile": "Fișierul criptat va fi șters automat după",
     "fileTooLarge": "Fișierul depășește dimensiunea maximă de {{maxSize}}",
-    "encrypting": "Se criptează și se încarcă..."
+    "encrypting": "Se criptează și se încarcă...",
+    "removeFile": "Elimină fișierul"
   },
   "display": {
     "titleDecryptionKey": "Introdu cheia de decriptare",
@@ -52,9 +58,8 @@
     "loading": "Se încarcă...",
     "secureMessageTitle": "Mesaj securizat",
     "secureMessageSubtitle": "Ai primit un mesaj securizat care poate fi vizualizat o singură dată",
-    "importantTitle": "Important",
-    "oneTimeWarning": "Acest mesaj se va autodistruge după vizualizare. Odată afișat, nu mai poate fi accesat.",
     "oneTimeWarningReady": "Asigură-te că ești pregătit să îl vizualizezi acum.",
+    "encryptedNotice": "Criptat de la un capăt la altul. Serverul nu poate citi acest mesaj.",
     "buttonRevealMessage": "Afișează mesajul securizat",
     "authRequiredTitle": "Autentificare necesară",
     "authRequiredDescription": "Acest secret poate fi vizualizat doar de utilizatorii autentificați. Autentifică-te pentru a continua.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Încercați din nou"
   },
   "error": {
-    "title": "Secretul nu există",
-    "subtitle": "Poate fi cauzat de unul dintre următoarele motive.",
+    "title": "Nu mai este nimic aici",
+    "subtitle": "Acest secret a fost deja citit, a expirat sau linkul este incomplet. Roagă expeditorul să îl trimită din nou.",
+    "why": "De ce s-a întâmplat asta?",
     "titleOpened": "Deschis anterior",
-    "subtitleOpenedBefore": "Un secret poate fi limitat la o singură descărcare. Este posibil să fi fost pierdut deoarece expeditorul a accesat acest link înainte ca tu să îl vizualizezi.",
-    "subtitleOpenedCompromised": "Secretul poate fi compromis și citit de altcineva. Ar trebui să contactezi expeditorul și să soliciți un nou secret.",
-    "titleBrokenLink": "Link invalid",
-    "subtitleBrokenLink": "Linkul trebuie să corespundă perfect pentru ca decriptarea să funcționeze. Este posibil să lipsească unele caractere.",
+    "subtitleOpenedBefore": "Secretele de unică folosință sunt șterse la prima vizualizare.",
+    "subtitleOpenedCompromised": "Dacă nu ai fost tu, anunță expeditorul: este posibil ca altcineva să îl fi citit.",
+    "titleBrokenLink": "Link incomplet",
+    "subtitleBrokenLink": "Cheia face parte din link. Copiază linkul întreg din mesajul original și încearcă din nou.",
     "titleExpired": "Expirat",
-    "subtitleExpired": "Niciun secret nu durează pentru totdeauna. Toate secretele vor expira și se vor autodistruge automat. Durata de viață variază de la o oră până la o săptămână."
+    "subtitleExpired": "Secretele se șterg singure la expirarea duratei alese de expeditor."
   },
   "result": {
     "title": "Secret stocat în siguranță",
     "subtitle": "Secretul tău a fost criptat și stocat. Distribuie aceste linkuri pentru a oferi acces.",
-    "subtitleDownloadOnce": "Secretul poate fi descărcat o singură dată. Nu deschide linkul pentru a evita ștergerea secretului. Pentru mai multă siguranță, trimite cheia de decriptare printr-un canal separat.",
-    "reminderTitle": "Reține",
+    "factExpires": "Va fi șters la {{time}}",
+    "factOneTime": "Se deschide o singură dată, așa că nu îl deschideți dvs.",
+    "separateDivider": "Sau trimiteți linkul și cheia separat",
     "rowLabelOneClick": "Link direct",
     "rowOneClickDescription": "Distribuie acest link pentru acces direct la secret",
     "rowLabelShortLink": "Link scurt",
@@ -137,21 +144,18 @@
     "dateTime": "Data și ora expirării",
     "timezone": "Orele sunt afișate în fusul orar local ({{timezone}})."
   },
-  "features": {
-    "title": "Distribuie secrete în siguranță și simplu",
-    "subtitle": "Yopass a fost creat pentru a reduce numărul parolelor necriptate din emailuri și chat prin criptare și generarea unui link temporar care poate fi vizualizat o singură dată.",
-    "featureEndToEndTitle": "Criptare end-to-end",
-    "featureEndToEndText": "Criptarea și decriptarea sunt efectuate local, în browser. Cheia de decriptare nu e stocată în Yopass.",
-    "featureSelfDestructionTitle": "Autodistrugere",
-    "featureSelfDestructionText": "Mesajele criptate au o durată de viață fixă și limitată și vor fi șterse automat după expirare.",
-    "featureOneTimeTitle": "Descărcări unice",
-    "featureOneTimeText": "Mesajul criptat poate fi descărcat o singură dată, reducând riscul ca cineva să vadă secretele tale.",
-    "featureSimpleSharingTitle": "Partajare simplă",
-    "featureSimpleSharingText": "Yopass generează un link unic pentru fișierul sau mesajul criptat. Parola de decriptare poate fi trimisă separat.",
-    "featureNoAccountsTitle": "Nu necesită cont",
-    "featureNoAccountsText": "Partajarea trebuie să fie rapidă și simplă; în baza de date nu sunt stocate alte informații în afară de secretul criptat.",
-    "featureOpenSourceTitle": "Software open source",
-    "featureOpenSourceText": "Mecanismele de criptare Yopass sunt construite pe software open source, oferind transparență totală și posibilitatea de audit și contribuții."
+  "help": {
+    "title": "Cum funcționează",
+    "intro": "Trimite o parolă sau un alt secret printr-un link, în loc să îl lași în e-mail sau chat. Secretul este șters automat.",
+    "encryptedTitle": "Criptat în browserul tău",
+    "encryptedText": "Secretul este criptat înainte să părăsească dispozitivul tău. Serverul păstrează doar versiunea criptată și nu vede niciodată cheia.",
+    "shareTitle": "Trimite linkul",
+    "shareText": "Primești un link pe care îl trimiți destinatarului. Pentru mai multă siguranță, trimite linkul și cheia de decriptare pe canale diferite.",
+    "deletedTitle": "Șters automat",
+    "deletedText": "Fiecare secret este șters când îi expiră timpul. Cu „{{option}}” este șters și la prima deschidere.",
+    "deletedTextOneTime": "Fiecare secret este șters la prima deschidere sau când îi expiră timpul, dacă nu îl deschide nimeni.",
+    "lostTitle": "Nu poate fi recuperat",
+    "lostText": "Dacă linkul sau cheia se pierde, nimeni nu poate recupera secretul, nici măcar administratorul. Creează unul nou."
   },
   "header": {
     "buttonUpload": "Încarcă",
@@ -161,7 +165,8 @@
     "requestsWithCount_one": "{{count}} secret așteaptă să fie colectat",
     "requestsWithCount_few": "{{count}} secrete așteaptă să fie colectate",
     "requestsWithCount_other": "{{count}} de secrete așteaptă să fie colectate",
-    "buttonReceipts": "Confirmări"
+    "buttonReceipts": "Confirmări",
+    "buttonHelp": "Ajutor"
   },
   "common": {
     "copy": "Copiază",
@@ -195,7 +200,8 @@
     "inputLabelHint": "Criptat în browserul tău. Doar cine are linkul cererii îl poate citi.",
     "inputNoteLabel": "Notă (opțional)",
     "inputNotePlaceholder": "ex. Te rog trimite datele de acces doar pentru citire la baza de date de staging.",
-    "inputNoteHint": "Criptat în browserul tău. Doar cine are linkul cererii îl poate citi.",
+    "buttonAddNote": "Adaugă o notă",
+    "fieldsNotice": "Eticheta și nota sunt criptate în browserul tău. Doar cine are linkul cererii le poate citi.",
     "inputEmailNotifyLabel": "Trimite-mi un e-mail când secretul este furnizat",
     "buttonCreate": "Creează link de solicitare",
     "errorCreateFailed": "Nu s-a putut crea solicitarea pentru secret. Încearcă din nou.",

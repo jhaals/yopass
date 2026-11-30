@@ -5,7 +5,7 @@
 
 use crate::license::License;
 use crate::metrics::delivery_counter;
-use crate::util::{generate_id, redact_secret_id};
+use crate::util::{generate_id, lock, redact_secret_id};
 use hmac::{Hmac, KeyInit, Mac};
 use prometheus::{CounterVec, Registry};
 use serde::Serialize;
@@ -243,11 +243,7 @@ impl WebhookNotifier {
         expired_event: &'static str,
     ) {
         let deadline = Instant::now() + Duration::from_secs(lifetime.max(0) as u64);
-        let mut expiries = self
-            .shared
-            .expiries
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
+        let mut expiries = lock(&self.shared.expiries);
         if let Some(old) = expiries.by_id.get(id).map(|t| t.deadline) {
             expiries.by_deadline.remove(&(old, id.to_owned()));
         } else if expiries.by_id.len() >= self.shared.config.max_expiries {
@@ -271,11 +267,7 @@ impl WebhookNotifier {
     }
 
     fn cancel_expiry(&self, id: &str) {
-        let mut expiries = self
-            .shared
-            .expiries
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
+        let mut expiries = lock(&self.shared.expiries);
         if let Some(tracked) = expiries.by_id.remove(id) {
             expiries
                 .by_deadline
@@ -284,11 +276,7 @@ impl WebhookNotifier {
     }
 
     fn take_expired(&self, now: Instant) -> Vec<(String, Tracked)> {
-        let mut expiries = self
-            .shared
-            .expiries
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
+        let mut expiries = lock(&self.shared.expiries);
         let mut due = Vec::new();
         while let Some((deadline, id)) = expiries.by_deadline.first().cloned() {
             if deadline > now {

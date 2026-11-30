@@ -163,7 +163,7 @@ with `FRAME_SIZE_ERROR`.
 | Flag | Env var | Default | Description |
 |------|---------|---------|-------------|
 | `--read-only` | `READ_ONLY` | `false` | Disable secret creation endpoints. Retrieval and deletion remain active |
-| `--disable-features` | `DISABLE_FEATURES` | `false` | Hide the features section on the homepage |
+| `--disable-features` | `DISABLE_FEATURES` | `false` | Hide the help page and its link in the navigation bar |
 | `--disable-one-click-link` | `DISABLE_ONE_CLICK_LINK` | `false` | Hide the combined link containing the decryption key on text and file result pages. The short link and key remain available to share separately. This controls the UI only; existing combined links still work |
 | `--no-theme-switcher` | `NO_THEME_SWITCHER` | `false` | Hide the theme switcher and always use the light theme, ignoring browser and saved dark-mode preferences |
 | `--no-language-switcher` | `NO_LANGUAGE_SWITCHER` | `false` | Hide the language switcher in the navigation bar |
@@ -220,8 +220,8 @@ See [OpenID Connect](./openid-connect) for provider-specific setup and multi-ins
 | `--app-name` | `APP_NAME` | — | Custom application name shown in the UI (default: Yopass) |
 | `--hide-app-name` | `HIDE_APP_NAME` | `false` | Hide the application name in the navbar while keeping the logo; does not change the browser tab title |
 | `--logo-url` | `LOGO_URL` | — | URL to a custom logo image (e.g. `/mylogo.svg` for a file in the `public/` directory, or an external CDN URL) |
-| `--theme-light` | `THEME_LIGHT` | `emerald` | DaisyUI theme name for light mode |
-| `--theme-dark` | `THEME_DARK` | `dim` | DaisyUI theme name for dark mode |
+| `--theme-light` | `THEME_LIGHT` | `light` | DaisyUI theme name for light mode |
+| `--theme-dark` | `THEME_DARK` | `dark` | DaisyUI theme name for dark mode |
 | `--theme-custom-light` | `THEME_CUSTOM_LIGHT` | — | JSON object of CSS variables for a fully custom light theme (keys must start with `--`; only `--color-*` is officially supported, see [theming docs](./theming.md)) |
 | `--theme-custom-dark` | `THEME_CUSTOM_DARK` | — | JSON object of CSS variables for a fully custom dark theme (keys must start with `--`; only `--color-*` is officially supported, see [theming docs](./theming.md)) |
 

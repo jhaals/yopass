@@ -11,6 +11,11 @@
     "inputRequireAuthLabel": "Vaadi tunnistautuminen avaamiseen",
     "inputReadReceiptLabel": "Luku-kuittaus (seuraa, milloin salaisuus avataan)",
     "inputEmailNotifyLabel": "Lähetä minulle sähköposti, kun salaisuus avataan",
+    "inputOneTimeHint": "Poistetaan heti avaamisen jälkeen",
+    "inputGenerateKeyHint": "Vahva avain luodaan automaattisesti",
+    "inputRequireAuthHint": "Vain kirjautuneet käyttäjät voivat avata sen",
+    "inputReadReceiptHint": "Kuittaus tallennetaan vain tähän selaimeen",
+    "inputEmailNotifyHint": "Osoitteeseen, jolla olet kirjautunut",
     "inputEmailLabelLabel": "Sähköpostissa näkyvä nimi (valinnainen)",
     "inputEmailLabelHint": "Nimi lähetetään palvelimelle ja näytetään sähköpostissa. Älä kirjoita siihen salaisuutta tai mitään arkaluonteista.",
     "inputRecipientLabel": "Rajaa vastaanottajaan (valinnainen)",
@@ -39,7 +44,8 @@
     "errorFailedToRead": "Tiedoston lukeminen epäonnistui",
     "expirationLegendFile": "Salattu tiedosto poistetaan automaattisesti kun on kulunut",
     "fileTooLarge": "Tiedosto ylittää sallitun enimmäiskoon: {{maxSize}}",
-    "encrypting": "Salataan ja ladataan..."
+    "encrypting": "Salataan ja ladataan...",
+    "removeFile": "Poista tiedosto"
   },
   "display": {
     "titleDecryptionKey": "Syötä purkuavain",
@@ -52,9 +58,8 @@
     "loading": "Ladataan...",
     "secureMessageTitle": "Suojattu viesti",
     "secureMessageSubtitle": "Olet vastaanottanut suojatun viestin, jonka voi avata vain kerran",
-    "importantTitle": "Tärkeää",
-    "oneTimeWarning": "Tämä viesti tuhoutuu katsomisen jälkeen. Kun se on avattu, sitä ei voi enää käyttää uudelleen.",
     "oneTimeWarningReady": "Varmista, että olet valmis katsomaan sen nyt.",
+    "encryptedNotice": "Päästä päähän salattu. Palvelin ei voi lukea tätä viestiä.",
     "buttonRevealMessage": "Näytä suojattu viesti",
     "authRequiredTitle": "Tunnistautuminen Vaaditaan",
     "authRequiredDescription": "Tämä salaisuus voidaan avata vain tunnistautuneille käyttäjille. Kirjaudu sisään jatkaaksesi.",
@@ -78,21 +83,23 @@
     "buttonRetryDownload": "Yritä uudelleen"
   },
   "error": {
-    "title": "Salaisuutta ei ole olemassa",
-    "subtitle": "Tämä voi johtua seuraavista syistä.",
+    "title": "Täällä ei ole enää mitään",
+    "subtitle": "Tämä salaisuus on jo luettu, se on vanhentunut tai linkki on vajaa. Pyydä lähettäjää jakamaan se uudelleen.",
+    "why": "Miksi näin kävi?",
     "titleOpened": "Avattu aiemmin",
-    "subtitleOpenedBefore": "Salaisuus on voitu rajoittaa ladattavaksi vain kerran. Se on voinut kadota, jos lähettäjä avasi linkin ennen sinua.",
-    "subtitleOpenedCompromised": "Salaisuus on voinut joutua vääriin käsiin ja joku muu on voinut lukea sen. Ota yhteys lähettäjään ja pyydä uusi salaisuus.",
-    "titleBrokenLink": "Rikkinäinen linkki",
-    "subtitleBrokenLink": "Linkin täytyy täsmätä täydellisesti, jotta salauksen purku toimii. Siitä voi puuttua joitakin tärkeitä merkkejä.",
+    "subtitleOpenedBefore": "Kertakäyttöiset salaisuudet poistetaan ensimmäisellä katselukerralla.",
+    "subtitleOpenedCompromised": "Jos se et ollut sinä, kerro lähettäjälle: joku muu on voinut lukea sen.",
+    "titleBrokenLink": "Vajaa linkki",
+    "subtitleBrokenLink": "Avain on osa linkkiä. Kopioi koko linkki alkuperäisestä viestistä ja yritä uudelleen.",
     "titleExpired": "Vanhentunut",
-    "subtitleExpired": "Mikään salaisuus ei kestä ikuisesti. Kaikki tallennetut salaisuudet vanhenevat ja tuhoutuvat automaattisesti. Elinkaari vaihtelee yhdestä tunnista viikkoon."
+    "subtitleExpired": "Salaisuudet poistuvat itsestään, kun lähettäjän valitsema aika on kulunut."
   },
   "result": {
     "title": "Salaisuus tallennettu turvallisesti",
     "subtitle": "Salaisuutesi on salattu ja tallennettu. Jaa nämä linkit antaaksesi käyttöoikeuden.",
-    "subtitleDownloadOnce": "Salaisuus voidaan ladata vain kerran. Älä siis avaa linkkiä itse. Varovaiset voivat lähettää purkuavaimen erillisessä viestikanavassa.",
-    "reminderTitle": "Muista",
+    "factExpires": "Poistetaan {{time}}",
+    "factOneTime": "Avautuu vain kerran, joten älä avaa sitä itse",
+    "separateDivider": "Tai lähetä linkki ja avain erikseen",
     "rowLabelOneClick": "Yhdellä klikkauksella avattava linkki",
     "rowOneClickDescription": "Jaa tämä linkki saadaksesi suoran pääsyn salaisuuteen",
     "rowLabelShortLink": "Lyhyt linkki",
@@ -137,21 +144,18 @@
     "dateTime": "Vanhenemispäivä ja kellonaika",
     "timezone": "Ajat näytetään paikallisella aikavyöhykkeelläsi ({{timezone}})."
   },
-  "features": {
-    "title": "Jaa salaisuuksia turvallisesti ja vaivattomasti",
-    "subtitle": "Yopass on luotu vähentämään selväkielisten salasanojen määrää sähköposti- ja chat‑keskusteluissa salaamalla ne ja luomalla lyhytikäisen linkin, jonka voi avata vain kerran.",
-    "featureEndToEndTitle": "Päästä päähän -salaus",
-    "featureEndToEndText": "Salaus ja salauksen purku tehdään paikallisesti selaimessa. Purkuavainta ei koskaan tallenneta Yopassin palvelimelle.",
-    "featureSelfDestructionTitle": "Automaattinen tuhoutuminen",
-    "featureSelfDestructionText": "Salatuilla viesteillä on kiinteä elinkaari ja ne poistetaan automaattisesti vanhentumisen jälkeen.",
-    "featureOneTimeTitle": "Kertaluonteiset lataukset",
-    "featureOneTimeText": "Salattu viesti voidaan ladata vain kerran, mikä vähentää riskiä siitä, että joku pääsee kurkistamaan salaisuuksiisi.",
-    "featureSimpleSharingTitle": "Helppo jakaminen",
-    "featureSimpleSharingText": "Yopass luo yksilöllisen yhden klikkauksen linkin salattuun tiedostoon tai viestiin. Purkuavain voidaan vaihtoehtoisesti lähettää erikseen.",
-    "featureNoAccountsTitle": "Ei käyttäjätilejä",
-    "featureNoAccountsText": "Jakamisen tulee olla nopeaa ja helppoa; tietokantaan ei tallenneta mitään muuta kuin salattu salaisuus.",
-    "featureOpenSourceTitle": "Avoimen lähdekoodin ohjelmisto",
-    "featureOpenSourceText": "Yopassin salausmekanismit perustuvat avoimeen lähdekoodiin, mikä takaa täyden läpinäkyvyyden sekä mahdollisuuden auditointiin ja parannusten lähettämiseen."
+  "help": {
+    "title": "Näin se toimii",
+    "intro": "Jaa salasana tai muu salaisuus linkillä sen sijaan, että jättäisit sen sähköpostiin tai chattiin. Salaisuus poistetaan automaattisesti.",
+    "encryptedTitle": "Salataan selaimessasi",
+    "encryptedText": "Salaisuus salataan ennen kuin se lähtee laitteeltasi. Palvelin tallentaa vain salatun version eikä näe avainta koskaan.",
+    "shareTitle": "Jaa linkki",
+    "shareText": "Saat linkin, jonka lähetät vastaanottajalle. Lisäturvaa saat lähettämällä linkin ja purkuavaimen eri kanavia pitkin.",
+    "deletedTitle": "Poistetaan automaattisesti",
+    "deletedText": "Jokainen salaisuus poistetaan, kun sen aika päättyy. Valinnalla ”{{option}}” se poistetaan myös heti, kun se avataan ensimmäisen kerran.",
+    "deletedTextOneTime": "Jokainen salaisuus poistetaan, kun se avataan ensimmäisen kerran, tai kun sen aika päättyy, jos kukaan ei avaa sitä.",
+    "lostTitle": "Ei voi palauttaa",
+    "lostText": "Jos linkki tai avain katoaa, kukaan ei saa salaisuutta takaisin, ei edes ylläpitäjä. Luo uusi."
   },
   "header": {
     "buttonUpload": "Lataa",
@@ -160,7 +164,8 @@
     "buttonRequests": "Pyynnöt",
     "requestsWithCount_one": "{{count}} salaisuus odottaa noutamista",
     "requestsWithCount_other": "{{count}} salaisuutta odottaa noutamista",
-    "buttonReceipts": "Kuittaukset"
+    "buttonReceipts": "Kuittaukset",
+    "buttonHelp": "Ohje"
   },
   "common": {
     "copy": "Kopioi",
@@ -194,7 +199,8 @@
     "inputLabelHint": "Salataan selaimessasi. Vain ne, joilla on pyyntölinkki, voivat lukea sen.",
     "inputNoteLabel": "Viesti (valinnainen)",
     "inputNotePlaceholder": "esim. Lähetä staging-tietokannan lukuoikeustunnukset.",
-    "inputNoteHint": "Salataan selaimessasi. Vain ne, joilla on pyyntölinkki, voivat lukea sen.",
+    "buttonAddNote": "Lisää viesti",
+    "fieldsNotice": "Nimi ja viesti salataan selaimessasi. Vain ne, joilla on pyyntölinkki, voivat lukea ne.",
     "inputEmailNotifyLabel": "Lähetä minulle sähköposti, kun salaisuus on toimitettu",
     "buttonCreate": "Luo pyyntölinkki",
     "errorCreateFailed": "Salaisuuden pyyntöä ei voitu luoda. Yritä uudelleen.",
