@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Spróbuj ponownie"
   },
   "error": {
-    "title": "Sekret nie istnieje",
-    "subtitle": "Mogło to zostać spowodowane jednym z poniższych problemów.",
+    "title": "Nic tu już nie ma",
+    "subtitle": "Ten sekret został już odczytany, wygasł albo link jest niepełny. Poproś nadawcę o ponowne udostępnienie.",
+    "why": "Dlaczego tak się stało?",
     "titleOpened": "Już otwarto",
-    "subtitleOpenedBefore": "Sekret mógł być ograniczony do jednorazowego pobrania. Został utracony, jeśli nadawca otworzył ten link przed Tobą.",
-    "subtitleOpenedCompromised": "Sekret mógł zostać przechwycony i odczytany przez kogoś innego. Skontaktuj się z nadawcą i poproś o nowy sekret.",
-    "titleBrokenLink": "Uszkodzony link",
-    "subtitleBrokenLink": "Link musi być identyczny, aby deszyfrowanie działało — może brakować kilku znaków w adresie.",
+    "subtitleOpenedBefore": "Jednorazowe sekrety są usuwane po pierwszym wyświetleniu.",
+    "subtitleOpenedCompromised": "Jeśli to nie Ty, powiadom nadawcę: ktoś inny mógł go odczytać.",
+    "titleBrokenLink": "Niepełny link",
+    "subtitleBrokenLink": "Klucz jest częścią linku. Skopiuj cały link z oryginalnej wiadomości i spróbuj ponownie.",
     "titleExpired": "Wygasł",
-    "subtitleExpired": "Żaden sekret nie trwa wiecznie. Wszystkie zaszyfrowane wiadomości wygasają i są automatycznie usuwane po ustalonym czasie – od 1 godziny do tygodnia."
+    "subtitleExpired": "Sekrety usuwają się same po upływie czasu wybranego przez nadawcę."
   },
   "result": {
     "title": "Sekret bezpiecznie zapisany",

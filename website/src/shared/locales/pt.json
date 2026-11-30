@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Tentar novamente"
   },
   "error": {
-    "title": "O segredo não existe",
-    "subtitle": "Isso pode ter ocorrido por um dos seguintes motivos.",
+    "title": "Não há mais nada aqui",
+    "subtitle": "Este segredo já foi lido, expirou ou o link está incompleto. Peça ao remetente para compartilhá-lo novamente.",
+    "why": "Por que isso aconteceu?",
     "titleOpened": "Já foi aberto",
-    "subtitleOpenedBefore": "Um segredo pode estar limitado a um único download. Ele pode ter sido perdido porque o remetente clicou neste link antes de você abri-lo.",
-    "subtitleOpenedCompromised": "O segredo pode ter sido comprometido e lido por outra pessoa. Entre em contato com o remetente e solicite um novo segredo.",
-    "titleBrokenLink": "Link inválido",
-    "subtitleBrokenLink": "O link deve estar exatamente correto para que a descriptografia funcione. Alguns caracteres podem estar faltando.",
+    "subtitleOpenedBefore": "Segredos de uso único são excluídos na primeira visualização.",
+    "subtitleOpenedCompromised": "Se não foi você, avise o remetente: outra pessoa pode tê-lo lido.",
+    "titleBrokenLink": "Link incompleto",
+    "subtitleBrokenLink": "A chave faz parte do link. Copie o link inteiro da mensagem original e tente novamente.",
     "titleExpired": "Expirado",
-    "subtitleExpired": "Nenhum segredo dura para sempre. Todos os segredos armazenados expiram e são excluídos automaticamente. A duração varia de uma hora a uma semana."
+    "subtitleExpired": "Os segredos se excluem sozinhos quando termina o tempo escolhido pelo remetente."
   },
   "result": {
     "title": "Segredo armazenado com segurança",

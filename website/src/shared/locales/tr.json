@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Tekrar dene"
   },
   "error": {
-    "title": "Sır mevcut değil",
-    "subtitle": "Bunun nedeni aşağıdakilerden biri olabilir.",
+    "title": "Burada artık bir şey yok",
+    "subtitle": "Bu sır zaten okunmuş, süresi dolmuş veya bağlantı eksik. Gönderen kişiden tekrar paylaşmasını isteyin.",
+    "why": "Bu neden oldu?",
     "titleOpened": "Daha önce açılmış",
-    "subtitleOpenedBefore": "Bir sır tek bir indirmeyle sınırlandırılabilir. Gönderen kişi siz görüntülemeden önce bu bağlantıya tıkladığı için kaybolmuş olabilir.",
-    "subtitleOpenedCompromised": "Sır ele geçirilmiş ve başka biri tarafından okunmuş olabilir. Gönderen kişiyle iletişime geçip yeni bir sır istemelisiniz.",
-    "titleBrokenLink": "Bozuk bağlantı",
-    "subtitleBrokenLink": "Şifre çözmenin çalışması için bağlantının birebir eşleşmesi gerekir; bazı karakterler eksik olabilir.",
+    "subtitleOpenedBefore": "Tek seferlik sırlar ilk görüntülemede silinir.",
+    "subtitleOpenedCompromised": "Açan siz değilseniz gönderen kişiye haber verin: başka biri okumuş olabilir.",
+    "titleBrokenLink": "Eksik bağlantı",
+    "subtitleBrokenLink": "Anahtar bağlantının bir parçasıdır. Bağlantının tamamını asıl mesajdan kopyalayıp tekrar deneyin.",
     "titleExpired": "Süresi dolmuş",
-    "subtitleExpired": "Hiçbir sır sonsuza kadar saklanmaz. Saklanan tüm sırların süresi dolar ve otomatik olarak imha edilir. Saklama süresi bir saat ile bir hafta arasında değişir."
+    "subtitleExpired": "Sırlar, gönderenin seçtiği süre dolduğunda kendiliğinden silinir."
   },
   "result": {
     "title": "Sır güvenle saklandı",

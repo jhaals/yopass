@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Försök igen"
   },
   "error": {
-    "title": "Meddelandet finns inte",
-    "subtitle": "Det kan bero på någon av dessa anledningar.",
+    "title": "Här finns inget längre",
+    "subtitle": "Meddelandet har redan lästs, har gått ut eller så är länken ofullständig. Be avsändaren att dela det igen.",
+    "why": "Varför hände detta?",
     "titleOpened": "Redan öppnad",
-    "subtitleOpenedBefore": "Ett meddelande kan begränsas till en enda nedladdning. Det kan ha gått förlorat om avsändaren öppnade länken innan du.",
-    "subtitleOpenedCompromised": "Meddelandet kan ha komprometterats och lästs av någon annan. Du bör kontakta avsändaren och begära ett nytt meddelande.",
-    "titleBrokenLink": "Ogiltig länk",
-    "subtitleBrokenLink": "Länken måste matcha perfekt för att dekrypteringen ska fungera, den kanske saknar några tecken.",
+    "subtitleOpenedBefore": "Engångsmeddelanden raderas första gången de visas.",
+    "subtitleOpenedCompromised": "Om det inte var du, säg till avsändaren: någon annan kan ha läst det.",
+    "titleBrokenLink": "Ofullständig länk",
+    "subtitleBrokenLink": "Nyckeln är en del av länken. Kopiera hela länken från det ursprungliga meddelandet och försök igen.",
     "titleExpired": "Utgången",
-    "subtitleExpired": "Meddelanden sparas inte för evigt. Alla lagrade meddelanden kommer att förfalla och självförstöras automatiskt. Livslängden varierar från en timme upp till en vecka."
+    "subtitleExpired": "Meddelanden raderas automatiskt när tiden avsändaren valt har gått ut."
   },
   "result": {
     "title": "Meddelandet sparat",

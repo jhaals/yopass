@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Prøv igen"
   },
   "error": {
-    "title": "Hemmeligheden findes ikke",
-    "subtitle": "Det kan skyldes en af følgende årsager.",
+    "title": "Her er ikke noget længere",
+    "subtitle": "Hemmeligheden er allerede læst, er udløbet, eller linket er ufuldstændigt. Bed afsenderen om at dele den igen.",
+    "why": "Hvorfor skete det?",
     "titleOpened": "Allerede åbnet",
-    "subtitleOpenedBefore": "En hemmelighed kan være begrænset til én download. Den kan være gået tabt, fordi afsenderen klikkede på dette link, før du åbnede det.",
-    "subtitleOpenedCompromised": "Hemmeligheden kan være blevet kompromitteret og læst af en anden. Kontakt afsenderen, og bed om en ny hemmelighed.",
-    "titleBrokenLink": "Ugyldigt link",
-    "subtitleBrokenLink": "Linket skal være helt korrekt, for at dekrypteringen kan fungere. Der mangler muligvis nogle tegn.",
+    "subtitleOpenedBefore": "Engangshemmeligheder slettes, første gang de vises.",
+    "subtitleOpenedCompromised": "Hvis det ikke var dig, så giv afsenderen besked: en anden kan have læst den.",
+    "titleBrokenLink": "Ufuldstændigt link",
+    "subtitleBrokenLink": "Nøglen er en del af linket. Kopiér hele linket fra den oprindelige besked, og prøv igen.",
     "titleExpired": "Udløbet",
-    "subtitleExpired": "Ingen hemmelighed varer evigt. Alle gemte hemmeligheder udløber og slettes automatisk. Levetiden varierer fra én time til én uge."
+    "subtitleExpired": "Hemmeligheder sletter sig selv, når den tid, afsenderen har valgt, er gået."
   },
   "result": {
     "title": "Hemmelighed gemt sikkert",

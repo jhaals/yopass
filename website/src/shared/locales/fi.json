@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Yritä uudelleen"
   },
   "error": {
-    "title": "Salaisuutta ei ole olemassa",
-    "subtitle": "Tämä voi johtua seuraavista syistä.",
+    "title": "Täällä ei ole enää mitään",
+    "subtitle": "Tämä salaisuus on jo luettu, se on vanhentunut tai linkki on vajaa. Pyydä lähettäjää jakamaan se uudelleen.",
+    "why": "Miksi näin kävi?",
     "titleOpened": "Avattu aiemmin",
-    "subtitleOpenedBefore": "Salaisuus on voitu rajoittaa ladattavaksi vain kerran. Se on voinut kadota, jos lähettäjä avasi linkin ennen sinua.",
-    "subtitleOpenedCompromised": "Salaisuus on voinut joutua vääriin käsiin ja joku muu on voinut lukea sen. Ota yhteys lähettäjään ja pyydä uusi salaisuus.",
-    "titleBrokenLink": "Rikkinäinen linkki",
-    "subtitleBrokenLink": "Linkin täytyy täsmätä täydellisesti, jotta salauksen purku toimii. Siitä voi puuttua joitakin tärkeitä merkkejä.",
+    "subtitleOpenedBefore": "Kertakäyttöiset salaisuudet poistetaan ensimmäisellä katselukerralla.",
+    "subtitleOpenedCompromised": "Jos se et ollut sinä, kerro lähettäjälle: joku muu on voinut lukea sen.",
+    "titleBrokenLink": "Vajaa linkki",
+    "subtitleBrokenLink": "Avain on osa linkkiä. Kopioi koko linkki alkuperäisestä viestistä ja yritä uudelleen.",
     "titleExpired": "Vanhentunut",
-    "subtitleExpired": "Mikään salaisuus ei kestä ikuisesti. Kaikki tallennetut salaisuudet vanhenevat ja tuhoutuvat automaattisesti. Elinkaari vaihtelee yhdestä tunnista viikkoon."
+    "subtitleExpired": "Salaisuudet poistuvat itsestään, kun lähettäjän valitsema aika on kulunut."
   },
   "result": {
     "title": "Salaisuus tallennettu turvallisesti",

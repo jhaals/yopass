@@ -83,15 +83,16 @@
     "buttonRetryDownload": "Réessayer"
   },
   "error": {
-    "title": "Le secret n'existe pas !",
-    "subtitle": "La cause peut être l'une des suivantes :",
+    "title": "Il n'y a plus rien ici",
+    "subtitle": "Ce secret a déjà été lu, a expiré, ou le lien est incomplet. Demandez à l'expéditeur de le partager à nouveau.",
+    "why": "Pourquoi cela s’est-il produit ?",
     "titleOpened": "Déjà ouvert",
-    "subtitleOpenedBefore": "Un secret peut être limité à une seule consultation. Il peut être introuvable parce que l'expéditeur à ouvert le lien avant de vous l'envoyer.",
-    "subtitleOpenedCompromised": "Le secret peut être compromis si quelqu'un d'autre l'a lu. Contactez l'expéditeur et demandez un nouveau secret.",
+    "subtitleOpenedBefore": "Les secrets à usage unique sont supprimés dès la première consultation.",
+    "subtitleOpenedCompromised": "Si ce n'était pas vous, prévenez l'expéditeur : quelqu'un d'autre l'a peut-être lu.",
     "titleBrokenLink": "Lien incomplet",
-    "subtitleBrokenLink": "Le lien doit être complet pour que le déchiffrement fonctionne, il doit lui manquer des caractères.",
+    "subtitleBrokenLink": "La clé fait partie du lien. Copiez le lien en entier depuis le message d'origine et réessayez.",
     "titleExpired": "Expiré",
-    "subtitleExpired": "Pas de secret éternel. Tous les secrets expirent et s'auto-détruise automatiquement. La durée de vie va d'une heure à une semaine."
+    "subtitleExpired": "Les secrets se suppriment d'eux-mêmes une fois écoulée la durée choisie par l'expéditeur."
   },
   "result": {
     "title": "Secret stocké en base de données",
