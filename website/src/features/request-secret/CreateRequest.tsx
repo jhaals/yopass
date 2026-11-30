@@ -80,9 +80,11 @@ export default function CreateRequest() {
       // covers both and travels in the link fragment, which it never sees.
       const labelText = label.trim();
       const noteText = (maxNoteLength && note.trim()) || '';
-      const labelKey = labelText || noteText ? randomString() : undefined;
+      // Every link gets a key, also with nothing to encrypt: without one the
+      // responder would be shown any plain text the server returned.
+      const labelKey = randomString();
       async function seal(text: string) {
-        if (!text || !labelKey) return undefined;
+        if (!text) return undefined;
         return (await encryptMessage(text, labelKey, config.ARGON2)) as string;
       }
       const { data, message } = await createSecretRequest(

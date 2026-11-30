@@ -164,11 +164,14 @@ export function importStoredRequest(json: string): StoredRequest {
 // stored before still renders in full.
 const MAX_ID_LENGTH = 36;
 export const MAX_LABEL_LENGTH = 100;
+// The key is part of the link the list renders; the web UI makes 22 characters.
+const MAX_LABEL_KEY_LENGTH = 256;
 
 function withinServerLimits(request: StoredRequest): boolean {
   return (
     request.id.length <= MAX_ID_LENGTH &&
-    (request.label ?? '').length <= MAX_LABEL_LENGTH
+    (request.label ?? '').length <= MAX_LABEL_LENGTH &&
+    (request.labelKey ?? '').length <= MAX_LABEL_KEY_LENGTH
   );
 }
 

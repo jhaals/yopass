@@ -621,7 +621,9 @@ A73GvX2dm7LJeATgC8YeS6g=
 =bSih
 -----END PGP MESSAGE-----`;
 
-    await page.goto(`${link}/0123456789abcdef0123456789abcdef`);
+    await page.goto(
+      link!.replace(/[^/]+$/, '0123456789abcdef0123456789abcdef'),
+    );
     await expect(
       page.locator('text=Production API key for ticket #4711 åäö'),
     ).toBeVisible();
@@ -648,7 +650,10 @@ A73GvX2dm7LJeATgC8YeS6g=
     // Simulate a malicious server swapping the public key after creation:
     // point the stored request at a different (freshly generated) key by
     // changing the fingerprint segment of the link instead.
-    const tamperedLink = link!.replace(/\/[0-9a-f]{16}$/, '/0123456789abcdef');
+    const tamperedLink = link!.replace(
+      /\/[0-9a-f]{16}\//,
+      '/0123456789abcdef/',
+    );
     await page.goto(tamperedLink);
     await expect(
       page.locator('h2:has-text("Key verification failed")'),
@@ -667,7 +672,7 @@ A73GvX2dm7LJeATgC8YeS6g=
 
     // A link truncated at the last slash has nothing to verify the server's
     // public key against, so the form must not be offered.
-    await page.goto(link!.replace(/\/[0-9a-f]{16}$/, ''));
+    await page.goto(link!.replace(/\/[0-9a-f]{16}\/[^/]+$/, ''));
     await expect(
       page.locator('h2:has-text("Key verification failed")'),
     ).toBeVisible();

@@ -275,7 +275,11 @@ describe('export/import round-trip', () => {
     expect(listStoredRequests().map(r => r.id)).toEqual(['req-1', 'req-2']);
   });
 
-  it.each([{ label: 'a\u05d0'.repeat(51) }, { id: 'a\u05d0'.repeat(19) }])(
+  it.each([
+    { label: 'a\u05d0'.repeat(51) },
+    { id: 'a\u05d0'.repeat(19) },
+    { labelKey: 'k'.repeat(257) },
+  ])(
     'rejects a mixed-direction label or ID longer than the server allows: %j',
     oversized => {
       const exported = JSON.stringify({ ...request(), ...oversized });

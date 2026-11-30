@@ -9,7 +9,8 @@ use super::{
 };
 use crate::app::{App, REQUEST_KEY_PREFIX, REQUEST_TOKEN_HEADER};
 use crate::armor::{
-    MAX_PUBLIC_KEY_LENGTH, is_pgp_encrypted, is_pgp_public_key, max_armored_file_length,
+    MAX_PUBLIC_KEY_LENGTH, is_bare_pgp_message, is_pgp_encrypted, is_pgp_public_key,
+    max_armored_file_length,
 };
 use crate::audit::{Auditor, Fields};
 use crate::db::{Abort, DbError, Secret};
@@ -211,11 +212,10 @@ pub async fn create_request(state: AppState, request: Request) -> Response {
         return json_error(StatusCode::BAD_REQUEST, "Note is too long");
     }
     // No plaintext metadata in storage: the key stays in the link fragment.
-    // The armor must come first, as the parser skips any text before it.
-    if [label, note].iter().any(|text| {
-        !text.is_empty()
-            && !(text.starts_with("-----BEGIN PGP MESSAGE-----") && is_pgp_encrypted(text))
-    }) {
+    if [label, note]
+        .iter()
+        .any(|text| !text.is_empty() && !is_bare_pgp_message(text))
+    {
         audit.failure("label or note not PGP encrypted");
         return json_error(
             StatusCode::BAD_REQUEST,
