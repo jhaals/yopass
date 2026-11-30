@@ -43,10 +43,10 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function render() {
+async function render(path = '/') {
   await act(async () => {
     root.render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <ThemeProvider>
           <Navbar />
         </ThemeProvider>
@@ -128,4 +128,20 @@ it('signs out with a credentialed fetch, not a form', async () => {
     credentials: 'include',
     redirect: 'manual',
   });
+});
+
+it.each(['/s/key', '/f/key/password'])(
+  'drops navigation on a received secret (%s)',
+  async path => {
+    state.config.SECRET_REQUESTS = true;
+    await render(path);
+    expect(container.querySelector('a[href="/"]')).not.toBeNull();
+    expect(container.querySelector('a[href="#/upload"]')).toBeNull();
+    expect(container.querySelector('a[href="#/requests"]')).toBeNull();
+  },
+);
+
+it('keeps navigation on single-segment pages', async () => {
+  await render('/upload');
+  expect(container.querySelector('a[href="#/"]')).not.toBeNull();
 });
