@@ -118,7 +118,7 @@ function SecretPrefetcher() {
           {t('display.secureMessageSubtitle')}
         </p>
         <button
-          className="flex items-center gap-3 px-12 py-4 btn btn-primary h-12 text-base font-semibold transition-all duration-200 w-full"
+          className="flex items-center gap-3 px-4 py-4 btn btn-primary h-12 text-base font-semibold transition-all duration-200 w-full"
           onClick={() => setFetchRequested(true)}
         >
           <EyeIcon className="h-7 w-7" />
