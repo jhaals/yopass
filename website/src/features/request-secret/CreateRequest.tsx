@@ -14,9 +14,15 @@ import { encryptMessage, generateRequestKeyPair } from '@shared/lib/crypto';
 import { randomString } from '@shared/lib/random';
 import { createSecretRequest } from '@shared/lib/api';
 import { MAX_LABEL_LENGTH, saveStoredRequest } from '@shared/lib/requestStore';
-import { CheckCircleIcon, InfoIcon, LockIcon } from '@shared/components/icons';
+import {
+  CheckCircleIcon,
+  CopyIcon,
+  LockIcon,
+  QrCodeIcon,
+} from '@shared/components/icons';
 import { requestLink, shortFingerprint } from './requestLink';
-import ValueBox from '@shared/components/ValueBox';
+import { formatDateTime } from '@shared/lib/dateFormat';
+import { useDateFormat } from '@shared/hooks/useDateFormat';
 
 interface CreatedRequest {
   id: string;
@@ -50,6 +56,7 @@ export default function CreateRequest() {
   const [created, setCreated] = useState<CreatedRequest | null>(null);
   const { copy, isCopied } = useCopy();
   const [showQr, setShowQr] = useState(false);
+  const [dateFormat] = useDateFormat();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -132,6 +139,23 @@ export default function CreateRequest() {
       shortFingerprint(created.fingerprint),
       created.labelKey,
     );
+    const steps = [
+      {
+        title: t('request.resultStep1Title'),
+        text: t('request.resultStep1Text'),
+        expiry: t('request.expiresAt', {
+          date: formatDateTime(created.expiresAt, dateFormat),
+        }),
+      },
+      {
+        title: t('request.resultStep2Title'),
+        text: t('request.resultStep2Text'),
+      },
+      {
+        title: t('request.resultStep3Title'),
+        text: t('request.resultStep3Text'),
+      },
+    ];
     return (
       <>
         <div className="flex items-center gap-3 mb-2">
@@ -147,51 +171,79 @@ export default function CreateRequest() {
           {t('request.resultSubtitle')}
         </p>
         <div
-          className="mb-4 p-5 bg-base-200/50 border border-base-300 rounded-lg animate-result-enter"
+          className="mb-8 animate-result-enter"
           style={{ animationDelay: '120ms' }}
         >
-          <div className="font-semibold text-base mb-1 text-base-content">
-            {t('request.resultLinkLabel')}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 p-2 bg-base-200/50 border border-base-300 rounded-lg">
+            {/* Links stay LTR in every language; only the page around them flips. */}
+            <div dir="ltr" className="flex-1 min-w-0 px-2 py-1">
+              <code className="text-sm font-mono break-all leading-relaxed">
+                {link}
+              </code>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <button
+                type="button"
+                className="btn btn-square btn-outline border-base-300 bg-base-100"
+                aria-label={
+                  showQr ? t('secret.hideQrCode') : t('secret.showQrCode')
+                }
+                aria-expanded={showQr}
+                onClick={() => setShowQr(!showQr)}
+              >
+                <QrCodeIcon className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                className={`btn flex-1 sm:flex-none font-medium transition-all duration-200 ${isCopied() ? 'btn-success' : 'btn-primary'}`}
+                onClick={() => copy(link)}
+              >
+                <CopyIcon className="h-5 w-5" />
+                {isCopied() ? t('common.copied') : t('request.buttonCopyLink')}
+              </button>
+            </div>
           </div>
-          <div className="text-sm text-base-content/70 mb-4">
-            {t('request.resultLinkDescription')}
-          </div>
-          <div className="flex items-start gap-3">
-            <button
-              className={`btn btn-sm font-medium transition-all duration-200 shrink-0 mt-1 ${isCopied() ? 'btn-success' : 'btn-primary'}`}
-              onClick={() => copy(link)}
-            >
-              {isCopied() ? t('common.copied') : t('common.copy')}
-            </button>
-            <ValueBox value={link} />
-          </div>
-          <button
-            className="btn btn-ghost btn-sm mt-3"
-            onClick={() => setShowQr(!showQr)}
-          >
-            {showQr ? t('secret.hideQrCode') : t('secret.showQrCode')}
-          </button>
           {showQr && (
             <div className="flex justify-center mt-3 p-4 bg-white rounded-lg w-fit mx-auto">
               <QRCodeSVG value={link} size={180} />
             </div>
           )}
         </div>
-        <div className="alert alert-info shadow-sm mb-6">
-          <InfoIcon className="w-6 h-6 shrink-0" />
-          <span className="text-sm">{t('request.resultKeyNotice')}</span>
-        </div>
-        <div className="flex justify-center gap-3">
-          <a href="#/requests" className="btn btn-primary px-8 font-medium">
+        <h3 className="text-sm font-semibold text-base-content/70 mb-3">
+          {t('request.resultNextTitle')}
+        </h3>
+        {/* role="list": Safari drops list semantics once list-style is none. */}
+        <ol role="list" className="grid gap-5 sm:grid-cols-3 mb-6">
+          {steps.map((step, i) => (
+            <li key={step.title}>
+              <div className="flex items-center gap-2 mb-1">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${i === 0 ? 'bg-primary text-primary-content' : 'bg-base-300 text-base-content'}`}
+                >
+                  {i + 1}
+                </span>
+                <span className="font-semibold">{step.title}</span>
+              </div>
+              <p className="text-sm text-base-content/70">{step.text}</p>
+              {step.expiry && (
+                <p className="text-sm text-base-content/70">{step.expiry}</p>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-base-300">
+          <a href="#/requests" className="btn btn-outline px-6 font-medium">
             {t('request.buttonGoToList')}
           </a>
           <button
-            className="btn btn-ghost px-8 font-medium"
+            className="btn btn-ghost px-6 font-medium"
             onClick={() => {
               setCreated(null);
               setLabel('');
               setNote('');
               setNoteOpen(false);
+              setShowQr(false);
             }}
           >
             {t('request.buttonCreateAnother')}
