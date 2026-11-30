@@ -44,7 +44,8 @@
     "errorFailedToRead": "Bestand lezen mislukt",
     "expirationLegendFile": "Het versleutelde bestand wordt automatisch verwijderd na",
     "fileTooLarge": "Het bestand overschrijdt de maximaal toegestane grootte van {{maxSize}}",
-    "encrypting": "Versleutelen en uploaden..."
+    "encrypting": "Versleutelen en uploaden...",
+    "removeFile": "Bestand verwijderen"
   },
   "display": {
     "titleDecryptionKey": "Voer ontsleutelingssleutel in",

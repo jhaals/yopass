@@ -44,7 +44,8 @@
     "errorFailedToRead": "Citirea fișierului eșuată",
     "expirationLegendFile": "Fișierul criptat va fi șters automat după",
     "fileTooLarge": "Fișierul depășește dimensiunea maximă de {{maxSize}}",
-    "encrypting": "Se criptează și se încarcă..."
+    "encrypting": "Se criptează și se încarcă...",
+    "removeFile": "Elimină fișierul"
   },
   "display": {
     "titleDecryptionKey": "Introdu cheia de decriptare",

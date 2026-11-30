@@ -44,7 +44,8 @@
     "errorFailedToRead": "ファイルの読み込みに失敗しました",
     "expirationLegendFile": "暗号化されたファイルは、次の期間が過ぎると自動的に削除されます",
     "fileTooLarge": "ファイルサイズが上限の {{maxSize}} を超えています",
-    "encrypting": "暗号化してアップロード中..."
+    "encrypting": "暗号化してアップロード中...",
+    "removeFile": "ファイルを削除"
   },
   "display": {
     "titleDecryptionKey": "復号キーを入力",

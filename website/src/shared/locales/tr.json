@@ -44,7 +44,8 @@
     "errorFailedToRead": "Dosya okunamadı",
     "expirationLegendFile": "Şifrelenmiş dosya otomatik olarak şu süre sonunda silinir:",
     "fileTooLarge": "Dosya, izin verilen azami boyutu aşıyor: {{maxSize}}",
-    "encrypting": "Şifreleniyor ve yükleniyor..."
+    "encrypting": "Şifreleniyor ve yükleniyor...",
+    "removeFile": "Dosyayı kaldır"
   },
   "display": {
     "titleDecryptionKey": "Şifre çözme anahtarını girin",

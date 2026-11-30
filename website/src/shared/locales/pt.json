@@ -44,7 +44,8 @@
     "errorFailedToRead": "Não foi possível ler o arquivo",
     "expirationLegendFile": "O arquivo criptografado será excluído automaticamente após",
     "fileTooLarge": "O arquivo excede o tamanho máximo permitido de {{maxSize}}",
-    "encrypting": "Criptografando e enviando..."
+    "encrypting": "Criptografando e enviando...",
+    "removeFile": "Remover arquivo"
   },
   "display": {
     "titleDecryptionKey": "Digite a chave de descriptografia",

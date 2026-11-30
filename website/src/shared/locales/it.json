@@ -44,7 +44,8 @@
     "errorFailedToRead": "Impossibile leggere il file",
     "expirationLegendFile": "Il file criptato verrà eliminato automaticamente dopo",
     "fileTooLarge": "Il file supera la dimensione massima consentita di {{maxSize}}",
-    "encrypting": "Crittografia e caricamento..."
+    "encrypting": "Crittografia e caricamento...",
+    "removeFile": "Rimuovi file"
   },
   "display": {
     "titleDecryptionKey": "Inserisci la chiave di decrittazione",

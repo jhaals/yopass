@@ -44,7 +44,8 @@
     "errorFailedToRead": "Filen kunne ikke læses",
     "expirationLegendFile": "Den krypterede fil slettes automatisk efter",
     "fileTooLarge": "Filen overskrider den maksimalt tilladte størrelse på {{maxSize}}",
-    "encrypting": "Krypterer og uploader..."
+    "encrypting": "Krypterer og uploader...",
+    "removeFile": "Fjern fil"
   },
   "display": {
     "titleDecryptionKey": "Indtast dekrypteringsnøgle",
