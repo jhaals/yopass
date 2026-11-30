@@ -319,7 +319,9 @@ test.describe('Secret Requests', () => {
     });
     await page.goto('/#/request');
     await expect(
-      page.getByText('Not encrypted: anyone with the request link'),
+      page.getByText(
+        'Anyone with the request link can read the label and note',
+      ),
     ).toBeVisible();
     // The limit counts characters (code points) like the server. Going over
     // keeps the text, marks the field invalid and blocks submit.
@@ -351,6 +353,23 @@ test.describe('Secret Requests', () => {
     await page.goto((await page.locator('code').textContent())!);
     await expect(page.getByText('Note from the requester')).toBeVisible();
     await expect(page.getByText('Read-only creds')).toBeVisible();
+  });
+
+  test('note is collapsed on small screens until added', async ({ page }) => {
+    await mockAPI.mockConfigEndpoint({
+      SECRET_REQUESTS: true,
+      MAX_REQUEST_NOTE_LENGTH: 20,
+    });
+    await page.goto('/#/request');
+    const addNote = page.getByRole('button', { name: 'Add a note' });
+    // Large screens always show the note.
+    await expect(page.locator('#request-note')).toBeVisible();
+    await expect(addNote).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#request-note')).toBeHidden();
+    await addNote.click();
+    await expect(page.locator('#request-note')).toBeFocused();
+    await expect(addNote).toHaveCount(0);
   });
 
   test('note field is hidden when notes are disabled', async ({ page }) => {
