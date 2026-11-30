@@ -38,10 +38,10 @@ test.describe('Secret Retrieval', () => {
     await expect(
       page.locator("text=You've received a secure message"),
     ).toBeVisible();
-    await expect(page.locator('text=Important')).toBeVisible();
-    await expect(
-      page.locator('text=This message will self-destruct'),
-    ).toBeVisible();
+    await expect(page.locator("text=Make sure you're ready")).toBeVisible();
+    await expect(page.locator('text=End-to-end encrypted')).toBeVisible();
+    // Recipients get the minimal header, without navigation links.
+    await expect(page.locator('header a[href="#/upload"]')).toHaveCount(0);
     await expect(
       page.locator('button:has-text("Reveal Secure Message")'),
     ).toBeVisible();
