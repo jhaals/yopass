@@ -73,7 +73,7 @@ export default function SettingsMenu() {
         aria-label={t('settings.title')}
         title={t('settings.title')}
         data-testid="settings-menu-button"
-        className="p-2 rounded-field hover:bg-base-200 transition-all duration-200 text-base-content hover:text-primary cursor-pointer"
+        className="p-2 rounded-field hover:bg-base-200 transition-all duration-200 text-base-content/70 hover:text-base-content cursor-pointer"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
