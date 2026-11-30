@@ -15,8 +15,8 @@ import {
 import { parseSize } from '@shared/lib/parseSize';
 import { useConfig } from '@shared/hooks/useConfig';
 import { shortFingerprint } from './requestLink';
-import { safeFilename } from '@shared/lib/safeFilename';
 import { CheckCircleIcon, WarningIcon } from '@shared/components/icons';
+import { FileDropzone } from '@shared/components/FileDropzone';
 
 type PageState =
   | 'loading'
@@ -47,7 +47,6 @@ function ProvideSecretForm() {
   const [mode, setMode] = useState<RequestSecretKind>('text');
   const [secret, setSecret] = useState('');
   const [file, setFile] = useState<File | null>(null);
-  const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -296,70 +295,17 @@ function ProvideSecretForm() {
             />
           </div>
         ) : (
-          <div
-            className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
-              dragActive
-                ? 'border-primary bg-base-200'
-                : 'border-base-300 bg-base-100'
-            }`}
-            onDragOver={e => {
-              e.preventDefault();
-              setDragActive(true);
+          <FileDropzone
+            id="provide-file-input"
+            file={file}
+            onSelect={selectFile}
+            onRemove={() => {
+              setFile(null);
+              setError('');
             }}
-            onDragLeave={e => {
-              e.preventDefault();
-              setDragActive(false);
-            }}
-            onDrop={e => {
-              e.preventDefault();
-              setDragActive(false);
-              const f = e.dataTransfer.files?.[0];
-              if (f) selectFile(f);
-            }}
-          >
-            <input
-              type="file"
-              className="hidden"
-              id="provide-file-input"
-              onChange={e => {
-                const f = e.target.files?.[0];
-                if (f) selectFile(f);
-              }}
-            />
-            <label
-              htmlFor="provide-file-input"
-              className="cursor-pointer block"
-            >
-              <div className="flex flex-col items-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="w-14 h-14 text-base-content/60"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 8.25H7.5a2.25 2.25 0 0 0-2.25 2.25v9a2.25 2.25 0 0 0 2.25 2.25h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15m0-3-3-3m0 0-3 3m3-3V15"
-                  />
-                </svg>
-                <div className="mt-2 font-semibold">
-                  {file ? (
-                    <bdi dir="ltr">{safeFilename(file.name)}</bdi>
-                  ) : (
-                    t('upload.dragDropText')
-                  )}
-                </div>
-                {maxFileSize && (
-                  <div className="text-sm text-base-content/60">
-                    {t('upload.maxFileSize', { size: maxFileSize })}
-                  </div>
-                )}
-              </div>
-            </label>
-          </div>
+            maxFileSize={maxFileSize}
+            disabled={submitting}
+          />
         )}
         <div className="form-control mt-8">
           <button

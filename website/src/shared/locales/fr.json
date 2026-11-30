@@ -44,7 +44,8 @@
     "errorFailedToRead": "Impossible de lire le fichier",
     "expirationLegendFile": "Le fichier chiffré sera supprimé automatiquement après",
     "fileTooLarge": "Le fichier dépasse la taille maximale autorisée de {{maxSize}}",
-    "encrypting": "Chiffrement et envoi..."
+    "encrypting": "Chiffrement et envoi...",
+    "removeFile": "Retirer le fichier"
   },
   "display": {
     "titleDecryptionKey": "Entrez la clé de déchiffrement",

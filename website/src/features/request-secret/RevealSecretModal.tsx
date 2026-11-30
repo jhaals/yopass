@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import ShownText from '@shared/components/ShownText';
 import { isTruncated } from '@shared/lib/shownText';
+import { formatBytes } from '@shared/lib/formatBytes';
 
 export interface RevealedFile {
   data: Uint8Array<ArrayBuffer>;
@@ -24,12 +25,6 @@ interface RevealSecretModalProps {
   onCopy: () => void;
   onDownload: () => void;
   onClose: () => void;
-}
-
-function formatBytes(size: number): string {
-  if (size < 1024) return `${size} B`;
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export default function RevealSecretModal({

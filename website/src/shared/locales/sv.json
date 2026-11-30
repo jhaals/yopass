@@ -44,7 +44,8 @@
     "errorFailedToRead": "Det gick inte att läsa filen",
     "expirationLegendFile": "Den krypterade filen kommer att tas bort automatiskt efter",
     "fileTooLarge": "Filen överskrider den maximala tillåtna storleken på {{maxSize}}",
-    "encrypting": "Krypterar och laddar upp..."
+    "encrypting": "Krypterar och laddar upp...",
+    "removeFile": "Ta bort fil"
   },
   "display": {
     "titleDecryptionKey": "Ange dekrypteringsnyckel",

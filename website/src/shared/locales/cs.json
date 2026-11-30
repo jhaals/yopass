@@ -44,7 +44,8 @@
     "errorFailedToRead": "Nepodařilo se načíst soubor",
     "expirationLegendFile": "Šifrovaný soubor bude automaticky smazán za",
     "fileTooLarge": "Soubor překračuje maximální povolenou velikost {{maxSize}}",
-    "encrypting": "Šifrování a nahrávání..."
+    "encrypting": "Šifrování a nahrávání...",
+    "removeFile": "Odebrat soubor"
   },
   "display": {
     "titleDecryptionKey": "Zadejte dešifrovací klíč",

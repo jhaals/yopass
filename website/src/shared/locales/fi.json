@@ -44,7 +44,8 @@
     "errorFailedToRead": "Tiedoston lukeminen epäonnistui",
     "expirationLegendFile": "Salattu tiedosto poistetaan automaattisesti kun on kulunut",
     "fileTooLarge": "Tiedosto ylittää sallitun enimmäiskoon: {{maxSize}}",
-    "encrypting": "Salataan ja ladataan..."
+    "encrypting": "Salataan ja ladataan...",
+    "removeFile": "Poista tiedosto"
   },
   "display": {
     "titleDecryptionKey": "Syötä purkuavain",

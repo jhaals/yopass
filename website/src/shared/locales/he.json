@@ -44,7 +44,8 @@
     "errorFailedToRead": "קריאת הקובץ נכשלה",
     "expirationLegendFile": "הקובץ המוצפן יימחק אוטומטית לאחר",
     "fileTooLarge": "הקובץ חורג מהגודל המרבי המותר של \u2068{{maxSize}}\u2069",
-    "encrypting": "מצפין ומעלה..."
+    "encrypting": "מצפין ומעלה...",
+    "removeFile": "הסרת הקובץ"
   },
   "display": {
     "titleDecryptionKey": "הזנת מפתח פענוח",

@@ -44,7 +44,8 @@
     "errorFailedToRead": "Datei konnte nicht gelesen werden",
     "expirationLegendFile": "Die verschlüsselte Datei wird automatisch gelöscht nach",
     "fileTooLarge": "Die Datei überschreitet die maximal zulässige Größe von {{maxSize}}",
-    "encrypting": "Verschlüsseln und Hochladen..."
+    "encrypting": "Verschlüsseln und Hochladen...",
+    "removeFile": "Datei entfernen"
   },
   "display": {
     "titleDecryptionKey": "Entschlüsselungsschlüssel eingeben",

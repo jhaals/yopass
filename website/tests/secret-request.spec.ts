@@ -359,6 +359,41 @@ test.describe('Secret Requests', () => {
     await expect(page.locator('#request-note')).toHaveCount(0);
   });
 
+  test('responder can remove a chosen file and pick it again', async ({
+    page,
+  }) => {
+    await page.goto('/#/request');
+    await page.fill('#request-label', 'TLS certificate');
+    await page.click('button:has-text("Create request link")');
+    await expect(page.locator('h2:has-text("Request created")')).toBeVisible({
+      timeout: 15000,
+    });
+    const link = await page.locator('code').textContent();
+
+    await page.goto(link!);
+    await page.click('[role="tab"]:has-text("File")');
+    const file = {
+      name: 'server.pem',
+      mimeType: 'application/x-pem-file',
+      buffer: Buffer.from('pem'),
+    };
+    await page.setInputFiles('#provide-file-input', file);
+    await expect(page.locator('text=server.pem')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Remove file' }).click();
+    await expect(page.locator('text=server.pem')).not.toBeVisible();
+    await expect(page.locator('#provide-file-input')).toBeFocused();
+    await expect(
+      page.locator('button:has-text("Encrypt and send")'),
+    ).toBeDisabled();
+
+    await page.setInputFiles('#provide-file-input', file);
+    await expect(page.locator('text=server.pem')).toBeVisible();
+    await expect(
+      page.locator('button:has-text("Encrypt and send")'),
+    ).toBeEnabled();
+  });
+
   test('full flow with a file response: upload, decrypt, download', async ({
     page,
   }) => {

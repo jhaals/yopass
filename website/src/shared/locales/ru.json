@@ -44,7 +44,8 @@
     "errorFailedToRead": "Не удалось прочитать файл",
     "expirationLegendFile": "Зашифрованный файл будет удалён автоматически через",
     "fileTooLarge": "Файл превышает максимально допустимый размер {{maxSize}}",
-    "encrypting": "Шифрование и загрузка..."
+    "encrypting": "Шифрование и загрузка...",
+    "removeFile": "Удалить файл"
   },
   "display": {
     "titleDecryptionKey": "Введите ключ расшифровки",

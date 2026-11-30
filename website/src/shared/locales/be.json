@@ -44,7 +44,8 @@
     "errorFailedToRead": "Не атрымалася прачытаць файл",
     "expirationLegendFile": "Зашыфраваны файл будзе аўтаматычна выдалены праз",
     "fileTooLarge": "Файл перавышае максімальна дапушчальны памер {{maxSize}}",
-    "encrypting": "Шыфраванне і загрузка..."
+    "encrypting": "Шыфраванне і загрузка...",
+    "removeFile": "Выдаліць файл"
   },
   "display": {
     "titleDecryptionKey": "Увядзіце ключ дэшыфравання",
