@@ -78,3 +78,14 @@ func isPGPEncrypted(content string) bool {
 
 	return strings.HasSuffix(strings.TrimRight(content, " \t\r\n"), "-----END "+pgpMessageType+"-----")
 }
+
+// isBarePGPMessage is isPGPEncrypted for a value that is the armor and
+// nothing else. The parser skips text before the armor and stops reading at
+// its first END line, and either would otherwise be stored as plain text.
+func isBarePGPMessage(content string) bool {
+	end := "-----END " + pgpMessageType + "-----"
+	trimmed := strings.TrimRight(content, " \t\r\n")
+	return strings.HasPrefix(content, "-----BEGIN "+pgpMessageType+"-----") &&
+		strings.Index(content, end) == len(trimmed)-len(end) &&
+		isPGPEncrypted(content)
+}

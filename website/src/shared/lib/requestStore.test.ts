@@ -189,6 +189,7 @@ describe('export/import round-trip', () => {
     const original = request({
       id: 'roundtrip',
       label: 'my request',
+      labelKey: 'label-key',
       revoked: false,
       collected: false,
       fulfilled: true,
@@ -233,10 +234,14 @@ describe('export/import round-trip', () => {
     expect(listStoredRequests()).toEqual([]);
   });
 
-  it.each([{ token: 'other-token' }, { privateKey: 'other-private-key' }])(
+  it.each([
+    { token: 'other-token' },
+    { privateKey: 'other-private-key' },
+    { labelKey: 'other-label-key' },
+  ])(
     'does not replace a stored request that has other credentials: %j',
     patch => {
-      const stored = request({ fulfilled: true });
+      const stored = request({ fulfilled: true, labelKey: 'label-key' });
       saveStoredRequest(stored);
       const events = countChangeEvents();
 
@@ -245,6 +250,18 @@ describe('export/import round-trip', () => {
       ).toThrow(RequestImportConflictError);
       expect(listStoredRequests()).toEqual([stored]);
       expect(events.count()).toBe(0);
+    },
+  );
+
+  it.each([{ labelKey: '' }, { labelKey: undefined }])(
+    'keeps the stored label key when the import has none: %j',
+    patch => {
+      const stored = request({ labelKey: 'label-key' });
+      saveStoredRequest(stored);
+
+      importStoredRequest(exportStoredRequest({ ...stored, ...patch }));
+
+      expect(listStoredRequests()).toEqual([stored]);
     },
   );
 
@@ -258,7 +275,11 @@ describe('export/import round-trip', () => {
     expect(listStoredRequests().map(r => r.id)).toEqual(['req-1', 'req-2']);
   });
 
-  it.each([{ label: 'a\u05d0'.repeat(51) }, { id: 'a\u05d0'.repeat(19) }])(
+  it.each([
+    { label: 'a\u05d0'.repeat(51) },
+    { id: 'a\u05d0'.repeat(19) },
+    { labelKey: 'k'.repeat(257) },
+  ])(
     'rejects a mixed-direction label or ID longer than the server allows: %j',
     oversized => {
       const exported = JSON.stringify({ ...request(), ...oversized });
@@ -289,6 +310,7 @@ describe('export/import round-trip', () => {
 describe('request metadata validation', () => {
   it.each([
     { label: {} },
+    { labelKey: 1 },
     { revoked: 'false' },
     { collected: 1 },
     { fulfilled: 'yes' },
