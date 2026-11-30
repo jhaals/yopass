@@ -196,7 +196,7 @@
     "createSubtitle": "Erstelle einen sicheren Link, über den jemand dir ein Geheimnis senden kann. Die Antwort wird im Browser des Absenders mit einem Schlüssel verschlüsselt, den nur dieser Browser entschlüsseln kann.",
     "inputLabelLabel": "Bezeichnung (optional)",
     "inputLabelPlaceholder": "z.B. Datenbankpasswort für Staging",
-    "inputLabelHint": "Wird in deinem Browser verschlüsselt. Nur wer den Anfrage-Link hat, kann es lesen.",
+    "inputLabelHint": "Wird in deinem Browser verschlüsselt. Nur wer den Anfrage-Link hat, kann sie lesen.",
     "inputNoteLabel": "Notiz (optional)",
     "inputNotePlaceholder": "z. B. Bitte sende die Lesezugangsdaten für die Staging-Datenbank.",
     "buttonAddNote": "Notiz hinzufügen",

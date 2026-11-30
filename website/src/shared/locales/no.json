@@ -196,7 +196,7 @@
     "createSubtitle": "Opprett en sikker lenke som lar noen sende deg en hemmelighet. Svaret krypteres i nettleseren deres med en nøkkel som bare denne nettleseren kan låse opp.",
     "inputLabelLabel": "Etikett (valgfritt)",
     "inputLabelPlaceholder": "f.eks. Databasepassord for staging",
-    "inputLabelHint": "Krypteres i nettleseren din. Bare de som har forespørselslenken, kan lese det.",
+    "inputLabelHint": "Krypteres i nettleseren din. Bare de som har forespørselslenken, kan lese den.",
     "inputNoteLabel": "Melding (valgfritt)",
     "inputNotePlaceholder": "f.eks. Send de skrivebeskyttede påloggingsdetaljene til staging-databasen.",
     "buttonAddNote": "Legg til et notat",

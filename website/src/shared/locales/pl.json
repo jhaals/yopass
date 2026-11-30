@@ -198,7 +198,7 @@
     "createSubtitle": "Utwórz bezpieczny link, który pozwoli komuś wysłać Ci sekret. Odpowiedź jest szyfrowana w ich przeglądarce kluczem, który tylko ta przeglądarka może odblokować.",
     "inputLabelLabel": "Etykieta (opcjonalnie)",
     "inputLabelPlaceholder": "np. Hasło do bazy danych dla środowiska staging",
-    "inputLabelHint": "Szyfrowane w Twojej przeglądarce. Odczytać mogą to tylko osoby mające link żądania.",
+    "inputLabelHint": "Szyfrowane w Twojej przeglądarce. Odczytać mogą ją tylko osoby mające link żądania.",
     "inputNoteLabel": "Notatka (opcjonalnie)",
     "inputNotePlaceholder": "np. Prześlij dane logowania tylko do odczytu do bazy stagingowej.",
     "buttonAddNote": "Dodaj notatkę",

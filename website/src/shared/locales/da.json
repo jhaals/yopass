@@ -196,7 +196,7 @@
     "createSubtitle": "Opret et sikkert link, så nogen kan sende dig en hemmelighed. Svaret krypteres i deres browser med en nøgle, som kun denne browser kan låse op.",
     "inputLabelLabel": "Etiket (valgfri)",
     "inputLabelPlaceholder": "F.eks. adgangskode til testdatabasen",
-    "inputLabelHint": "Krypteres i din browser. Kun dem, der har anmodningslinket, kan læse det.",
+    "inputLabelHint": "Krypteres i din browser. Kun dem, der har anmodningslinket, kan læse den.",
     "inputNoteLabel": "Note (valgfri)",
     "inputNotePlaceholder": "f.eks. Send venligst de skrivebeskyttede loginoplysninger til staging-databasen.",
     "buttonAddNote": "Tilføj en note",

@@ -197,7 +197,7 @@
     "createSubtitle": "Crea un enlace seguro que permite que alguien te envíe un secreto. La respuesta se cifra en su navegador con una clave que solo este navegador puede desbloquear.",
     "inputLabelLabel": "Etiqueta (opcional)",
     "inputLabelPlaceholder": "ej. Contraseña de base de datos para staging",
-    "inputLabelHint": "Se cifra en tu navegador. Solo quienes tengan el enlace de la solicitud pueden leerlo.",
+    "inputLabelHint": "Se cifra en tu navegador. Solo quienes tengan el enlace de la solicitud pueden leerla.",
     "inputNoteLabel": "Nota (opcional)",
     "inputNotePlaceholder": "p. ej. Envía las credenciales de solo lectura de la base de datos de staging.",
     "buttonAddNote": "Añadir una nota",
