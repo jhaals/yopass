@@ -90,13 +90,65 @@ export default function Navbar() {
     </a>
   );
 
+  const authButton =
+    OIDC_ENABLED &&
+    (isAuthenticated ? (
+      <button
+        type="button"
+        onClick={signOut}
+        className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
+        title={t('auth.logout')}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="w-5 h-5 rtl:-scale-x-100"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"
+          />
+        </svg>
+        <span className="hidden sm:inline">{t('auth.logout')}</span>
+      </button>
+    ) : (
+      <a
+        href={`${backendDomain}/auth/login`}
+        onClick={rememberLoginReturn}
+        className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
+        title={t('auth.login')}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="w-5 h-5 rtl:-scale-x-100"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 15l3-3m0 0-3-3m3 3H3.75"
+          />
+        </svg>
+        <span className="hidden sm:inline">{t('auth.login')}</span>
+      </a>
+    ));
+
   if (minimalHeader) {
     return (
       <header className="sticky top-0 z-50 bg-base-100/80 backdrop-blur-lg border-b border-base-300">
         <div className="max-w-5xl mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center min-w-0">{logo}</div>
-            <div className="shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              {/* The responder may have no account, so no sign-in there. */}
+              {!responderPage && authButton}
               <SettingsMenu />
             </div>
           </div>
@@ -242,54 +294,7 @@ export default function Navbar() {
               </a>
             )}
 
-            {OIDC_ENABLED &&
-              (isAuthenticated ? (
-                <button
-                  type="button"
-                  onClick={signOut}
-                  className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
-                  title={t('auth.logout')}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={1.5}
-                    stroke="currentColor"
-                    className="w-5 h-5 rtl:-scale-x-100"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"
-                    />
-                  </svg>
-                  <span className="hidden sm:inline">{t('auth.logout')}</span>
-                </button>
-              ) : (
-                <a
-                  href={`${backendDomain}/auth/login`}
-                  onClick={rememberLoginReturn}
-                  className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
-                  title={t('auth.login')}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={1.5}
-                    stroke="currentColor"
-                    className="w-5 h-5 rtl:-scale-x-100"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 15l3-3m0 0-3-3m3 3H3.75"
-                    />
-                  </svg>
-                  <span className="hidden sm:inline">{t('auth.login')}</span>
-                </a>
-              ))}
+            {authButton}
 
             <SettingsMenu />
           </div>

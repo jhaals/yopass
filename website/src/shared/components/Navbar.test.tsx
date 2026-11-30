@@ -145,3 +145,10 @@ it('keeps navigation on single-segment pages', async () => {
   await render('/upload');
   expect(container.querySelector('a[href="#/"]')).not.toBeNull();
 });
+
+it('keeps sign out on a received secret', async () => {
+  state.config.OIDC_ENABLED = true;
+  state.isAuthenticated = true;
+  await render('/s/key');
+  expect(container.querySelector('button[title="auth.logout"]')).not.toBeNull();
+});
