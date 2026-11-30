@@ -242,9 +242,8 @@ test.describe('Secret Requests', () => {
   }) => {
     // Requester creates a request (generates a real key pair in the browser)
     await page.goto('/#/request');
-    // The label field warns that labels are stored unencrypted
     await expect(
-      page.locator('text=The label is stored unencrypted'),
+      page.locator('text=Encrypted in your browser').first(),
     ).toBeVisible();
     await page.fill('#request-label', 'Staging DB password');
     await page.click('button:has-text("Create request link")');
@@ -263,6 +262,18 @@ test.describe('Secret Requests', () => {
     await expect(
       page.getByRole('button', { name: 'Hide QR Code' }),
     ).toHaveAttribute('aria-expanded', 'true');
+
+    // The "server" holds only ciphertext of the label
+    const created = [...store.values()][0];
+    expect(created.label).toContain('-----BEGIN PGP MESSAGE-----');
+    expect(created.label).not.toContain('Staging');
+
+    // Without the key at the end of the link the responder is stopped
+    await page.goto(link!.slice(0, link!.lastIndexOf('/')));
+    await expect(
+      page.locator('h2:has-text("This link is incomplete")'),
+    ).toBeVisible();
+    await expect(page.locator('#provide-secret')).toHaveCount(0);
 
     // Responder opens the link and submits a secret (encrypted in browser)
     await page.goto(link!);
@@ -328,11 +339,9 @@ test.describe('Secret Requests', () => {
     });
     await page.goto('/#/request');
     await expect(
-      page.getByText(
-        'Anyone with the request link can read the label and note',
-      ),
+      page.getByText('The label and note are encrypted in your browser'),
     ).toBeVisible();
-    // The limit counts characters (code points) like the server. Going over
+    // The limit counts characters (code points), not UTF-16 units. Going over
     // keeps the text, marks the field invalid and blocks submit.
     const submit = page.locator('button:has-text("Create request link")');
     await page.fill('#request-note', '😀'.repeat(20));
@@ -357,7 +366,9 @@ test.describe('Secret Requests', () => {
     await expect(page.locator('h2:has-text("Request created")')).toBeVisible({
       timeout: 15000,
     });
-    expect([...store.values()][0].note).toBe('Read-only creds');
+    const stored = [...store.values()][0].note;
+    expect(stored).toContain('-----BEGIN PGP MESSAGE-----');
+    expect(stored).not.toContain('Read-only');
 
     await page.goto((await page.locator('code').textContent())!);
     await expect(page.getByText('Note from the requester')).toBeVisible();
@@ -605,6 +616,29 @@ test.describe('Secret Requests', () => {
     ).toBeVisible();
   });
 
+  // The recipe in docs/secret-requests.md for API callers: a label encrypted
+  // with gpg --symmetric and the passphrase appended to the link.
+  test('reads a label an API caller encrypted with gpg', async ({ page }) => {
+    await page.goto('/#/request');
+    await page.click('button:has-text("Create request link")');
+    const link = await page.locator('code').textContent({ timeout: 15000 });
+    [...store.values()][0].label = `-----BEGIN PGP MESSAGE-----
+
+jA0EBwMCOjNrX+QDWsVg0mABBS/wFgmR5uRN7Yg8A+LMVr9IojkRtS2FSpc26MkN
+SrwEEg6AemenbdTxGUCIQMbittouPkNnVnRok7hNOBkdbf05c14ZfUoNsxoN7YEq
+A73GvX2dm7LJeATgC8YeS6g=
+=bSih
+-----END PGP MESSAGE-----`;
+
+    await page.goto(
+      link!.replace(/[^/]+$/, '0123456789abcdef0123456789abcdef'),
+    );
+    await expect(
+      page.locator('text=Production API key for ticket #4711 åäö'),
+    ).toBeVisible();
+    await expect(page.locator('#provide-secret')).toBeVisible();
+  });
+
   test('opening a revoked or expired link shows an error', async ({ page }) => {
     await page.goto('/#/r/doesNotExist12345678ab/abcdef0123456789');
     await expect(
@@ -625,7 +659,10 @@ test.describe('Secret Requests', () => {
     // Simulate a malicious server swapping the public key after creation:
     // point the stored request at a different (freshly generated) key by
     // changing the fingerprint segment of the link instead.
-    const tamperedLink = link!.replace(/\/[0-9a-f]{16}$/, '/0123456789abcdef');
+    const tamperedLink = link!.replace(
+      /\/[0-9a-f]{16}\//,
+      '/0123456789abcdef/',
+    );
     await page.goto(tamperedLink);
     await expect(
       page.locator('h2:has-text("Key verification failed")'),
@@ -644,7 +681,7 @@ test.describe('Secret Requests', () => {
 
     // A link truncated at the last slash has nothing to verify the server's
     // public key against, so the form must not be offered.
-    await page.goto(link!.replace(/\/[0-9a-f]{16}$/, ''));
+    await page.goto(link!.replace(/\/[0-9a-f]{16}\/[^/]+$/, ''));
     await expect(
       page.locator('h2:has-text("Key verification failed")'),
     ).toBeVisible();
