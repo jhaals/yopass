@@ -79,7 +79,7 @@ Open [http://localhost:1337](http://localhost:1337) and create your first secret
 
 This setup binds Yopass to `127.0.0.1` without TLS and is intended for local testing or use behind a TLS-terminating reverse proxy. See the [quick-start guide](https://yopass.se/docs/quickstart) for Memcached and other setup options.
 
-The `jhaals/yopass` image runs the Rust server in [`server/`](server/). It takes the same flags and reads the same data as the Go server, with a few [differences](server/README.md#differences-from-the-go-server); users must log in again after switching. The Go server is still published as `jhaals/yopass:go` and `jhaals/yopass:go-<version>`. The images no longer include the `/yopass` CLI; [install the CLI](https://yopass.se/docs/cli) separately.
+The `jhaals/yopass` image runs the Rust server in [`server/`](server/). It takes the same flags and reads the same data as the Go server, with a few [differences](server/README.md#differences-from-the-go-server); users must log in again after switching. The Go server is deprecated and will be removed in a future major release: new features are added to the Rust server only, and the Go server is still published as `jhaals/yopass:go` and `jhaals/yopass:go-<version>` until then. The images no longer include the `/yopass` CLI; [install the CLI](https://yopass.se/docs/cli) separately.
 
 ## Production deployment
 

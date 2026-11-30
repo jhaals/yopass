@@ -8,6 +8,10 @@ description: Complete reference for all yopass-server CLI flags and environment 
 
 Complete reference for `yopass-server`. All flags can also be set via environment variable.
 
+:::note
+The Go server, published as `jhaals/yopass:go`, is deprecated and will be removed in a future major release. The `jhaals/yopass` image runs the Rust server, which takes the same flags and reads the same data; users must log in again after switching.
+:::
+
 ## Configuration methods
 
 **Flags** take precedence. **Environment variables** are the flag name uppercased with dashes replaced by underscores (e.g. `--max-length` → `MAX_LENGTH`).
