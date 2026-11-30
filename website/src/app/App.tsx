@@ -107,13 +107,13 @@ export default function App() {
       <HashRouter>
         <Navbar />
 
-        <div className="relative mb-auto">
+        <div className="relative flex-1 flex flex-col">
           <div className="page-backdrop" aria-hidden="true" />
           {/* Main Content */}
           <main
             id="main-content"
             tabIndex={-1}
-            className="relative w-full max-w-4xl mx-auto px-4 py-12 sm:py-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="relative mb-auto w-full max-w-4xl mx-auto px-4 py-12 sm:py-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <div className="card bg-base-100 border border-base-300 shadow-2xl">
               <div className="card-body p-6 sm:p-10">
@@ -192,6 +192,52 @@ export default function App() {
               </div>
             </div>
           </main>
+          {/* Footer */}
+          <footer className="relative">
+            <div className="max-w-5xl mx-auto px-4 py-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+                  {PRIVACY_NOTICE_URL && PRIVACY_NOTICE_URL.trim() && (
+                    <>
+                      <a
+                        href={PRIVACY_NOTICE_URL}
+                        className={footerLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t('footer.privacyNotice')}
+                      </a>
+                      <span className="text-base-content/30">•</span>
+                    </>
+                  )}
+                  {IMPRINT_URL && IMPRINT_URL.trim() && (
+                    <>
+                      <a
+                        href={IMPRINT_URL}
+                        className={footerLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t('footer.imprint')}
+                      </a>
+                      <span className="text-base-content/30">•</span>
+                    </>
+                  )}
+                  <span className="text-base-content/70">
+                    &copy; 2014&ndash;{new Date().getFullYear()}{' '}
+                    <a
+                      href="https://yopass.se"
+                      className={footerLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Yopass
+                    </a>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </footer>
         </div>
         {revealed && (
           <RevealSecretModal
@@ -211,52 +257,6 @@ export default function App() {
           />
         )}
       </HashRouter>
-      {/* Footer */}
-      <footer>
-        <div className="max-w-5xl mx-auto px-4 py-6">
-          <div className="flex flex-col items-center text-center space-y-4">
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-              {PRIVACY_NOTICE_URL && PRIVACY_NOTICE_URL.trim() && (
-                <>
-                  <a
-                    href={PRIVACY_NOTICE_URL}
-                    className={footerLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('footer.privacyNotice')}
-                  </a>
-                  <span className="text-base-content/30">•</span>
-                </>
-              )}
-              {IMPRINT_URL && IMPRINT_URL.trim() && (
-                <>
-                  <a
-                    href={IMPRINT_URL}
-                    className={footerLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('footer.imprint')}
-                  </a>
-                  <span className="text-base-content/30">•</span>
-                </>
-              )}
-              <span className="text-base-content/70">
-                &copy; 2014&ndash;{new Date().getFullYear()}{' '}
-                <a
-                  href="https://yopass.se"
-                  className={footerLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Yopass
-                </a>
-              </span>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
