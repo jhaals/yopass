@@ -153,7 +153,7 @@ test.describe('Read-Only Mode', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // The help page is reached from the navbar
+    // The help page is reached from the footer
     await page.locator('a[href="#/help"]').click();
     await expect(page.locator('h2:has-text("How it works")')).toBeVisible();
     await expect(

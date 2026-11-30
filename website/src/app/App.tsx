@@ -197,6 +197,14 @@ export default function App() {
             <div className="max-w-5xl mx-auto px-4 py-6">
               <div className="flex flex-col items-center text-center space-y-4">
                 <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+                  {!DISABLE_FEATURES && !READ_ONLY && (
+                    <>
+                      <a href="#/help" className={footerLink}>
+                        {t('header.buttonHelp')}
+                      </a>
+                      <span className="text-base-content/30">•</span>
+                    </>
+                  )}
                   {PRIVACY_NOTICE_URL && PRIVACY_NOTICE_URL.trim() && (
                     <>
                       <a
