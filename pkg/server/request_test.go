@@ -643,6 +643,8 @@ func TestSecretRequestValidation(t *testing.T) {
 		{"plaintext label", map[string]interface{}{"public_key": publicKey, "expiration": 3600, "label": "db password"}},
 		{"plaintext note", map[string]interface{}{"public_key": publicKey, "expiration": 3600, "note": "read-only is enough"}},
 		{"plaintext before the armor", map[string]interface{}{"public_key": publicKey, "expiration": 3600, "label": "db password\n" + mustEncrypt("x")}},
+		{"plaintext on the opening line", map[string]interface{}{"public_key": publicKey, "expiration": 3600, "label": "-----BEGIN PGP MESSAGE-----db password\n" + mustEncrypt("x")}},
+		{"plaintext after the armor", map[string]interface{}{"public_key": publicKey, "expiration": 3600, "label": mustEncrypt("x") + "\ndb password\n-----END PGP MESSAGE-----"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

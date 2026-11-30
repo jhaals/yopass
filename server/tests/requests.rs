@@ -222,10 +222,12 @@ async fn validation() {
     );
     // The server stores ciphertext only: plaintext is refused, not stored.
     let before_armor = format!("db password\n{PGP_MESSAGE}");
+    let on_the_marker_line = format!("-----BEGIN PGP MESSAGE-----db password\n{PGP_MESSAGE}");
     for (field, text) in [
         ("label", "db password"),
         ("note", "db password"),
         ("label", &before_armor),
+        ("label", &on_the_marker_line),
     ] {
         let plain = post(with(field, json!(text))).await;
         assert_eq!(plain.status, 400);

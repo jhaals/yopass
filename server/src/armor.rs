@@ -73,10 +73,13 @@ pub fn is_pgp_encrypted(content: &str) -> bool {
     matches!(decode(content), Some((MESSAGE, body)) if !body.is_empty())
 }
 
-/// Like [`is_pgp_encrypted`], and the armor starts the value: the parser
-/// skips text before it, which would otherwise be stored as plain text.
+/// Like [`is_pgp_encrypted`], and the armor's opening line starts the value:
+/// the parser skips text before it, which would otherwise be stored as plain
+/// text.
 pub fn is_bare_pgp_message(content: &str) -> bool {
-    content.starts_with(&format!("-----BEGIN {MESSAGE}-----")) && is_pgp_encrypted(content)
+    let first = content.split('\n').next().unwrap_or_default();
+    first.trim_end_matches('\r') == format!("-----BEGIN {MESSAGE}-----")
+        && is_pgp_encrypted(content)
 }
 
 /// True when `tag_byte` starts an encrypted message: a PKESK or SKESK packet.
