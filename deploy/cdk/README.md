@@ -2,6 +2,8 @@
 
 This is __primarily__ for the project itself and needs alterations to be used in your own setup.
 
+The stack runs the Go server, which is deprecated. The Rust server has no DynamoDB backend, so there is no replacement for this deployment yet.
+
 ## One-time setup
 
 The stack resolves the yopass license key from SSM Parameter Store at deploy time:

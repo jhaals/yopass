@@ -267,7 +267,7 @@ there until then.
 
 - `cli/`: the Rust CLI released as `yopass`; `cli/tests/compat.rs` checks it against the server, the website's OpenPGP.js, and messages from GnuPG and the removed Go CLI.
 - `server/`: the Rust server published as `jhaals/yopass:latest`.
-- `cmd/yopass-server/`: Go server, published as `jhaals/yopass:go`; flags, dependency setup, and server lifecycle in separate files.
+- `cmd/yopass-server/`: Go server, deprecated (new features go to the Rust server only) and published as `jhaals/yopass:go`; flags, dependency setup, and server lifecycle in separate files.
 - `pkg/yopass/`: encryption, identifiers, links, and expiration helpers.
 - `pkg/server/server.go`: server configuration and route registration.
 - `pkg/server/secret.go`, `server_stream.go`, `request.go`, `receipt.go`: endpoint lifecycles.
