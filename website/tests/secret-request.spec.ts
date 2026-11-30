@@ -254,6 +254,15 @@ test.describe('Secret Requests', () => {
     });
     const link = await page.locator('code').textContent();
     expect(link).toContain('/#/r/');
+    // The next steps tell the requester where the private key lives
+    await expect(page.locator('ol').getByRole('listitem')).toHaveCount(3);
+    await expect(
+      page.locator('text=stored in this browser only'),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Show QR Code' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Hide QR Code' }),
+    ).toHaveAttribute('aria-expanded', 'true');
 
     // Responder opens the link and submits a secret (encrypted in browser)
     await page.goto(link!);

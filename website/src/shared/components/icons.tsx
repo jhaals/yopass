@@ -101,14 +101,6 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
-export function InfoIcon({ className }: IconProps) {
-  return (
-    <Icon className={className} strokeWidth={2}>
-      {path('M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z')}
-    </Icon>
-  );
-}
-
 export function ErrorCircleIcon({ className }: IconProps) {
   return (
     <Icon className={className} strokeWidth={2}>
