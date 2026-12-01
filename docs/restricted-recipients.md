@@ -31,7 +31,7 @@ Restricted recipients are off until you turn them on with `--restricted-recipien
 
 ## Emailed codes
 
-A recipient who has no account with your identity provider, such as someone at a partner company, can prove their address with a one-time code instead. Turn it on with `--recipient-email-code` (`RECIPIENT_EMAIL_CODE`). It needs `--restricted-recipients`, [SMTP](email-notifications#configuration), `--oidc-allowed-domains` and a valid license, and the server refuses to start with it otherwise. `GET /config` reports `RECIPIENT_EMAIL_CODE: true` then.
+A recipient who has no account with your identity provider, such as someone at a partner company, can prove their address with a one-time code instead. Turn it on with `--recipient-email-code` (`RECIPIENT_EMAIL_CODE`). It needs `--restricted-recipients`, [SMTP](email-notifications#setup), `--oidc-allowed-domains` and a valid license, and the server refuses to start with it otherwise. `GET /config` reports `RECIPIENT_EMAIL_CODE: true` then.
 
 - **Who gets a code.** Only an address outside `--oidc-allowed-domains`. Anyone who can sign in must sign in, so the stronger proof of your identity provider is never skipped.
 - **The flow.** The recipient opens the link, chooses to get a code, and types their address. The server mails a six-digit code if that address is the secret's recipient, and answers the same either way, so the page never reveals who the secret is for. Entering the code opens the secret.
@@ -61,7 +61,7 @@ The answer carries `"restricted": true`. **Check it:** a server without the feat
 
 For file uploads, send the percent-encoded address in one `X-Yopass-Recipient` header. A header that cannot be decoded, is empty or is repeated is refused with `400`. With the [CLI](cli), pass `--recipient bob@example.com`. The CLI checks `GET /config` before storing anything and refuses to print a link the server did not confirm, deleting that secret again. The web interface does the same check.
 
-Naming a recipient needs a signed-in session or an [API token](openid-connect#api-tokens), even on an instance where anyone may create secrets. An API token can create restricted secrets but can never open or delete one. A secret created with a token has no sender who may open it, so only the recipient or its expiry removes it.
+Naming a recipient needs a signed-in session or an [API token](openid-connect#machine-to-machine-api-tokens), even on an instance where anyone may create secrets. An API token can create restricted secrets but can never open or delete one. A secret created with a token has no sender who may open it, so only the recipient or its expiry removes it.
 
 `GET /secret/{key}/status` reports `"restricted": true` for a restricted secret. Opening it answers `401` without a session and `403` for anyone who is neither the recipient nor the sender, with `"error": "recipient_required"` or `"not_recipient"`.
 
