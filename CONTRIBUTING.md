@@ -6,9 +6,9 @@ First of all, thank you for taking the time to contribute to Yopass! 🎉
 
 ### Prerequisites
 
-**Backend Development (Go):**
-- Go matching the version in `go.mod`
-- Redis or Memcached for storage
+**Backend Development (Rust):**
+- Rust via [rustup](https://rustup.rs), which installs the toolchain pinned in `rust-toolchain.toml`
+- Valkey, Redis or Memcached for storage
 - Git
 
 **Frontend Development (React/TypeScript):**
@@ -26,11 +26,12 @@ First of all, thank you for taking the time to contribute to Yopass! 🎉
 
 2. **Backend setup:**
    ```bash
-   # Start Redis (for development)
-   docker run -d -p 6379:6379 redis:alpine
+   # Start Valkey (for development)
+   docker run -d -p 6379:6379 valkey/valkey
 
    # Run the server
-   go run ./cmd/yopass-server --database=redis --redis=redis://localhost:6379/0
+   cd server/
+   cargo run -- --database=redis --redis=redis://localhost:6379/0
    ```
 
 3. **Frontend setup:**
@@ -60,13 +61,13 @@ yarn format
 yarn build  # Includes TypeScript compilation
 ```
 
-**Backend (Go):**
+**Backend (Rust):** run in `server/` and `cli/`.
 ```bash
 # Format code
-go fmt ./...
+cargo fmt
 
-# Vet code
-go vet ./...
+# Lint; CI fails on warnings
+cargo clippy --all-targets -- -D warnings
 ```
 
 ### Code Style Guidelines
@@ -79,8 +80,8 @@ go vet ./...
 - No React.FC usage - prefer function declarations
 
 **Backend:**
-- Standard Go formatting with `gofmt`
-- Follow Go best practices and idioms
+- Standard Rust formatting with `rustfmt`
+- No Clippy warnings, and no `unsafe`
 - Use meaningful variable and function names
 - Include comprehensive error handling
 
@@ -114,22 +115,21 @@ the overall percentage as a measure of browser-test coverage.
 
 **Backend Testing:**
 ```bash
-# Run all tests
-go test ./...
+cd server/
 
-# Include database integration tests and race detection
-REDIS_URL=redis://localhost:6379/0 MEMCACHED=localhost:11211 go test -race ./...
+# Run all tests against the in-memory database
+cargo test
 
-# The Lambda adapter is a separate Go module
-(cd deploy/cdk && go test ./...)
+# Include the database integration tests
+REDIS_URL=redis://localhost:6379/0 MEMCACHED=localhost:11211 cargo test
 
-# Run specific package tests
-go test ./pkg/server/...
+# Run one suite
+cargo test --test secrets
 ```
 
-Redis and Memcached tests skip when their environment variables are absent.
-The Lambda module's DynamoDB integration tests require `DYNAMODB_ENDPOINT` pointing
-to DynamoDB Local; its unit tests run without it.
+Database tests skip when their environment variables are absent. The full
+setup, including Valkey, Sentinel and TLS, is in [server/README.md](server/README.md#tests);
+the CLI's tests are described in [cli/README.md](cli/README.md).
 
 **Test Requirements:**
 - **Unit tests** for all utility functions and business logic
@@ -143,9 +143,9 @@ to DynamoDB Local; its unit tests run without it.
 Please submit an issue with a detailed description and as much relevant information as possible:
 
 **For Backend Issues:**
-- Go version
+- Yopass version
 - Operating system
-- Database backend (Redis/Memcached version)
+- Database backend (Valkey/Redis/Memcached version)
 - Server configuration
 - Log output (if available)
 
@@ -171,7 +171,7 @@ Please report security vulnerabilities privately by emailing the maintainers rat
 ### PR Requirements
 
 - [ ] **Tests included** - All changes must have appropriate tests
-- [ ] **Linting passes** - `yarn lint` (frontend) and `go vet ./...` (backend)
+- [ ] **Linting passes** - `yarn lint` (frontend) and `cargo clippy --all-targets -- -D warnings` (backend)
 - [ ] **Tests pass** - Both unit and integration tests
 - [ ] **Documentation updated** - Update relevant docs if needed
 - [ ] **Security reviewed** - Consider security implications of changes
@@ -266,39 +266,7 @@ there until then.
 ### Backend Architecture
 
 - `cli/`: the Rust CLI released as `yopass`; `cli/tests/compat.rs` checks it against the server, the website's OpenPGP.js, and messages from GnuPG and the removed Go CLI.
-- `server/`: the Rust server published as `jhaals/yopass:latest`.
-- `cmd/yopass-server/`: Go server, deprecated (new features go to the Rust server only) and published as `jhaals/yopass:go`; flags, dependency setup, and server lifecycle in separate files.
-- `pkg/yopass/`: encryption, identifiers, links, and expiration helpers.
-- `pkg/server/server.go`: server configuration and route registration.
-- `pkg/server/secret.go`, `server_stream.go`, `request.go`, `receipt.go`: endpoint lifecycles.
-- `pkg/server/policy.go`, `validation.go`: shared creation/access rules and input validation.
-- `pkg/server/config.go`, `health.go`: configuration and operational endpoints.
-- `pkg/server/response.go`, `middleware.go`, `metrics.go`: HTTP response helpers and middleware.
-- `pkg/server/database.go`, `redis.go`, `memcached.go`: the storage contract and adapters.
-- `pkg/server/filestore_*.go`: encrypted blob storage and expiry cleanup.
-- `deploy/cdk/`: a separate Go module containing the Lambda/DynamoDB adapter.
-
-`Database.Status` is non-destructive; `Get` claims one-time values before returning
-them. HTTP retrieval uses `GetAuthorized`: the backend reads a snapshot, calls the
-authorization callback, and conditionally consumes that same version. Denial or
-any intervening write (including an identical-value rewrite) must prevent delivery
-and leave the replacement intact. Custom `Database` adapters must implement this
-method and `DeleteAuthorized` for explicit deletion of either one-time or
-multi-view values; a separate `Status` followed by unconditional `Delete` is not sufficient.
-Missing or concurrently replaced values return `ErrKeyNotFound`.
-
-Redis uses `WATCH`/`MULTI`/`EXEC`, as the existing update path does; Lua scripting
-permissions (`EVAL`/`EVALSHA`) are not required. Memcached uses CAS with immediate
-expiration, and DynamoDB uses a conditional delete against its stored revision.
-
-DynamoDB records without a valid revision are not automatically migrated. One-time
-retrieval, authorized deletion, and updates return `ErrKeyNotFound` without
-modifying those records. Non-destructive status and authorized multi-view reads
-remain available. New writes always receive fresh revisions. When upgrading a
-legacy deployment, stop all legacy writers before an offline migration that adds
-unique revisions while preserving payloads and absolute TTLs, or allow the legacy
-records to expire. A rolling deployment alone does not migrate existing records;
-adding revisions while legacy writers are active cannot provide version safety.
+- `server/`: the Rust server published as `jhaals/yopass:latest`. Its design, the database contract and the test suites are described in [server/README.md](server/README.md).
 
 ### Adding New Features
 
