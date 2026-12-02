@@ -1955,6 +1955,10 @@ async fn a_named_id_token_claim_counts_as_a_verified_email() {
             json!({"email": "user@example.com", "xms_edov": "True"}),
         ),
         (
+            "xms_edov",
+            json!({"email": "user@example.com", "xms_edov": "1"}),
+        ),
+        (
             "verified_primary_email",
             json!({"verified_primary_email": ["USER@example.com"]}),
         ),

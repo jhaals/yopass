@@ -51,7 +51,7 @@ Check your provider's UserInfo claims. OIDC permits providers to omit `email_ver
 
 Entra ID does not send `email_verified`, but it can put its own verification claims in the ID token. Name one with `--oidc-verified-email-claim` and Yopass treats it as proof of a verified address. Keep `--oidc-require-verified-email` at its default; [email notifications](email-notifications) and [restricted recipients](restricted-recipients) then work as with any other provider.
 
-1. In the Entra admin center, open your app registration and add `email` and `xms_edov` as optional claims for the ID token (under **Token configuration**, or in the app manifest). Entra sends neither by default.
+1. In the Entra admin center, open your app registration and add `email` and `xms_edov` as optional claims for the ID token. Entra sends neither by default. If **Token configuration** does not offer `xms_edov`, add it under `optionalClaims.idToken` in the app manifest.
 2. Start Yopass with:
 
 ```bash
@@ -66,7 +66,7 @@ Two kinds of claim are accepted, both read from the signed ID token:
 
 | Claim value | Example | Counts as verified when |
 |---|---|---|
-| `true` | `xms_edov` | the ID token's `email` is the address signing in |
+| `true`, `"true"` or `"1"` | `xms_edov` | the ID token's `email` is the address signing in |
 | An address or a list of addresses | `verified_primary_email` | it holds the address signing in |
 
 Addresses are compared case-insensitively. A login whose claim is missing, false or names another address is refused like any other unverified login.
@@ -75,7 +75,7 @@ Only name a claim your provider documents as verified. Any claim that repeats th
 
 Removing the option only affects new logins. Sessions already signed in keep their verified address until they expire, at most 24 hours later.
 
-`xms_edov` is the claim Microsoft documents for this. It says the email's domain is verified by the tenant the user belongs to, not that the mailbox was confirmed, and it is also true for Microsoft account, Google and one-time passcode guests. Set `--oidc-allowed-domains` to your own domains and restrict the Yopass application to the intended users or groups. See Microsoft's [optional claims reference](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference).
+`xms_edov` is the claim Microsoft documents for this. It says the email's domain is verified by the tenant the user belongs to, not that the mailbox was confirmed, and it is also true for Microsoft account, Google and one-time passcode guests. Set `--oidc-issuer` to your own tenant (`https://login.microsoftonline.com/<tenant-id>/v2.0`), never `common` or `organizations`, which stand for every tenant. Set `--oidc-allowed-domains` to your own domains and restrict the Yopass application to the intended users or groups. See Microsoft's [optional claims reference](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference).
 
 ### Disabling the requirement
 

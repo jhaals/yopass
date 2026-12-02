@@ -953,8 +953,10 @@ fn claim_verifies_email(id_token: &serde_json::Value, claim: &str, email: &str) 
         |v: &Value| !email.is_empty() && v.as_str().is_some_and(|s| s.eq_ignore_ascii_case(email));
     match &id_token[claim] {
         Value::Array(addresses) => addresses.iter().any(is_email),
-        // Some providers send booleans as strings.
-        Value::String(flag) if flag.eq_ignore_ascii_case("true") => is_email(&id_token["email"]),
+        // Entra ID is not consistent about how it encodes the flag.
+        Value::String(flag) if flag == "1" || flag.eq_ignore_ascii_case("true") => {
+            is_email(&id_token["email"])
+        }
         Value::Bool(true) => is_email(&id_token["email"]),
         address => is_email(address),
     }
