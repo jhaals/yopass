@@ -49,7 +49,7 @@ TLS is required by default. If the server does not offer STARTTLS, or its certif
 The server refuses to start with `--smtp-host` when:
 
 - there is no license key, no `--oidc-issuer` or no `--oidc-session-key`, or
-- `--oidc-require-verified-email=false` is set. Mail only goes to addresses your identity provider has verified, so a provider that never sends `email_verified` cannot be used with this feature.
+- `--oidc-require-verified-email=false` is set. Mail only goes to addresses your identity provider has verified, so a provider that never sends `email_verified` needs `--oidc-verified-email-claim` instead, as described for [Microsoft Entra ID](openid-connect#microsoft-entra-id).
 
 ## What the mail contains
 

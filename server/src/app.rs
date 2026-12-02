@@ -103,6 +103,8 @@ pub struct Settings {
     /// Emailed one-time codes for recipients the identity provider does not cover.
     pub recipient_email_code: bool,
     pub allow_unverified_email: bool,
+    /// ID token claim that also counts as a verified address; empty for none.
+    pub verified_email_claim: String,
     pub require_auth: bool,
     /// Also gates viewing, deletion and management routes; implies `require_auth`.
     pub require_auth_all: bool,
@@ -154,6 +156,7 @@ impl Default for Settings {
             restricted_recipients: false,
             recipient_email_code: false,
             allow_unverified_email: false,
+            verified_email_claim: String::new(),
             require_auth: false,
             require_auth_all: false,
             allowed_email_domains: Vec::new(),

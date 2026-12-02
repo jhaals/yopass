@@ -36,6 +36,7 @@ Yopass supports OpenID Connect for user authentication. When configured, a **Sig
 | `--oidc-session-key` | `OIDC_SESSION_KEY` | — | 64-byte hex session key (see [Multi-instance](#multi-instance-deployments)) |
 | `--oidc-allowed-domains` | `OIDC_ALLOWED_DOMAINS` | — | Restrict OIDC logins and authenticated access to these email domains, comma-separated (e.g. `corp.example.com,example.com`) |
 | `--oidc-require-verified-email` | `OIDC_REQUIRE_VERIFIED_EMAIL` | `true` | Require the provider to return `email_verified: true` for new logins. `false` cannot be combined with [restricted recipients](restricted-recipients), which are matched on verified addresses only |
+| `--oidc-verified-email-claim` | `OIDC_VERIFIED_EMAIL_CLAIM` | — | ID token claim that also counts as a verified email, for providers that do not send `email_verified` (see [Microsoft Entra ID](#microsoft-entra-id)) |
 | `--api-token` | `API_TOKEN` | — | Static bearer token(s) for machine clients, formatted as `name:secret` (see [Machine-to-machine](#machine-to-machine-api-tokens)) |
 
 All three of `--oidc-issuer`, `--oidc-client-id`, and `--oidc-redirect-url` are required to enable OIDC.
@@ -46,7 +47,37 @@ By default, new OIDC logins require `email_verified: true` in the provider's Use
 
 Check your provider's UserInfo claims. OIDC permits providers to omit `email_verified`; requesting the `email` scope does not guarantee it will be returned. The [Microsoft identity platform UserInfo endpoint](https://learn.microsoft.com/en-us/entra/identity-platform/userinfo), for example, documents subject, name, and email claims without `email_verified`.
 
-For providers that omit verification, administrators can explicitly disable this requirement. [Restricted recipients](restricted-recipients), which are matched on verified addresses only, cannot be turned on then. Disable it with either:
+### Microsoft Entra ID
+
+Entra ID does not send `email_verified`, but it can put its own verification claims in the ID token. Name one with `--oidc-verified-email-claim` and Yopass treats it as proof of a verified address. Keep `--oidc-require-verified-email` at its default; [email notifications](email-notifications) and [restricted recipients](restricted-recipients) then work as with any other provider.
+
+1. In the Entra admin center, open your app registration and add `email` and `xms_edov` as optional claims for the ID token (under **Token configuration**, or in the app manifest). Entra sends neither by default.
+2. Start Yopass with:
+
+```bash
+--oidc-verified-email-claim=xms_edov
+```
+
+or `OIDC_VERIFIED_EMAIL_CLAIM=xms_edov`.
+
+3. Have users sign in again. Sessions from before the change still count as unverified.
+
+Two kinds of claim are accepted, both read from the signed ID token:
+
+| Claim value | Example | Counts as verified when |
+|---|---|---|
+| `true` | `xms_edov` | the ID token's `email` is the address signing in |
+| An address or a list of addresses | `verified_primary_email` | it holds the address signing in |
+
+Addresses are compared case-insensitively. A login whose claim is missing, false or names another address is refused like any other unverified login.
+
+Only name a claim your provider documents as verified. Any claim that repeats the user's address would pass, including ones the provider does not vouch for, such as `preferred_username`. The server refuses to start with `email` as the claim. This option is not available in the deprecated Go server.
+
+`xms_edov` is the claim Microsoft documents for this. It says the email's domain is verified by the tenant the user belongs to, not that the mailbox was confirmed, and it is also true for Microsoft account, Google and one-time passcode guests. Set `--oidc-allowed-domains` to your own domains and restrict the Yopass application to the intended users or groups. See Microsoft's [optional claims reference](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference).
+
+### Disabling the requirement
+
+For providers that omit verification and have no such claim, administrators can explicitly disable this requirement. [Restricted recipients](restricted-recipients), which are matched on verified addresses only, cannot be turned on then. Disable it with either:
 
 ```bash
 --oidc-require-verified-email=false
@@ -60,7 +91,7 @@ OIDC_REQUIRE_VERIFIED_EMAIL=false
 
 This opt-out accepts both missing and explicitly false verification claims. It does not bypass subject validation or `--oidc-allowed-domains`, and the server logs a startup warning when it is enabled with OIDC. Yopass then trusts the provider's email assertion without evidence of verification. Use it only when the provider controls the email attribute and application access appropriately.
 
-For Microsoft Entra deployments, configure the intended tenant and restrict access to the Yopass application to the intended users or groups, including an explicit guest-access policy. Ensure users cannot supply an arbitrary allowed-domain email attribute. An email suffix alone does not establish organization membership. Do not enable the opt-out merely to make a login error disappear without checking these controls.
+For Microsoft Entra deployments, prefer the [verification claim](#microsoft-entra-id) over this opt-out. If you do opt out, configure the intended tenant and restrict access to the Yopass application to the intended users or groups, including an explicit guest-access policy. Ensure users cannot supply an arbitrary allowed-domain email attribute. An email suffix alone does not establish organization membership. Do not enable the opt-out merely to make a login error disappear without checking these controls.
 
 ---
 
