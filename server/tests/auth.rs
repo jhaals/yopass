@@ -970,6 +970,8 @@ struct IdpBehaviour {
     id_token_azp: Option<String>,
     id_token_iss: Option<String>,
     id_token_exp: i64,
+    /// Further ID token claims, as an object.
+    id_token_extra: Value,
     /// A number or an RFC 3339 string, to cover both forms providers send.
     id_token_iat: Value,
     signing_key: &'static str,
@@ -1095,6 +1097,9 @@ async fn token(State(idp): State<FakeIdp>, body: bytes::Bytes) -> Response {
     if behaviour.rfc3339_updated_at {
         claims["updated_at"] = json!("2026-01-01T00:00:00.000Z");
     }
+    for (name, value) in behaviour.id_token_extra.as_object().unwrap() {
+        claims[name] = value.clone();
+    }
     let mut header = Header::new(behaviour.algorithm);
     header.kid = Some("k1".into());
     let key = if behaviour.algorithm == Algorithm::HS256 {
@@ -1131,6 +1136,7 @@ fn default_behaviour() -> IdpBehaviour {
         id_token_azp: None,
         id_token_iss: None,
         id_token_exp: now_unix() + 600,
+        id_token_extra: json!({}),
         id_token_iat: json!(now_unix()),
         signing_key: SIGNING_KEY,
         published_key: SIGNING_KEY,
@@ -1918,6 +1924,110 @@ async fn expired_license_blocks_new_logins_but_keeps_sessions_and_protection() {
         200
     );
     assert_eq!(harness.get("/config").await.json()["OIDC_ENABLED"], true);
+}
+
+/// Microsoft Entra ID never sends `email_verified`; an operator can name the ID
+/// token claim that vouches for the address instead.
+#[tokio::test]
+async fn a_named_id_token_claim_counts_as_a_verified_email() {
+    let (idp, config) = FakeIdp::start().await;
+    let login = async |claim: &'static str, id_token: Value| {
+        idp.set(|b| {
+            b.userinfo = json!({"sub": "user-1", "email": "user@example.com"});
+            b.id_token_extra = id_token;
+        });
+        let flow = run_login(
+            &config,
+            &idp,
+            |s| s.verified_email_claim = claim.into(),
+            &[],
+        )
+        .await;
+        (flow.callback.status, flow)
+    };
+    for (claim, id_token) in [
+        (
+            "xms_edov",
+            json!({"email": "User@Example.com", "xms_edov": true}),
+        ),
+        (
+            "xms_edov",
+            json!({"email": "user@example.com", "xms_edov": "True"}),
+        ),
+        (
+            "xms_edov",
+            json!({"email": "user@example.com", "xms_edov": "1"}),
+        ),
+        (
+            "verified_primary_email",
+            json!({"verified_primary_email": ["USER@example.com"]}),
+        ),
+        (
+            "verified_primary_email",
+            json!({"verified_primary_email": "user@example.com"}),
+        ),
+    ] {
+        let (status, flow) = login(claim, id_token.clone()).await;
+        assert_eq!(status, 302, "{id_token}");
+        // The session carries it, which is what email notifications check.
+        let cookie = flow.session_set_cookie.unwrap();
+        let value = cookie.split(';').next().unwrap().split_once('=').unwrap().1;
+        let session: Session = flow
+            .harness
+            .app
+            .sessions
+            .as_ref()
+            .unwrap()
+            .open(yopass_server::auth::SESSION_COOKIE, value)
+            .unwrap();
+        assert!(session.email_verified, "{id_token}");
+    }
+    for (claim, id_token) in [
+        // Not opted in.
+        ("", json!({"email": "user@example.com", "xms_edov": true})),
+        ("xms_edov", json!({"email": "user@example.com"})),
+        (
+            "xms_edov",
+            json!({"email": "user@example.com", "xms_edov": false}),
+        ),
+        (
+            "xms_edov",
+            json!({"email": "user@example.com", "xms_edov": 1}),
+        ),
+        // The flag speaks for the token's own address, which is another one.
+        (
+            "xms_edov",
+            json!({"email": "other@example.com", "xms_edov": true}),
+        ),
+        ("xms_edov", json!({"xms_edov": true})),
+        (
+            "verified_primary_email",
+            json!({"verified_primary_email": ["other@example.com"]}),
+        ),
+        (
+            "verified_primary_email",
+            json!({"verified_primary_email": []}),
+        ),
+    ] {
+        let (status, flow) = login(claim, id_token.clone()).await;
+        assert_eq!(status, 403, "{claim} {id_token}");
+        assert_eq!(flow.harness.last_audit()["error"], "email not verified");
+    }
+    // No address to vouch for.
+    idp.set(|b| {
+        b.userinfo = json!({"sub": "user-1"});
+        b.id_token_extra = json!({"email": "", "xms_edov": true, "verified_primary_email": ""});
+    });
+    for claim in ["xms_edov", "verified_primary_email"] {
+        let flow = run_login(
+            &config,
+            &idp,
+            |s| s.verified_email_claim = claim.into(),
+            &[],
+        )
+        .await;
+        assert_eq!(flow.callback.status, 403, "{claim}");
+    }
 }
 
 #[tokio::test]

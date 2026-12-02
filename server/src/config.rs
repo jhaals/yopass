@@ -251,6 +251,9 @@ pub struct Config {
     /// Require email_verified=true for OIDC logins
     #[arg(long, env = "OIDC_REQUIRE_VERIFIED_EMAIL", default_value = "true", default_missing_value = "true", num_args = 0..=1, require_equals = true, value_parser = parse_bool)]
     pub oidc_require_verified_email: bool,
+    /// ID token claim that also proves a verified email, for providers without email_verified (Microsoft Entra ID: xms_edov)
+    #[arg(long, env = "OIDC_VERIFIED_EMAIL_CLAIM", default_value = "")]
+    pub oidc_verified_email_claim: String,
     /// 64-byte hex-encoded session key for multi-instance deployments
     #[arg(
         long,
@@ -493,6 +496,10 @@ impl Config {
         {
             return Err("--recipient-email-code requires --oidc-allowed-domains: codes only go to recipients outside them".into());
         }
+        // The address a login claims is not evidence that it is verified.
+        if self.oidc_verified_email_claim.trim() == "email" {
+            return Err("--oidc-verified-email-claim cannot be email: name a claim that vouches for the address, such as xms_edov".into());
+        }
         if !self.oidc_issuer.is_empty() && !self.oidc_require_verified_email {
             tracing::warn!(
                 "OIDC email verification disabled: trusting provider email assertions without verification"
@@ -603,6 +610,7 @@ impl Config {
             restricted_recipients: self.restricted_recipients,
             recipient_email_code: self.recipient_email_code,
             allow_unverified_email: !self.oidc_require_verified_email,
+            verified_email_claim: self.oidc_verified_email_claim.trim().to_owned(),
             require_auth: self.creation_requires_auth(),
             require_auth_all: self.require_auth_all,
             allowed_email_domains: list(&self.oidc_allowed_domains),
@@ -773,6 +781,15 @@ mod tests {
     }
 
     #[test]
+    fn the_verified_email_claim_cannot_be_the_address_itself() {
+        let check = |claim: &str| {
+            config(&[&format!("--oidc-verified-email-claim={claim}")]).validate(&valid_license())
+        };
+        assert!(check("xms_edov").is_ok());
+        assert!(check(" email ").is_err());
+    }
+
+    #[test]
     fn smtp_needs_a_license_oidc_verified_emails_and_a_sender() {
         let oidc = "--oidc-issuer=https://id.example.com";
         let key = format!("--oidc-session-key={}", "ab".repeat(64));
@@ -781,6 +798,8 @@ mod tests {
         let with_key = |args: &[&str]| config(&[args, &[key.as_str()]].concat());
         let check = |args: &[&str]| with_key(args).validate(&valid_license());
         assert!(check(&[oidc, host, from]).is_ok());
+        // Entra ID: a named claim stands in for email_verified.
+        assert!(check(&[oidc, host, from, "--oidc-verified-email-claim=xms_edov"]).is_ok());
         // The key seals the stored addresses, so it must outlive the process.
         assert!(
             config(&[oidc, host, from])

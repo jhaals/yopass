@@ -929,6 +929,37 @@ struct UserInfo {
     email_verified: bool,
     #[serde(default)]
     name: String,
+    /// The verified ID token's claims, for `--oidc-verified-email-claim`.
+    #[serde(skip)]
+    id_token: serde_json::Value,
+}
+
+/// The claims of an ID token. Does not verify it: `complete` does that first.
+fn id_token_payload(jwt: &str) -> serde_json::Value {
+    jwt.split('.')
+        .nth(1)
+        .and_then(|part| URL_SAFE_NO_PAD.decode(part).ok())
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default()
+}
+
+/// Whether the ID token claim an operator named vouches for `email`, for
+/// providers without `email_verified`. A flag (Microsoft Entra ID's `xms_edov`)
+/// speaks for the token's own `email`, so that must be the address signing in.
+/// Any other value must hold the address itself (`verified_primary_email`).
+fn claim_verifies_email(id_token: &serde_json::Value, claim: &str, email: &str) -> bool {
+    use serde_json::Value;
+    let is_email =
+        |v: &Value| !email.is_empty() && v.as_str().is_some_and(|s| s.eq_ignore_ascii_case(email));
+    match &id_token[claim] {
+        Value::Array(addresses) => addresses.iter().any(is_email),
+        // Entra ID is not consistent about how it encodes the flag.
+        Value::String(flag) if flag == "1" || flag.eq_ignore_ascii_case("true") => {
+            is_email(&id_token["email"])
+        }
+        Value::Bool(true) => is_email(&id_token["email"]),
+        address => is_email(address),
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -1218,11 +1249,12 @@ impl Oidc {
             return Err(CallbackError::Rejected("ID token issued to another client"));
         }
         let subject = claims.subject().to_string();
-        let info = self.userinfo(tokens.access_token()).await?;
+        let mut info = self.userinfo(tokens.access_token()).await?;
         // The spec requires this: userinfo for another subject must not be used.
         if !info.sub.is_empty() && info.sub != subject {
             return Err(CallbackError::Rejected("userinfo subject mismatch"));
         }
+        info.id_token = id_token_payload(&id_token.to_string());
         Ok(info)
     }
 
@@ -1327,7 +1359,10 @@ pub async fn callback(
         return json_error(StatusCode::UNAUTHORIZED, "Invalid OIDC response");
     }
     audit.set_user(&info.email, &info.sub);
-    if !app.settings.allow_unverified_email && !info.email_verified {
+    let claim = &app.settings.verified_email_claim;
+    let email_verified = info.email_verified
+        || (!claim.is_empty() && claim_verifies_email(&info.id_token, claim, &info.email));
+    if !app.settings.allow_unverified_email && !email_verified {
         tracing::info!("login rejected: email not verified by OIDC provider");
         audit.denied("email not verified");
         return (
@@ -1350,7 +1385,7 @@ pub async fn callback(
         sub: info.sub,
         email: info.email,
         name: info.name,
-        email_verified: info.email_verified,
+        email_verified,
         api_token: false,
         email_code: false,
     };
