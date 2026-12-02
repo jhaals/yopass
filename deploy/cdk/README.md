@@ -2,7 +2,7 @@
 
 This is __primarily__ for the project itself and needs alterations to be used in your own setup.
 
-The stack runs the Go server, which is deprecated. The Rust server has no DynamoDB backend, so there is no replacement for this deployment yet.
+**This deployment is no longer supported.** It runs the Go server on Lambda with DynamoDB, and 17.0.0 is the Go server's last release. The Rust server has no DynamoDB backend; run it with Valkey, Redis or Memcached instead. Secrets in DynamoDB are not migrated.
 
 ## One-time setup
 

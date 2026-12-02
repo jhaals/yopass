@@ -1,6 +1,6 @@
 # yopass-server (Rust)
 
-The Rust implementation of `yopass-server`, published as the `jhaals/yopass:latest` Docker image and the version tags (`next` and `next-<version>` remain as aliases). The Go server in `cmd/yopass-server` is deprecated and will be removed in a future major release. Until then it is still published as `jhaals/yopass:go` and `go-<version>`, for anyone who needs to switch back, and logs a warning at startup.
+The Rust implementation of `yopass-server`, published as the `jhaals/yopass:latest` Docker image and the version tags (`next` and `next-<version>` remain as aliases). The Go server in `cmd/yopass-server` is deprecated and 17.0.0 is its last release. It is still published there as `jhaals/yopass:go` and `go-<version>`, for anyone who needs to switch back, and logs a warning at startup.
 
 It serves the same frontend, takes the same flags and environment variables, and stores the same data format, so it can run against an existing Memcached, Redis or Valkey. Both servers can share a backend at the same time, and one-time claims hold across them.
 

@@ -38,7 +38,7 @@ func main() {
 		os.Exit(0)
 	}
 
-	logger.Warn("The Go server is deprecated and will be removed in a future major release; switch to the Rust server, the jhaals/yopass image")
+	logger.Warn("The Go server is deprecated and this is its last release; switch to the Rust server, the jhaals/yopass image")
 
 	registry := setupRegistry()
 	licenseStatus := setupLicense(logger, registry)
