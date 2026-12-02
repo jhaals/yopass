@@ -1,3 +1,8 @@
+# The Go and Rust server jobs upload on every commit. Wait for both, or the status
+# is first computed from one of them alone and reports a false drop.
+codecov:
+  notify:
+    after_n_builds: 2
 # The CLI job only runs when the CLI changes, so other commits reuse its last upload.
 flag_management:
   individual_flags:
