@@ -73,6 +73,8 @@ Addresses are compared case-insensitively. A login whose claim is missing, false
 
 Only name a claim your provider documents as verified. Any claim that repeats the user's address would pass, including ones the provider does not vouch for, such as `preferred_username`. The server refuses to start with `email` as the claim.
 
+Removing the option only affects new logins. Sessions already signed in keep their verified address until they expire, at most 24 hours later.
+
 `xms_edov` is the claim Microsoft documents for this. It says the email's domain is verified by the tenant the user belongs to, not that the mailbox was confirmed, and it is also true for Microsoft account, Google and one-time passcode guests. Set `--oidc-allowed-domains` to your own domains and restrict the Yopass application to the intended users or groups. See Microsoft's [optional claims reference](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference).
 
 ### Disabling the requirement
