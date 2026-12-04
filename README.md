@@ -79,7 +79,7 @@ Open [http://localhost:1337](http://localhost:1337) and create your first secret
 
 This setup binds Yopass to `127.0.0.1` without TLS and is intended for local testing or use behind a TLS-terminating reverse proxy. See the [quick-start guide](https://yopass.se/docs/quickstart) for Memcached and other setup options.
 
-The `jhaals/yopass` image runs the Rust server in [`server/`](server/). The Go server was removed after 17.0.0, its last release; its source is at the [`17.0.0` tag](https://github.com/jhaals/yopass/tree/17.0.0), and `jhaals/yopass:go` and `jhaals/yopass:go-<version>` are not published after it. The Rust server takes the same flags and reads the same data, with a few [differences](server/README.md#differences-from-the-go-server); users must log in again after switching. The images do not include the `/yopass` CLI; [install the CLI](https://yopass.se/docs/cli) separately.
+The `jhaals/yopass` image runs the Rust server in [`server/`](server/). The Go server was removed after 17.0.0, its last release; its source is at the [`17.0.0` tag](https://github.com/jhaals/yopass/tree/17.0.0), and `jhaals/yopass:go` and `jhaals/yopass:go-<version>` are not published after it. The Rust server takes the same flags and reads the same data, with a few [differences](server/README.md#differences-from-the-go-server); users must log in again after switching. The Go server's DynamoDB backend has no Rust counterpart and its secrets are not migrated: move to Valkey, Redis or Memcached, and expect outstanding links to stop working. The images do not include the `/yopass` CLI; [install the CLI](https://yopass.se/docs/cli) separately.
 
 ## Production deployment
 
