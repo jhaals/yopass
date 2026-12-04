@@ -90,6 +90,7 @@ Yopass must be served over HTTPS in production so the web application and encryp
 | Docker Compose with automatic Let's Encrypt certificates | [`deploy/docker-compose/with-nginx-proxy-and-letsencrypt`](deploy/docker-compose/with-nginx-proxy-and-letsencrypt) |
 | Docker Compose behind an existing reverse proxy | [`deploy/docker-compose/insecure`](deploy/docker-compose/insecure) |
 | Kubernetes | [`deploy/yopass-k8.yaml`](deploy/yopass-k8.yaml) |
+| One-click deploy on your own server with Appdonia | [![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/yopass) |
 
 The [TLS guide](https://yopass.se/docs/tls) covers built-in TLS and reverse proxy configurations for Nginx, Caddy, and Traefik.
 
