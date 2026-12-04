@@ -29,19 +29,15 @@ an operator's ability to configure a destination as an SSRF on its own.
 
 ## Focus and scope
 
-Prioritize pkg/server, pkg/yopass, cmd/yopass-server, server/src, cli/src and
-website/src.
+Prioritize server/src, cli/src and website/src.
 
-Yopass is moving to Rust. server/ is a Rust reimplementation of the Go server,
-published as the jhaals/yopass:latest image, and cli/ is the Rust CLI. Both are
-in scope with the same severity as their Go counterparts. The Rust server takes
-the same flags and data format; server/README.md lists its intended differences
-from Go. Any other behavioural difference that weakens a guarantee is a bug.
+server/ is the Rust server, published as the jhaals/yopass:latest image, and
+cli/ is the Rust CLI. The server reads data written by the Go server it
+replaced; server/README.md lists its intended differences from it.
 Include file path handling, streaming limits, cleanup, cryptography, session and
 token validation, security headers, browser rendering, audit logging, webhook
-signatures, and unintended disclosure through logs or metadata. The Lambda
-adapter in deploy/cdk is also relevant. Business feature implementations are
-in scope; existing Go tests exercise them with locally constructed test state,
+signatures, and unintended disclosure through logs or metadata. Business
+feature implementations are in scope; existing tests exercise them with locally constructed test state,
 so scanning does not need a production license or private signing key.
 
 Use SECURITY.md and docs/ for the intended guarantees. Per SECURITY.md, do not
@@ -53,11 +49,9 @@ instances or other external services; use local fixtures and mocks.
 
 ## Build and offline testing
 
-The image retains the checkout at /src, Go, Rust and Node toolchains, Go module
-and Cargo caches, debug builds of every Rust target, website/node_modules and all
-three Playwright browsers. Go workspace mode is disabled so the root module and
-deploy/cdk can be exercised separately. The Go server binary is
-/usr/local/bin/yopass-server; the Rust binaries are
+The image retains the checkout at /src, Rust and Node toolchains, the Cargo
+cache, debug builds of every Rust target, website/node_modules and all
+three Playwright browsers. The binaries are
 /src/server/target/debug/yopass-server and /src/cli/target/debug/yopass. Compiled
 frontend assets are in /src/website/dist and /src/public.
 
@@ -66,10 +60,6 @@ In the scanner's offline shell, start the installed local databases and run:
 ```sh
 memcached -u root -l 127.0.0.1 -p 11211 -d
 redis-server --bind 127.0.0.1 --port 6379 --daemonize yes --save "" --appendonly no
-cd /src
-MEMCACHED=127.0.0.1:11211 REDIS_URL=redis://127.0.0.1:6379/0 go test -race ./cmd/... ./pkg/...
-cd /src/deploy/cdk
-go test -race ./...
 cd /src/server
 # Without SENTINEL_URL the Sentinel tests skip, and the replica tests need the
 # replica online, so check both before running cargo test.
@@ -80,8 +70,7 @@ replica_online() {
 }
 for _ in $(seq 100); do replica_online && break; sleep 0.2; done
 replica_online || echo "ERROR: the Redis replica did not come online"
-MEMCACHED=127.0.0.1:11211 REDIS_URL=redis://127.0.0.1:6379/0 \
-  YOPASS_GO_SERVER=/usr/local/bin/yopass-server cargo test --locked
+MEMCACHED=127.0.0.1:11211 REDIS_URL=redis://127.0.0.1:6379/0 cargo test --locked
 cd /src/cli
 YOPASS_REQUIRE_OPENPGPJS=1 cargo test --locked
 cd /src/website
@@ -89,13 +78,10 @@ yarn test:unit
 CI=true yarn test:e2e
 ```
 
-The CDK tests that require DYNAMODB_ENDPOINT need a local DynamoDB emulator;
-none is bundled, and those tests skip without the variable. The Rust tests that
-need VALKEY_URL or REDIS_TLS_URL skip without them. YOPASS_GO_SERVER enables
-the Go/Rust parity tests in server/tests/parity.rs. S3 and OIDC tests use local
+The tests that need VALKEY_URL or REDIS_TLS_URL skip without them. S3 and OIDC tests use local
 mocks. Playwright starts its own Vite server; the existing browser tests use
 fixtures and are not a substitute for testing the server APIs. To exercise the
-application manually, run either server from /src (the default asset path,
+application manually, run the server from /src (the default asset path,
 `public`, is relative) with `--memcached=127.0.0.1:11211` and
 use its HTTP listener on port 1337, or a CLI against that local listener.
 

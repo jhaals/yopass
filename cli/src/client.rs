@@ -1,4 +1,4 @@
-//! HTTP client for the yopass API, mirroring pkg/yopass/client.go.
+//! HTTP client for the yopass API, mirroring the former Go client.
 
 use percent_encoding::{percent_encode, utf8_percent_encode, AsciiSet, CONTROLS, NON_ALPHANUMERIC};
 use serde::de::{DeserializeOwned, Deserializer, IgnoredAny, MapAccess, Visitor};

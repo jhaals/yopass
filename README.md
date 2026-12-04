@@ -79,7 +79,7 @@ Open [http://localhost:1337](http://localhost:1337) and create your first secret
 
 This setup binds Yopass to `127.0.0.1` without TLS and is intended for local testing or use behind a TLS-terminating reverse proxy. See the [quick-start guide](https://yopass.se/docs/quickstart) for Memcached and other setup options.
 
-The `jhaals/yopass` image runs the Rust server in [`server/`](server/). It takes the same flags and reads the same data as the Go server, with a few [differences](server/README.md#differences-from-the-go-server); users must log in again after switching. The Go server is deprecated and 17.0.0 is its last release: new features are added to the Rust server only, and `jhaals/yopass:go` and `jhaals/yopass:go-<version>` are not published after it. The images no longer include the `/yopass` CLI; [install the CLI](https://yopass.se/docs/cli) separately.
+The `jhaals/yopass` image runs the Rust server in [`server/`](server/). The Go server was removed after 17.0.0, its last release; its source is at the [`17.0.0` tag](https://github.com/jhaals/yopass/tree/17.0.0), and `jhaals/yopass:go` and `jhaals/yopass:go-<version>` are not published after it. The Rust server takes the same flags and reads the same data, with a few [differences](server/README.md#differences-from-the-go-server); users must log in again after switching. The images do not include the `/yopass` CLI; [install the CLI](https://yopass.se/docs/cli) separately.
 
 ## Production deployment
 
@@ -138,7 +138,7 @@ The [server options reference](https://yopass.se/docs/server-options) documents 
 
 ## Contributing
 
-Bug reports, fixes, and translations are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to set up the Go backend and React frontend locally. For security vulnerabilities, follow the private reporting process in [SECURITY.md](SECURITY.md).
+Bug reports, fixes, and translations are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to set up the Rust backend and React frontend locally. For security vulnerabilities, follow the private reporting process in [SECURITY.md](SECURITY.md).
 
 Yopass supports multiple languages through react-i18next. See the [current translations](website/src/shared/lib/i18n.ts) and [an example translation pull request](https://github.com/jhaals/yopass/pull/3024).
 

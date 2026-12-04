@@ -49,7 +49,7 @@ These binaries do not need Docker, a Rust toolchain, or any other runtime.
 To pin a release, select its version in GitHub Releases and download the matching
 `yopass_<version>_<os>_<arch>.tar.gz` archive (`.zip` on Windows).
 Each release includes `yopass_<version>_checksums.txt` with SHA-256 checksums.
-Older releases contain the [legacy Go CLI](#legacy-go-cli) under the same names, and
+Releases up to 16.0.1 contain the earlier Go CLI under the same names, and
 the oldest may only contain source archives.
 
 ### Build from source
@@ -189,34 +189,3 @@ Decryption needs no configuration in either case: the key derivation type is sto
 - Files are held in memory while they are encrypted and decrypted, and files of 4 GiB or more cannot be encrypted.
 - Decryption limits sender-selected Argon2 memory to 128 MiB (memory exponent 17), and to 16 passes and parallelism 16. Messages with more than 8 password key packets are refused. Yopass-generated Argon2 messages use 64 MiB and remain compatible. The web client applies the same per-packet limits. Because the web client derives a key for every key packet, it also counts the 16 passes over all key packets of a message together, limits their combined iteration count to 65,011,712 bytes (the most one key packet can request), and refuses iterated hashes other than SHA-1, SHA-256, SHA-384 and SHA-512. Messages created by external tools with higher costs are rejected. The CLI also refuses signed messages with more than 8 signature packets, and messages with more than 64 KiB of packets in front of the encrypted data, or in front of the content inside it.
 - The CLI and browser limit each compressed OpenPGP packet to 1 MiB of decompressed data, including text, request responses and streamed files. Yopass creates uncompressed messages, so this does not impose a new size limit on Yopass-generated files. Oversized compressed messages from external tools are rejected through the existing decryption error flow.
-
-## Legacy Go CLI
-
-The CLI was rewritten in Rust. The Go CLI is no longer in the repository and gets no further fixes. It reads and writes the same messages, so both can exchange secrets. If you still need it, install it from source at 16.3.0, the last release that contains it:
-
-```bash
-go install github.com/jhaals/yopass/cmd/yopass@16.3.0
-```
-
-The existing release tags do not use Go module semantic versioning, so Go resolves
-them as revisions and may display a pseudo-version. `@latest` can resolve to the
-default branch, which no longer has the Go CLI, so always name the tag.
-
-The legacy CLI reads `~/.config/yopass/defaults.<json|toml|yml|hcl|ini|...>` and defaults to the public `yopass.se` server. You can bake in other defaults at build time:
-
-```bash
-go install -ldflags "-X main.defaultAPI=https://api.example.com -X main.defaultURL=https://example.com" \
-  github.com/jhaals/yopass/cmd/yopass@16.3.0
-```
-
-### Moving from the Go CLI
-
-The flags are the same. These are the changes most likely to affect you:
-
-- `--api` and `--url` are required, as there is no default server. For the public instance, use `--api https://api.yopass.se --url https://yopass.se`.
-- The config file is now `~/.config/yopass/config.yaml`. The CLI refuses to run while an old `defaults.*` file exists, so rename it, convert it to YAML if needed, and check it against the strict rules under [Config file](#config-file). `key`, `file` and `decrypt` can no longer be set there.
-- An `--api` address that redirects, such as `http://` to `https://`, is an error.
-- `--help` prints to stdout, flag errors exit with code 2, and positional arguments are errors.
-- Empty input on stdin is an error.
-
-See [`cli/README.md`](https://github.com/jhaals/yopass/blob/master/cli/README.md) for the full list.

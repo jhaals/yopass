@@ -5,7 +5,7 @@ use serde::Deserialize;
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
-const LICENSE_PUBLIC_KEY: &[u8] = include_bytes!("../../pkg/server/license_public.pem");
+const LICENSE_PUBLIC_KEY: &[u8] = include_bytes!("license_public.pem");
 const WARN_WINDOW_SECONDS: i64 = 30 * 86400;
 const WARN_INTERVAL_SECONDS: i64 = 86400;
 

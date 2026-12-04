@@ -1,8 +1,8 @@
 # yopass-server (Rust)
 
-The Rust implementation of `yopass-server`, published as the `jhaals/yopass:latest` Docker image and the version tags (`next` and `next-<version>` remain as aliases). The Go server in `cmd/yopass-server` is deprecated and 17.0.0 is its last release. It is still published there as `jhaals/yopass:go` and `go-<version>`, for anyone who needs to switch back, and logs a warning at startup.
+The Rust implementation of `yopass-server`, published as the `jhaals/yopass:latest` Docker image and the version tags (`next` and `next-<version>` remain as aliases). It replaced the Go server, which was removed after 17.0.0, its last release. The Go source is at the [`17.0.0` tag](https://github.com/jhaals/yopass/tree/17.0.0).
 
-It serves the same frontend, takes the same flags and environment variables, and stores the same data format, so it can run against an existing Memcached, Redis or Valkey. Both servers can share a backend at the same time, and one-time claims hold across them.
+It serves the same frontend, takes the same flags and environment variables, and stores the same data format, so it can run against the Memcached, Redis or Valkey of a Go server. A Go server from 17.0.0 or earlier can share that backend at the same time, and one-time claims hold across them.
 
 ```bash
 docker run -p 1337:1337 -e MEMCACHED=memcached:11211 jhaals/yopass
@@ -10,6 +10,8 @@ docker run -p 1337:1337 -e DATABASE=redis -e REDIS=redis://valkey:6379/0 jhaals/
 ```
 
 ## Differences from the Go server
+
+For deployments moving from the Go server:
 
 - **Outages are reported as outages.** `GET /secret/{key}`, `/file/{key}` and their status routes answer 503 when the database is unreachable. Go answers 404, which looks like a spent link.
 - **Session cookies are not interchangeable.** The cookie format differs, so a user logged in through one server must log in again on the other. A login in progress cannot cross servers either.
@@ -54,14 +56,12 @@ export SENTINEL_URL=$(tests/sentinel.sh /tmp/yopass-sentinel)   # needs redis-se
 redis-server --port 0 --tls-port 16420 --bind 127.0.0.1 --save '' --daemonize yes --tls-auth-clients no \
   --tls-cert-file tests/fixtures/s3_cert.pem --tls-key-file tests/fixtures/s3_key.pem --tls-ca-cert-file tests/fixtures/s3_ca.pem
 export REDIS_TLS_URL=rediss://127.0.0.1:16420/0
-go build -o /tmp/yopass-go ../cmd/yopass-server
 
 export REDIS_URL=redis://localhost:6379/0 VALKEY_URL=redis://localhost:6380/0 MEMCACHED=localhost:11211
-export YOPASS_GO_SERVER=/tmp/yopass-go
 cargo test
 ```
 
-Without those variables, backend tests run only against the in-memory database and the Go comparison is skipped. The disk sweeper has one more test for filesystems that list directory entries without a type; it runs when `DT_UNKNOWN_DIR` names a directory on one, such as a mount of an image made with `mkfs.ext4 -O ^filetype`.
+Without those variables, backend tests run only against the in-memory database. The disk sweeper has one more test for filesystems that list directory entries without a type; it runs when `DT_UNKNOWN_DIR` names a directory on one, such as a mount of an image made with `mkfs.ext4 -O ^filetype`.
 
 | Suite | Covers |
 | --- | --- |
@@ -70,15 +70,16 @@ Without those variables, backend tests run only against the in-memory database a
 | `tests/lifecycle.rs` | The secret lifecycle's ordering invariants without the HTTP stack: stored all-or-nothing, receipt before claim, open before claim, cleanup after delivery and revocation |
 | `tests/auth.rs` | Cookie authority, forged tokens and CSRF, against a real HTTP identity provider |
 | `tests/transport.rs` | Real sockets: disconnects, stalled peers, header limits, TLS, shutdown |
-| `tests/sentinel.rs` | Following the primary through a real Sentinel failover; the database contract and the Go comparison also run on Sentinel |
+| `tests/sentinel.rs` | Following the primary through a real Sentinel failover; the database contract also runs on Sentinel |
 | `tests/s3.rs` | The S3 file store and its sweeper against an in-process S3 that checks signatures, rejects tagging like R2 and fails or stalls on demand, and the file endpoints and binary on it |
 | `tests/logging.rs` | Secret IDs, tokens and query strings never reach logs |
-| `tests/parity.rs` | Runs the Go and Rust binaries side by side and compares answers across flag combinations, then checks stored data, one-time claims, and S3 files and expiry across both |
 | `tests/http_contract.rs`, `tests/webhooks.rs`, `tests/cli.rs` | Routes, `/config`, exact errors, webhook signing and retries, startup failures |
 | `tests/recipients.rs` | Restricted recipients: who may open and delete, refusals that consume nothing, API tokens, sealed storage, key changes failing closed, license lapse, receipts and audit records |
 | `tests/recipient_codes.rs` | Emailed codes for restricted recipients: who gets one, answers that reveal nothing, single use, guess and send limits, grants scoped to one secret, `--require-auth-all` |
 | `tests/mail.rs` | Email notifications against a fake SMTP server: who can opt in, one mail on first view or fulfilment, sealed storage, TLS enforcement, retries, timeouts, metrics. With `MAILPIT_SMTP` and `MAILPIT_API` set, also through a real SMTP server |
 
-Licensed features are tested in-process with an injected license. `tests/parity.rs` compares unlicensed behaviour only, because the Go binary needs a real key.
+Licensed features are tested in-process with an injected license.
+
+`examples/testserver.rs` serves the handler on the in-memory database for the CLI's tests.
 
 The files in `tests/fixtures/` are throwaway test keys. They protect nothing.
