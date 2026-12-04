@@ -8,55 +8,9 @@ on:
   release:
     types: [published]
 jobs:
-  push_to_registry:
-    name: Push Docker image to Docker Hub
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out the repo
-        uses: actions/checkout@v3
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v2
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v2
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - name: Determine version
-        id: version
-        run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-          echo "value=${{ github.event.release.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-          echo "value=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Extract metadata (tags, labels) for Docker
-        id: meta
-        uses: docker/metadata-action@v3
-        with:
-          images: jhaals/yopass
-          flavor: |
-            latest=false
-          tags: |
-            type=raw,value=go,enable=${{ github.event_name == 'push' }}
-            type=raw,value=go-${{ steps.version.outputs.value }}
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: .
-          file: Dockerfile.golang
-          push: true
-          platforms: linux/amd64,linux/arm64
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            VERSION=${{ steps.version.outputs.value }}
-
-  # Rust server, as jhaals/yopass:latest, the version tags and next. The Go
-  # image above is the go tags, and a failure here does not affect it.
-  # Each platform builds on a native runner: an emulated arm64 Rust release
-  # build takes hours. The images are pushed by digest and joined below.
+  # jhaals/yopass:latest, the version tags and next. Each platform builds on a
+  # native runner: an emulated arm64 Rust release build takes hours. The images
+  # are pushed by digest and joined below.
   build_next:
     name: Build Rust yopass image for ${{ matrix.platform }}
     strategy:
@@ -124,7 +78,7 @@ jobs:
     needs: build_next
     runs-on: ubuntu-latest
     # Only master pushes move next and the branch tag. latest moves on releases
-    # too, as it did for the Go image.
+    # too.
     concurrency:
       group: yopass-next-${{ github.ref }}
       cancel-in-progress: true
@@ -152,7 +106,7 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: jhaals/yopass
-          # The tags the Go image had: latest, the branch on push, the release tag.
+          # latest, the branch on push, the release tag.
           flavor: |
             latest=true
           tags: |

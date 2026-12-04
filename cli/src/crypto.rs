@@ -1,4 +1,4 @@
-//! OpenPGP encryption compatible with pkg/yopass/yopass.go and the website:
+//! OpenPGP encryption compatible with the former Go CLI and the website:
 //! SKESKv6 + SEIPDv2 (AES-256/GCM) on encrypt; anything go-crypto reads on decrypt.
 
 use pgp::armor::{self, BlockType, Dearmor, DearmorOptions};

@@ -2,7 +2,7 @@
 //! Sentinel and followed across a failover without a restart.
 //!
 //! Start one with `tests/sentinel.sh DIR` and export the URL it prints as
-//! SENTINEL_URL. The database contract and the Go comparison also run on it.
+//! SENTINEL_URL. The database contract also runs on it.
 
 mod common;
 

@@ -1,9 +1,9 @@
-# Go, Rust server and CLI each add one upload per commit; a carried-forward CLI upload
-# counts too. Wait for all three, or the status is first computed without the server
+# The Rust server and CLI each add one upload per commit; a carried-forward CLI upload
+# counts too. Wait for both, or the status is first computed without the server
 # and reports a false drop.
 codecov:
   notify:
-    after_n_builds: 3
+    after_n_builds: 2
 # The CLI job only runs when the CLI changes, so other commits reuse its last upload.
 flag_management:
   individual_flags:

@@ -9,7 +9,7 @@ description: Complete reference for all yopass-server CLI flags and environment 
 Complete reference for `yopass-server`. All flags can also be set via environment variable.
 
 :::note
-The Go server, published as `jhaals/yopass:go`, is deprecated, and 17.0.0 is its last release. The `jhaals/yopass` image runs the Rust server, which takes the same flags and reads the same data; users must log in again after switching.
+The Go server, published as `jhaals/yopass:go`, was removed after 17.0.0, its last release. Its source is at the [`17.0.0` tag](https://github.com/jhaals/yopass/tree/17.0.0). The `jhaals/yopass` image runs the Rust server, which takes the same flags and reads the same data; users must log in again after switching. The Go server's DynamoDB backend has no Rust counterpart and its secrets are not migrated: move to Valkey, Redis or Memcached, and expect outstanding links to stop working.
 :::
 
 ## Configuration methods

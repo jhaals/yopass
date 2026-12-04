@@ -1,6 +1,6 @@
-//! Compatibility tests against the real server handler (tests/testserver), the website's
-//! OpenPGP.js, and messages written by GnuPG and the former Go CLI (tests/fixtures).
-//! The test server requires the Go toolchain.
+//! Compatibility tests against the real server handler (the server's `testserver`
+//! example), the website's OpenPGP.js, and messages written by GnuPG and the former
+//! Go CLI (tests/fixtures).
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -36,17 +36,31 @@ fn clean_command(bin: impl AsRef<std::ffi::OsStr>) -> Command {
     command
 }
 
-fn go_build(package: &str, name: &str) -> PathBuf {
-    let out = scratch().join(name);
-    let status = Command::new("go")
-        .args(["build", "-o"])
-        .arg(&out)
-        .arg(package)
-        .current_dir(repo_root())
-        .status()
-        .expect("the Go toolchain is required for compatibility tests");
-    assert!(status.success(), "go build {package}");
-    out
+/// Builds the server's `testserver` example. Under `cargo llvm-cov` the flags it sets
+/// for this crate are dropped, so the server is not instrumented.
+fn build_test_server() -> PathBuf {
+    let target = repo_root().join("server/target");
+    let mut command = Command::new(env!("CARGO"));
+    command
+        .args([
+            "build",
+            "--locked",
+            "--example",
+            "testserver",
+            "--target-dir",
+        ])
+        .arg(&target)
+        .current_dir(repo_root().join("server"));
+    if std::env::var_os("CARGO_LLVM_COV").is_some() {
+        for var in ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC_WRAPPER"] {
+            command.env_remove(var);
+        }
+    }
+    assert!(
+        command.status().unwrap().success(),
+        "building the test server"
+    );
+    target.join("debug/examples/testserver")
 }
 
 struct Server {
@@ -57,7 +71,7 @@ struct Server {
 impl Server {
     fn start(argon2: bool) -> Self {
         static BIN: OnceLock<PathBuf> = OnceLock::new();
-        let bin = BIN.get_or_init(|| go_build("./cli/tests/testserver", "testserver"));
+        let bin = BIN.get_or_init(build_test_server);
         let mut command = Command::new(bin);
         if argon2 {
             command.arg("--argon2");

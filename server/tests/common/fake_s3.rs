@@ -1,5 +1,4 @@
-//! A small in-process S3, path-style, for tests of the S3 file store and for
-//! running the Go and Rust servers against one bucket. It behaves like the
+//! A small in-process S3, path-style, for tests of the S3 file store. It behaves like the
 //! services the store must work with: it requires SigV4-signed requests and
 //! refuses a wrong signature like AWS, decodes aws-chunked uploads, rejects
 //! object tagging with 501 like Cloudflare R2, and rejects bodies without a
