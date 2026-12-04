@@ -2,7 +2,7 @@
 
 The Rust implementation of `yopass-server`, published as the `jhaals/yopass:latest` Docker image and the version tags (`next` and `next-<version>` remain as aliases). It replaced the Go server, which was removed after 17.0.0, its last release. The Go source is at the [`17.0.0` tag](https://github.com/jhaals/yopass/tree/17.0.0).
 
-It serves the same frontend, takes the same flags and environment variables, and stores the same data format, so it can run against the Memcached, Redis or Valkey of a Go server. A Go server from 17.0.0 or earlier can share that backend at the same time, and one-time claims hold across them.
+It serves the same frontend, takes the same flags and environment variables, and stores the same data format, so it can run against the Memcached, Redis or Valkey of a Go server.
 
 ```bash
 docker run -p 1337:1337 -e MEMCACHED=memcached:11211 jhaals/yopass
