@@ -25,6 +25,7 @@ export default function Navbar() {
     HIDE_APP_NAME,
     LOGO_URL,
     OIDC_ENABLED,
+    OIDC_LOGOUT_URL,
     SECRET_REQUESTS,
     SECRET_REQUESTS_DRAINING,
     READ_RECEIPTS,
@@ -228,7 +229,7 @@ export default function Navbar() {
               (isAuthenticated ? (
                 <button
                   type="button"
-                  onClick={signOut}
+                  onClick={() => signOut(OIDC_LOGOUT_URL)}
                   className={navIdle}
                   title={t('auth.logout')}
                 >

@@ -22,8 +22,8 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use cookie::{Cookie, SameSite};
 use hkdf::Hkdf;
 use openidconnect::core::{
-    CoreAuthenticationFlow, CoreClient, CoreClientAuthMethod, CoreIdTokenVerifier,
-    CoreJsonWebKeySet, CoreJwsSigningAlgorithm, CoreProviderMetadata,
+    self, CoreAuthenticationFlow, CoreClient, CoreClientAuthMethod, CoreIdTokenVerifier,
+    CoreJsonWebKeySet, CoreJwsSigningAlgorithm,
 };
 use openidconnect::{
     AccessToken, AuthType, AuthorizationCode, ClaimsVerificationError, ClientId, ClientSecret,
@@ -778,6 +778,31 @@ type OidcClient = CoreClient<
     EndpointMaybeSet,
 >;
 
+/// The discovery document's logout endpoint, kept as raw JSON: a provider that
+/// publishes a malformed one must still work without `--oidc-logout-redirect`.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct LogoutMetadata {
+    #[serde(default)]
+    end_session_endpoint: serde_json::Value,
+}
+
+impl openidconnect::AdditionalProviderMetadata for LogoutMetadata {}
+
+type ProviderMetadata = openidconnect::ProviderMetadata<
+    LogoutMetadata,
+    core::CoreAuthDisplay,
+    CoreClientAuthMethod,
+    core::CoreClaimName,
+    core::CoreClaimType,
+    core::CoreGrantType,
+    core::CoreJweContentEncryptionAlgorithm,
+    core::CoreJweKeyManagementAlgorithm,
+    core::CoreJsonWebKey,
+    core::CoreResponseMode,
+    core::CoreResponseType,
+    core::CoreSubjectIdentifierType,
+>;
+
 pub struct OidcConfig {
     pub issuer: String,
     pub client_id: String,
@@ -799,6 +824,10 @@ pub struct OidcConfig {
     /// and fails discovery. It runs once, at discovery: keys fetched again later
     /// come from the URL approved then. `None` allows every endpoint.
     pub endpoint_check: Option<EndpointCheck>,
+    /// Where the provider sends the browser back after signing the user out
+    /// there too. It must be registered with the provider as a post-logout
+    /// redirect URI. `None` leaves the provider's session alone at logout.
+    pub post_logout_redirect_url: Option<String>,
 }
 
 /// Decides whether a discovered OIDC endpoint may be requested; `Err` says why not.
@@ -813,6 +842,7 @@ pub struct Oidc {
     jwks_refetch_after: Duration,
     jwks_fresh_for: Duration,
     userinfo_url: Option<String>,
+    logout_url: Option<String>,
     flow: CookieCodec,
     exchanges: tokio::sync::Semaphore,
     waiting: tokio::sync::Semaphore,
@@ -1005,7 +1035,7 @@ impl Oidc {
         // The library's error hides why a request failed, so a refusal is kept here.
         let refused = OnceLock::new();
         let document_fetched = AtomicBool::new(false);
-        let metadata = CoreProviderMetadata::discover_async(
+        let metadata = ProviderMetadata::discover_async(
             issuer.clone(),
             &|request: openidconnect::HttpRequest| {
                 let client = client_ref.clone();
@@ -1046,6 +1076,32 @@ impl Oidc {
         let userinfo_url = metadata
             .userinfo_endpoint()
             .map(|url| url.url().to_string());
+        let logout_url = match &config.post_logout_redirect_url {
+            None => None,
+            Some(home) => {
+                let endpoint = &metadata.additional_metadata().end_session_endpoint;
+                if endpoint.is_null() {
+                    return Err(
+                        "oidc-logout-redirect is set, but the provider has no end_session_endpoint"
+                            .into(),
+                    );
+                }
+                // The browser is sent here, so it must not be a javascript: URL.
+                let mut url = endpoint
+                    .as_str()
+                    .and_then(|url| url::Url::parse(url).ok())
+                    .filter(|url| matches!(url.scheme(), "https" | "http"))
+                    .ok_or_else(|| {
+                        format!("OIDC end_session_endpoint {endpoint} is not an HTTP URL")
+                    })?;
+                // shortcut: no id_token_hint, so some providers ask the user to
+                // confirm; upgrade by keeping the ID token if that is unwanted.
+                url.query_pairs_mut()
+                    .append_pair("client_id", &config.client_id)
+                    .append_pair("post_logout_redirect_uri", home);
+                Some(url.into())
+            }
+        };
         // HTTP Basic is the spec's default; follow providers that only offer POST.
         let post_only = metadata
             .token_endpoint_auth_methods_supported()
@@ -1078,11 +1134,17 @@ impl Oidc {
             jwks_refetch_after: JWKS_REFETCH_AFTER,
             jwks_fresh_for: JWKS_FRESH_FOR,
             userinfo_url,
+            logout_url,
             flow: CookieCodec::derive(&config.session_key, "yopass-oidc-flow"),
             exchanges: tokio::sync::Semaphore::new(MAX_PROVIDER_EXCHANGES),
             waiting: tokio::sync::Semaphore::new(MAX_WAITING_EXCHANGES),
             exchange_wait: EXCHANGE_WAIT,
         })
+    }
+
+    /// The provider's logout page, when logout should end the session there too.
+    pub fn logout_url(&self) -> Option<&str> {
+        self.logout_url.as_deref()
     }
 
     /// Overrides the minimum time between key fetches.
@@ -1428,7 +1490,8 @@ pub async fn callback(
     response
 }
 
-/// Clears and revokes the session, then redirects home.
+/// Clears and revokes the session, then redirects home, or to the provider's
+/// logout page with `--oidc-logout-redirect`.
 pub async fn logout(State(app): State<Arc<App>>, parts: Parts) -> Response {
     let ip = client_ip(&app, &parts.headers, &parts.extensions);
     // Split-origin requests are checked by the CORS middleware; SameSite alone
@@ -1451,7 +1514,10 @@ pub async fn logout(State(app): State<Arc<App>>, parts: Parts) -> Response {
     let (same_site, secure) =
         app.cookie_flags(&parts.headers, &parts.extensions, &request_host(&parts));
     // 303 so the browser follows up with GET instead of re-POSTing.
-    let mut response = found(&app.home_url());
+    let mut response = found(
+        &app.logout_url()
+            .map_or_else(|| app.home_url(), str::to_owned),
+    );
     set_cookie(
         &mut response,
         session_cookie_name(secure),

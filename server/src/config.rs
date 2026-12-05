@@ -257,6 +257,9 @@ pub struct Config {
     /// ID token claim that also proves a verified email, for providers without email_verified (Microsoft Entra ID: xms_edov)
     #[arg(long, env = "OIDC_VERIFIED_EMAIL_CLAIM", default_value = "")]
     pub oidc_verified_email_claim: String,
+    /// Also sign the user out of the OIDC provider at logout, through its end_session_endpoint
+    #[arg(long, env = "OIDC_LOGOUT_REDIRECT", default_value = "false", default_missing_value = "true", num_args = 0..=1, require_equals = true, value_parser = parse_bool)]
+    pub oidc_logout_redirect: bool,
     /// 64-byte hex-encoded session key for multi-instance deployments
     #[arg(
         long,
@@ -338,6 +341,21 @@ impl Config {
     /// Whether creation requires authentication; `--require-auth-all` implies it.
     pub fn creation_requires_auth(&self) -> bool {
         self.require_auth || self.require_auth_all
+    }
+
+    /// Where the provider returns the browser after `--oidc-logout-redirect`: the
+    /// frontend, which without `--frontend-url` shares the callback's origin.
+    pub fn post_logout_redirect_url(&self) -> Option<String> {
+        if !self.oidc_logout_redirect {
+            return None;
+        }
+        let frontend = self.frontend_url.trim_end_matches('/');
+        if !frontend.is_empty() {
+            return Some(format!("{frontend}/"));
+        }
+        // A callback URL that does not parse fails discovery.
+        let callback = url::Url::parse(&self.oidc_redirect_url).ok()?;
+        Some(format!("{}/", callback.origin().ascii_serialization()))
     }
 
     /// Parses flags and environment. An empty variable counts as unset, as with
@@ -498,6 +516,9 @@ impl Config {
                 .all(|d| d.trim().is_empty())
         {
             return Err("--recipient-email-code requires --oidc-allowed-domains: codes only go to recipients outside them".into());
+        }
+        if self.oidc_logout_redirect && self.oidc_issuer.is_empty() {
+            return Err("--oidc-logout-redirect requires OIDC (--oidc-issuer)".into());
         }
         // The address a login claims is not evidence that it is verified.
         if self.oidc_verified_email_claim.trim() == "email" {
@@ -779,6 +800,27 @@ mod tests {
         }
         assert!(
             config(&["--require-auth"])
+                .validate(&valid_license())
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn the_post_logout_redirect_is_the_frontend_or_the_callbacks_origin() {
+        let callback = "--oidc-redirect-url=https://yopass.example.com/auth/callback";
+        let url = |args: &[&str]| config(args).post_logout_redirect_url();
+        assert_eq!(url(&[callback]), None);
+        assert_eq!(
+            url(&[callback, "--oidc-logout-redirect"]).as_deref(),
+            Some("https://yopass.example.com/")
+        );
+        let frontend = "--frontend-url=https://app.example.com/";
+        assert_eq!(
+            url(&[callback, frontend, "--oidc-logout-redirect"]).as_deref(),
+            Some("https://app.example.com/")
+        );
+        assert!(
+            config(&["--oidc-logout-redirect"])
                 .validate(&valid_license())
                 .is_err()
         );

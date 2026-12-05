@@ -130,6 +130,31 @@ it('signs out with a credentialed fetch, not a form', async () => {
   });
 });
 
+it.each([
+  ['https://idp.example.com/logout?client_id=c', true, true],
+  // A session still open here must not be hidden behind the provider's page.
+  ['https://idp.example.com/logout?client_id=c', false, false],
+  ['javascript:alert(1)', true, false],
+])(
+  "goes on to the identity provider's logout page only after signing out (%s, %s)",
+  async (logoutUrl, signedOut, toProvider) => {
+    state.config.OIDC_ENABLED = true;
+    state.config.OIDC_LOGOUT_URL = logoutUrl;
+    state.isAuthenticated = true;
+    const response = new Response(null, { status: signedOut ? 200 : 403 });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+    await render();
+    const location = { href: '' };
+    vi.stubGlobal('location', location);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('button[title="auth.logout"]')!
+        .click(),
+    );
+    expect(location.href).toBe(toProvider ? logoutUrl : '/');
+  },
+);
+
 it.each(['/s/key', '/f/key/password'])(
   'drops navigation on a received secret (%s)',
   async path => {

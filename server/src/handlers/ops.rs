@@ -60,6 +60,9 @@ pub async fn config(state: AppState) -> Response {
         }
     }
     set("OIDC_ENABLED", app.oidc_enabled().into());
+    if let Some(url) = app.logout_url() {
+        set("OIDC_LOGOUT_URL", url.into());
+    }
     set(
         "REQUIRE_AUTH",
         (app.oidc_enabled() && (s.require_auth || s.require_auth_all)).into(),

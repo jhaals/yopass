@@ -210,22 +210,28 @@ export function verifyRecipientCode(
   return postCode(id, isFile, 'code/verify', { email, code });
 }
 
-// Ends the session, then reloads on the home page. A form POST is a
+// Ends the session, then reloads on the home page, or goes on to the identity
+// provider's logout page when the server names one. A form POST is a
 // navigation, sent with `Origin: null` under Referrer-Policy no-referrer,
 // which a server with --frontend-url refuses.
-export async function signOut() {
+export async function signOut(logoutUrl?: string) {
+  let signedOut = false;
   try {
     // The server's 303 is meant for navigations; following it cross-origin
     // only ends in a CORS error.
-    await fetch(`${backendDomain}/auth/logout`, {
+    const response = await fetch(`${backendDomain}/auth/logout`, {
       method: 'POST',
       credentials: 'include',
       redirect: 'manual',
     });
+    signedOut = response.ok || response.type === 'opaqueredirect';
   } catch {
     // The reload below shows whether the session is gone.
   }
-  window.location.href = '/';
+  // Leaving for the provider after a failed sign-out would hide a session that
+  // is still open here. /config is untrusted, so only an HTTP(S) URL is followed.
+  const toProvider = signedOut && /^https?:\/\//i.test(logoutUrl ?? '');
+  window.location.href = toProvider ? logoutUrl! : '/';
 }
 
 // --- Read receipts (business feature) ---

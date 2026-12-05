@@ -12,7 +12,7 @@ import RecipientCodeForm, {
 // emailed code when the server offers them.
 export default function NotRecipientNotice({ code }: { code?: RecipientCode }) {
   const { t } = useTranslation();
-  const { RECIPIENT_EMAIL_CODE } = useConfig();
+  const { RECIPIENT_EMAIL_CODE, OIDC_LOGOUT_URL } = useConfig();
   const { email } = useAuth();
   return (
     <div className="flex flex-col items-center text-center py-16">
@@ -25,7 +25,11 @@ export default function NotRecipientNotice({ code }: { code?: RecipientCode }) {
           ? t('display.notRecipientDescription', { email })
           : t('display.notRecipientDescriptionNoEmail')}
       </p>
-      <button type="button" onClick={signOut} className="btn btn-primary px-10">
+      <button
+        type="button"
+        onClick={() => signOut(OIDC_LOGOUT_URL)}
+        className="btn btn-primary px-10"
+      >
         {t('auth.logout')}
       </button>
       {RECIPIENT_EMAIL_CODE && code && <RecipientCodeForm {...code} />}
