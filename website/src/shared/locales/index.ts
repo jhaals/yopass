@@ -1,4 +1,5 @@
 // Export translation resources for type safety
+// Every export here becomes a language in i18n.ts, named by its export.
 export { default as en } from './en.json';
 export { default as sv } from './sv.json';
 export { default as de } from './de.json';

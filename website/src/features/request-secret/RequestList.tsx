@@ -4,6 +4,7 @@ import { WarningIcon } from '@shared/components/icons';
 import { useConfig } from '@shared/hooks/useConfig';
 import { DecryptionTimeoutError } from '@shared/lib/decryptInWorker';
 import { useCopy } from '@shared/hooks/useCopy';
+import { downloadBlob } from '@shared/lib/download';
 import {
   fetchRequestSecret,
   revokeSecretRequest,
@@ -179,15 +180,10 @@ export default function RequestList({
   }
 
   function exportRequest(r: StoredRequest) {
-    const blob = new Blob([exportStoredRequest(r)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `yopass-request-${r.id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      new Blob([exportStoredRequest(r)], { type: 'application/json' }),
+      `yopass-request-${r.id}.json`,
+    );
   }
 
   // Best-effort revocation of every request still alive on the server,

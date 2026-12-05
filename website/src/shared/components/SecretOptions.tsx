@@ -1,7 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EyeIcon, FireIcon, KeyIcon, MailIcon, UserIcon } from './icons';
-import type { UseFormRegister, UseFormSetValue } from 'react-hook-form';
 import { ExpirationSelector } from './ExpirationSelector';
 import { useConfig } from '@shared/hooks/useConfig';
 import type {
@@ -9,16 +8,7 @@ import type {
   RecipientState,
 } from '@shared/hooks/useSecretForm';
 
-type SecretFormFields = {
-  expiration: string;
-  oneTime: boolean;
-  generateKey: boolean;
-  customPassword: string;
-};
-
-interface SecretOptionsProps<T extends SecretFormFields> {
-  register: UseFormRegister<T>;
-  setValue: UseFormSetValue<T>;
+interface SecretOptionsProps {
   oneTime: boolean;
   setOneTime: (value: boolean) => void;
   generateKey: boolean;
@@ -33,6 +23,7 @@ interface SecretOptionsProps<T extends SecretFormFields> {
   recipient?: RecipientState;
   expirationLabel?: string;
   expiration: string;
+  onExpirationChange: (value: string) => void;
 }
 
 // A checkbox option shown as a selectable tile. Extra props go to the input.
@@ -74,9 +65,7 @@ function OptionTile({
   );
 }
 
-export function SecretOptions<T extends SecretFormFields>({
-  register: registerProp,
-  setValue: setValueProp,
+export function SecretOptions({
   oneTime,
   setOneTime,
   generateKey,
@@ -91,9 +80,8 @@ export function SecretOptions<T extends SecretFormFields>({
   recipient,
   expirationLabel,
   expiration,
-}: SecretOptionsProps<T>) {
-  const register = registerProp as unknown as UseFormRegister<SecretFormFields>;
-  const setValue = setValueProp as unknown as UseFormSetValue<SecretFormFields>;
+  onExpirationChange,
+}: SecretOptionsProps) {
   const { t } = useTranslation();
   const config = useConfig();
   // A recipient implies sign-in, so it replaces the "require sign-in" toggle.
@@ -103,32 +91,30 @@ export function SecretOptions<T extends SecretFormFields>({
     <>
       <ExpirationSelector
         value={expiration}
-        onChange={value => setValue('expiration', value)}
+        onChange={onExpirationChange}
         legend={expirationLabel}
       />
 
       <div className="mt-6 grid gap-3 grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
-        {!config?.FORCE_ONETIME_SECRETS && (
+        {!config.FORCE_ONETIME_SECRETS && (
           <OptionTile
             icon={<FireIcon className="size-5" />}
             label={t('create.inputOneTimeLabel')}
             hint={t('create.inputOneTimeHint')}
-            {...register('oneTime')}
             checked={oneTime}
             onChange={() => setOneTime(!oneTime)}
           />
         )}
-        {!config?.FORCE_GENERATED_KEY && (
+        {!config.FORCE_GENERATED_KEY && (
           <OptionTile
             icon={<KeyIcon className="size-5" />}
             label={t('create.inputGenerateKeyLabel')}
             hint={t('create.inputGenerateKeyHint')}
-            {...register('generateKey')}
             checked={generateKey}
             onChange={() => setGenerateKey(!generateKey)}
           />
         )}
-        {config?.OIDC_ENABLED && !restricted && (
+        {config.OIDC_ENABLED && !restricted && (
           <OptionTile
             icon={<UserIcon className="size-5" />}
             label={t('create.inputRequireAuthLabel')}
@@ -137,7 +123,7 @@ export function SecretOptions<T extends SecretFormFields>({
             onChange={() => setRequireAuth(!requireAuth)}
           />
         )}
-        {config?.READ_RECEIPTS && setReadReceipt && (
+        {config.READ_RECEIPTS && setReadReceipt && (
           <OptionTile
             icon={<EyeIcon className="size-5" />}
             label={t('create.inputReadReceiptLabel')}
@@ -203,7 +189,7 @@ export function SecretOptions<T extends SecretFormFields>({
         </div>
       )}
 
-      {!generateKey && !config?.FORCE_GENERATED_KEY && (
+      {!generateKey && !config.FORCE_GENERATED_KEY && (
         <div className="mt-4">
           <label className="label" htmlFor="customPassword">
             <span className="label-text font-medium">
@@ -213,7 +199,6 @@ export function SecretOptions<T extends SecretFormFields>({
           <input
             id="customPassword"
             type="password"
-            {...register('customPassword')}
             className="input input-bordered w-full focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             value={customPassword}
             onChange={e => setCustomPassword(e.target.value)}

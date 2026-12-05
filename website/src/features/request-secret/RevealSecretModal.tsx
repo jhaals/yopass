@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import ShownText from '@shared/components/ShownText';
 import { isTruncated } from '@shared/lib/shownText';
 import { formatBytes } from '@shared/lib/formatBytes';
+import { DocumentIcon } from '@shared/components/icons';
 
 export interface RevealedFile {
   data: Uint8Array<ArrayBuffer>;
@@ -61,20 +62,7 @@ export default function RevealSecretModal({
         )}
         {file ? (
           <div className="flex items-center gap-3 bg-base-200 border border-base-300 rounded-md p-4">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="w-8 h-8 shrink-0 text-base-content/60"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
-              />
-            </svg>
+            <DocumentIcon className="w-8 h-8 shrink-0 text-base-content/60" />
             <div className="min-w-0">
               <div className="font-medium break-words">
                 <bdi dir="ltr">{file.filename}</bdi>

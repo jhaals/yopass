@@ -8,6 +8,7 @@ import {
   expirationForSubmission,
   deletionTime,
   initialExpiration,
+  invalidExpirationMessage,
   validExpiration,
 } from '@shared/lib/expiration';
 import { useConfig } from '@shared/hooks/useConfig';
@@ -39,13 +40,7 @@ export default function CreateSecret() {
     recipient,
   } = useSecretForm();
 
-  type Secret = {
-    secret: string;
-    expiration: string;
-    oneTime: boolean;
-    generateKey: boolean;
-    customPassword: string;
-  };
+  type Secret = { secret: string; expiration: string };
   const {
     register,
     handleSubmit,
@@ -60,16 +55,11 @@ export default function CreateSecret() {
   });
 
   const expiration = useWatch({ control, name: 'expiration' });
+  const invalidExpiration = invalidExpirationMessage(t, config);
 
   async function onSubmit(form: Secret) {
     if (!validExpiration(form.expiration, config)) {
-      setError('secret', {
-        type: 'submit',
-        message: t('expiration.invalid', {
-          min: config.MIN_EXPIRATION + 's',
-          max: config.MAX_EXPIRATION + 's',
-        }),
-      });
+      setError('secret', { type: 'submit', message: invalidExpiration });
       return;
     }
     if (!form.secret) {
@@ -83,13 +73,7 @@ export default function CreateSecret() {
         config.ARGON2,
       );
       const ttl = expirationForSubmission(form.expiration, config);
-      if (ttl === undefined)
-        throw new Error(
-          t('expiration.invalid', {
-            min: config.MIN_EXPIRATION + 's',
-            max: config.MAX_EXPIRATION + 's',
-          }),
-        );
+      if (ttl === undefined) throw new Error(invalidExpiration);
       // Taken before the request so a slow upload does not shift it.
       const expiresAt = deletionTime(ttl);
       const created = await postSecret(
@@ -201,8 +185,7 @@ export default function CreateSecret() {
 
         <SecretOptions
           expiration={expiration}
-          register={register}
-          setValue={setValue}
+          onExpirationChange={value => setValue('expiration', value)}
           oneTime={oneTime}
           setOneTime={setOneTime}
           generateKey={generateKey}

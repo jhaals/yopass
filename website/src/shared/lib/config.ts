@@ -1,3 +1,5 @@
+import { expirationPresets } from './expiration';
+
 export interface Config {
   DISABLE_UPLOAD: boolean;
   READ_ONLY: boolean;
@@ -128,7 +130,7 @@ export function parseConfig(value: unknown): Config {
       ? seconds >= min && seconds <= max
         ? seconds
         : undefined
-      : [3600, 86400, 604800].includes(seconds)
+      : expirationPresets.includes(seconds)
         ? seconds
         : undefined;
   }

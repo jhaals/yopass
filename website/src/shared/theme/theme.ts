@@ -4,9 +4,7 @@ export const THEME_STORAGE_KEY = 'themeMode';
 
 export function getInitialLogicalTheme(): LogicalTheme {
   try {
-    const stored = localStorage.getItem(
-      THEME_STORAGE_KEY,
-    ) as LogicalTheme | null;
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
     if (stored === 'light' || stored === 'dark') {
       return stored;
     }

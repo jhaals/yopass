@@ -25,6 +25,13 @@ export interface RecipientState {
   setValue: (value: string) => void;
 }
 
+interface CreatedResult {
+  password: string;
+  uuid: string;
+  customPassword: boolean;
+  expiresAt: number;
+}
+
 export interface SecretFormState {
   recipient: RecipientState;
   readReceipt: boolean;
@@ -36,18 +43,8 @@ export interface SecretFormState {
   setGenerateKey: (value: boolean) => void;
   customPassword: string;
   setCustomPassword: (value: string) => void;
-  result: {
-    password: string;
-    uuid: string;
-    customPassword: boolean;
-    expiresAt: number;
-  };
-  setResult: (result: {
-    password: string;
-    uuid: string;
-    customPassword: boolean;
-    expiresAt: number;
-  }) => void;
+  result: CreatedResult;
+  setResult: (result: CreatedResult) => void;
   getPassword: () => string;
   isCustomPassword: () => boolean;
 }
@@ -69,7 +66,7 @@ export function useSecretForm(): SecretFormState {
   const [recipient, setRecipient] = useState('');
   const [generateKey, setGenerateKey] = useState(true);
   const [customPassword, setCustomPassword] = useState('');
-  const [result, setResult] = useState({
+  const [result, setResult] = useState<CreatedResult>({
     password: '',
     uuid: '',
     customPassword: false,

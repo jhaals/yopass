@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { encrypt, createMessage } from 'openpgp';
 import { getEncryptionConfig } from '@shared/lib/crypto';
@@ -10,20 +9,15 @@ import {
   expirationForSubmission,
   deletionTime,
   initialExpiration,
+  invalidExpirationMessage,
   validExpiration,
 } from '@shared/lib/expiration';
 import { useConfig } from '@shared/hooks/useConfig';
 import { useSecretForm } from '@shared/hooks/useSecretForm';
 import { SecretOptions } from '@shared/components/SecretOptions';
 import { FileDropzone } from '@shared/components/FileDropzone';
+import { UploadIcon } from '@shared/components/icons';
 import Result from '@features/display-secret/Result';
-
-type FormValues = {
-  expiration: string;
-  oneTime: boolean;
-  generateKey: boolean;
-  customPassword: string;
-};
 
 export default function StreamingUpload() {
   const { t } = useTranslation();
@@ -53,22 +47,14 @@ export default function StreamingUpload() {
     recipient,
   } = useSecretForm();
 
-  const { register, handleSubmit, setValue, control } = useForm<FormValues>({
-    defaultValues: {
-      expiration: initialExpiration(config),
-      oneTime,
-      generateKey: true,
-      customPassword: '',
-    },
-  });
-
-  const expiration = useWatch({ control, name: 'expiration' });
+  const [expiration, setExpiration] = useState(() => initialExpiration(config));
+  const invalidExpiration = invalidExpirationMessage(t, config);
 
   function validateFile(f: File): boolean {
-    const maxBytes = parseSize(config?.MAX_FILE_SIZE ?? '');
+    const maxBytes = parseSize(config.MAX_FILE_SIZE ?? '');
     if (maxBytes > 0 && f.size > maxBytes) {
       setError(
-        t('upload.fileTooLarge', { maxSize: config?.MAX_FILE_SIZE ?? '' }),
+        t('upload.fileTooLarge', { maxSize: config.MAX_FILE_SIZE ?? '' }),
       );
       setFile(null);
       return false;
@@ -78,16 +64,12 @@ export default function StreamingUpload() {
     return true;
   }
 
-  async function onSubmit(form: FormValues) {
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
     setError(null);
     setProgress(null);
-    if (!validExpiration(form.expiration, config)) {
-      setError(
-        t('expiration.invalid', {
-          min: config.MIN_EXPIRATION + 's',
-          max: config.MAX_EXPIRATION + 's',
-        }),
-      );
+    if (!validExpiration(expiration, config)) {
+      setError(invalidExpiration);
       return;
     }
     if (!file) {
@@ -109,7 +91,7 @@ export default function StreamingUpload() {
       const encrypted = await encrypt({
         message,
         passwords: pw,
-        config: getEncryptionConfig(config?.ARGON2),
+        config: getEncryptionConfig(config.ARGON2),
         format: 'binary',
       });
 
@@ -142,24 +124,18 @@ export default function StreamingUpload() {
       );
       const encryptedBlob = await new Response(progressStream).blob();
       setProgress(95);
-      const ttl = expirationForSubmission(form.expiration, config);
-      if (ttl === undefined)
-        throw new Error(
-          t('expiration.invalid', {
-            min: config.MIN_EXPIRATION + 's',
-            max: config.MAX_EXPIRATION + 's',
-          }),
-        );
+      const ttl = expirationForSubmission(expiration, config);
+      if (ttl === undefined) throw new Error(invalidExpiration);
       // Taken before the request so a slow upload does not shift it.
       const expiresAt = deletionTime(ttl);
 
       const uploaded = await uploadStreamingFile({
         body: encryptedBlob,
         expiration: ttl,
-        oneTime: config?.FORCE_ONETIME_SECRETS || oneTime,
+        oneTime: config.FORCE_ONETIME_SECRETS || oneTime,
         requireAuth: requireAuth || !!recipient.address,
         recipient: recipient.address || undefined,
-        receipt: config?.READ_RECEIPTS && readReceipt,
+        receipt: config.READ_RECEIPTS && readReceipt,
         notify: emailNotify.enabled,
         label: emailNotify.label.trim(),
         oidcEnabled: config.OIDC_ENABLED,
@@ -183,7 +159,7 @@ export default function StreamingUpload() {
         saveNewReceipt(
           res.message,
           res.receipt_token,
-          config?.FORCE_ONETIME_SECRETS || oneTime,
+          config.FORCE_ONETIME_SECRETS || oneTime,
           ttl,
           'file',
         );
@@ -195,7 +171,7 @@ export default function StreamingUpload() {
         expiresAt,
       });
     } catch (err) {
-      setError((err as Error).message);
+      setError(err instanceof Error ? err.message : String(err));
       setProgress(null);
     }
   }
@@ -208,7 +184,7 @@ export default function StreamingUpload() {
         prefix="f"
         customPassword={result.customPassword}
         expiresAt={result.expiresAt}
-        oneTime={config?.FORCE_ONETIME_SECRETS || oneTime}
+        oneTime={config.FORCE_ONETIME_SECRETS || oneTime}
         receiptToken={receiptToken}
       />
     );
@@ -222,6 +198,7 @@ export default function StreamingUpload() {
 
       {error && (
         <div
+          role="alert"
           className="alert alert-error mb-4 cursor-pointer animate-alert-enter"
           onClick={() => setError(null)}
         >
@@ -229,7 +206,7 @@ export default function StreamingUpload() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={onSubmit}>
         <div className="mb-6">
           <FileDropzone
             id="stream-file-input"
@@ -239,15 +216,14 @@ export default function StreamingUpload() {
               setFile(null);
               setError(null);
             }}
-            maxFileSize={config?.MAX_FILE_SIZE}
+            maxFileSize={config.MAX_FILE_SIZE}
             progress={progress}
           />
         </div>
 
         <SecretOptions
           expiration={expiration}
-          register={register}
-          setValue={setValue}
+          onExpirationChange={setExpiration}
           oneTime={oneTime}
           setOneTime={setOneTime}
           generateKey={generateKey}
@@ -269,20 +245,7 @@ export default function StreamingUpload() {
             type="submit"
             disabled={!file || uploading}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 me-2"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
-              />
-            </svg>
+            <UploadIcon className="h-6 w-6 me-2" />
             {t('upload.uploadFileButton')}
           </button>
         </div>
