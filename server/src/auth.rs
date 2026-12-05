@@ -22,14 +22,13 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use cookie::{Cookie, SameSite};
 use hkdf::Hkdf;
 use openidconnect::core::{
-    CoreAuthenticationFlow, CoreClient, CoreClientAuthMethod, CoreIdTokenVerifier,
+    self, CoreAuthenticationFlow, CoreClient, CoreClientAuthMethod, CoreIdTokenVerifier,
     CoreJsonWebKeySet, CoreJwsSigningAlgorithm,
 };
 use openidconnect::{
     AccessToken, AuthType, AuthorizationCode, ClaimsVerificationError, ClientId, ClientSecret,
     CsrfToken, EndpointMaybeSet, EndpointNotSet, EndpointSet, IssuerUrl, JsonWebKeySetUrl, Nonce,
-    OAuth2TokenResponse, PkceCodeChallenge, PkceCodeVerifier, ProviderMetadataWithLogout,
-    RedirectUrl, Scope, TokenResponse,
+    OAuth2TokenResponse, PkceCodeChallenge, PkceCodeVerifier, RedirectUrl, Scope, TokenResponse,
 };
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -779,6 +778,31 @@ type OidcClient = CoreClient<
     EndpointMaybeSet,
 >;
 
+/// The discovery document's logout endpoint, kept as raw JSON: a provider that
+/// publishes a malformed one must still work without `--oidc-logout-redirect`.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct LogoutMetadata {
+    #[serde(default)]
+    end_session_endpoint: serde_json::Value,
+}
+
+impl openidconnect::AdditionalProviderMetadata for LogoutMetadata {}
+
+type ProviderMetadata = openidconnect::ProviderMetadata<
+    LogoutMetadata,
+    core::CoreAuthDisplay,
+    CoreClientAuthMethod,
+    core::CoreClaimName,
+    core::CoreClaimType,
+    core::CoreGrantType,
+    core::CoreJweContentEncryptionAlgorithm,
+    core::CoreJweKeyManagementAlgorithm,
+    core::CoreJsonWebKey,
+    core::CoreResponseMode,
+    core::CoreResponseType,
+    core::CoreSubjectIdentifierType,
+>;
+
 pub struct OidcConfig {
     pub issuer: String,
     pub client_id: String,
@@ -1011,7 +1035,7 @@ impl Oidc {
         // The library's error hides why a request failed, so a refusal is kept here.
         let refused = OnceLock::new();
         let document_fetched = AtomicBool::new(false);
-        let metadata = ProviderMetadataWithLogout::discover_async(
+        let metadata = ProviderMetadata::discover_async(
             issuer.clone(),
             &|request: openidconnect::HttpRequest| {
                 let client = client_ref.clone();
@@ -1055,20 +1079,21 @@ impl Oidc {
         let logout_url = match &config.post_logout_redirect_url {
             None => None,
             Some(home) => {
-                let end_session = &metadata.additional_metadata().end_session_endpoint;
-                let mut url = end_session
-                    .as_ref()
-                    .ok_or(
-                        "oidc-logout-redirect is set, but the provider has no end_session_endpoint",
-                    )?
-                    .url()
-                    .clone();
-                // The browser is sent here, so it must not be a javascript: URL.
-                if !matches!(url.scheme(), "https" | "http") {
-                    return Err(format!(
-                        "OIDC end_session_endpoint {url} is not an HTTP URL"
-                    ));
+                let endpoint = &metadata.additional_metadata().end_session_endpoint;
+                if endpoint.is_null() {
+                    return Err(
+                        "oidc-logout-redirect is set, but the provider has no end_session_endpoint"
+                            .into(),
+                    );
                 }
+                // The browser is sent here, so it must not be a javascript: URL.
+                let mut url = endpoint
+                    .as_str()
+                    .and_then(|url| url::Url::parse(url).ok())
+                    .filter(|url| matches!(url.scheme(), "https" | "http"))
+                    .ok_or_else(|| {
+                        format!("OIDC end_session_endpoint {endpoint} is not an HTTP URL")
+                    })?;
                 // shortcut: no id_token_hint, so some providers ask the user to
                 // confirm; upgrade by keeping the ID token if that is unwanted.
                 url.query_pairs_mut()

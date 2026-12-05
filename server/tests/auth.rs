@@ -2038,8 +2038,10 @@ async fn a_named_id_token_claim_counts_as_a_verified_email() {
 
 #[tokio::test]
 async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
-    // Off by default, whatever the provider offers.
+    // Off by default, whatever the provider offers, even an endpoint it garbled.
     let (idp, mut config) = FakeIdp::start().await;
+    idp.set(|b| b.end_session_endpoint = Some(""));
+    assert!(Oidc::discover(&config).await.is_ok());
     idp.set(|b| b.end_session_endpoint = Some("https://idp.test/logout?tenant=a"));
     let oidc = Oidc::discover(&config).await.unwrap();
     let harness = harness_with_oidc(Arc::new(MemoryDb::new()), oidc, valid_license(), |_| {});
@@ -2076,6 +2078,7 @@ async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
     for (endpoint, reason) in [
         (None, "no end_session_endpoint"),
         (Some("javascript:alert(1)"), "not an HTTP URL"),
+        (Some(""), "not an HTTP URL"),
     ] {
         idp.set(|b| b.end_session_endpoint = endpoint);
         let error = Oidc::discover(&config).await.err().unwrap();
