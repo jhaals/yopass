@@ -1,6 +1,4 @@
-export const backendDomain = process.env.YOPASS_BACKEND_URL
-  ? `${process.env.YOPASS_BACKEND_URL}`
-  : '';
+export const backendDomain = process.env.YOPASS_BACKEND_URL || '';
 
 // Only include credentials (cookies) when OIDC auth is enabled.
 // Without auth the backend uses a wildcard CORS origin, which browsers

@@ -3,6 +3,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { useConfig } from '../hooks/useConfig';
 import { useAuth } from '../hooks/useAuth';
 import SettingsMenu from './SettingsMenu';
+import { EyeIcon } from './icons';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { useResponderPage } from '../hooks/useResponderPage';
@@ -10,6 +11,11 @@ import { backendDomain, signOut } from '../lib/api';
 import { countFulfilledRequests } from '../lib/requestStatus';
 import { REQUESTS_CHANGED_EVENT } from '../lib/requestStore';
 import { rememberLoginReturn } from '../lib/loginReturn';
+
+const navLink =
+  'flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium rounded-field transition-all duration-200';
+const navIdle = `${navLink} text-base-content/70 hover:text-base-content hover:bg-base-200`;
+const navActive = `${navLink} text-base-content bg-base-200`;
 
 export default function Navbar() {
   const {
@@ -113,11 +119,7 @@ export default function Navbar() {
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {!READ_ONLY &&
               (!DISABLE_UPLOAD && location.pathname === '/upload' ? (
-                <a
-                  className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
-                  href="#/"
-                  title={t('header.buttonText')}
-                >
+                <a className={navIdle} href="#/" title={t('header.buttonText')}>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -139,7 +141,7 @@ export default function Navbar() {
               ) : (
                 !DISABLE_UPLOAD && (
                   <a
-                    className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
+                    className={navIdle}
                     href="#/upload"
                     title={t('header.buttonUpload')}
                   >
@@ -166,11 +168,9 @@ export default function Navbar() {
 
             {(SECRET_REQUESTS || SECRET_REQUESTS_DRAINING) && (
               <a
-                className={`flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium rounded-field transition-all duration-200 ${
-                  location.pathname.startsWith('/request')
-                    ? 'text-base-content bg-base-200'
-                    : 'text-base-content/70 hover:text-base-content hover:bg-base-200'
-                }`}
+                className={
+                  location.pathname.startsWith('/request') ? navActive : navIdle
+                }
                 href="#/requests"
                 title={t('header.buttonRequests')}
               >
@@ -209,33 +209,15 @@ export default function Navbar() {
 
             {READ_RECEIPTS && (
               <a
-                className={`flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium rounded-field transition-all duration-200 ${
+                className={
                   location.pathname.startsWith('/receipts')
-                    ? 'text-base-content bg-base-200'
-                    : 'text-base-content/70 hover:text-base-content hover:bg-base-200'
-                }`}
+                    ? navActive
+                    : navIdle
+                }
                 href="#/receipts"
                 title={t('header.buttonReceipts')}
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="w-5 h-5"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                  />
-                </svg>
+                <EyeIcon className="w-5 h-5" />
                 <span className="hidden sm:inline">
                   {t('header.buttonReceipts')}
                 </span>
@@ -247,7 +229,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={signOut}
-                  className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
+                  className={navIdle}
                   title={t('auth.logout')}
                 >
                   <svg
@@ -270,7 +252,7 @@ export default function Navbar() {
                 <a
                   href={`${backendDomain}/auth/login`}
                   onClick={rememberLoginReturn}
-                  className="flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-200 rounded-field transition-all duration-200"
+                  className={navIdle}
                   title={t('auth.login')}
                 >
                   <svg

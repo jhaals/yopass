@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { Config } from './config';
 
 export const expirationPresets = [3600, 86400, 604800];
@@ -116,4 +117,12 @@ export function durationParts(seconds: number): {
 // Epoch seconds at which a secret created now with this lifetime is deleted.
 export function deletionTime(ttl: number, now = Date.now()): number {
   return Math.floor(now / 1000) + ttl;
+}
+
+// The error a form shows when the chosen lifetime is outside the policy.
+export function invalidExpirationMessage(t: TFunction, config: Config): string {
+  return t('expiration.invalid', {
+    min: config.MIN_EXPIRATION + 's',
+    max: config.MAX_EXPIRATION + 's',
+  });
 }

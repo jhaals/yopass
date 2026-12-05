@@ -54,36 +54,20 @@ export default function Decryptor({
     });
 
     if (format === 'f') {
-      // For files, return an object with binary data and filename
       return {
-        data: message.data as Uint8Array,
-        filename: safeFilename((message as { filename?: string }).filename),
-        isFile: true,
+        isFile: true as const,
+        data: new Uint8Array(message.data as Uint8Array),
+        filename: safeFilename(message.filename),
       };
     }
 
-    return {
-      data: message.data as string,
-      isFile: false,
-    };
+    return { isFile: false as const, data: message.data as string };
   }, [password, secret, format, attempt]);
-
-  const tooLongForQRCode = value && value?.data?.length > maxQRCodeLength;
 
   // Automatically download file when decrypted
   useEffect(() => {
-    if (value && value.isFile) {
-      downloadBlob(
-        new Uint8Array(value.data as Uint8Array),
-        value.filename || 'download',
-      );
-    }
+    if (value?.isFile) downloadBlob(value.data, value.filename);
   }, [value]);
-
-  function handleCopy() {
-    if (!value || value.isFile) return;
-    copy(value.data as string);
-  }
 
   if (loading) {
     return <DecryptingSpinner />;
@@ -105,18 +89,13 @@ export default function Decryptor({
   }
 
   // Show different UI for files vs text secrets
-  if (value && value.isFile) {
+  if (value.isFile) {
     return (
       <>
-        <FileDownloadedCard filename={value.filename || 'download'} />
+        <FileDownloadedCard filename={value.filename} />
         <button
           className="btn btn-primary flex items-center gap-2 min-w-[200px]"
-          onClick={() =>
-            downloadBlob(
-              new Uint8Array(value.data as Uint8Array),
-              value.filename || 'download',
-            )
-          }
+          onClick={() => downloadBlob(value.data, value.filename)}
           aria-label={t('secret.buttonDownloadFile')}
         >
           <DownloadIcon className="h-6 w-6" />
@@ -126,6 +105,8 @@ export default function Decryptor({
     );
   }
 
+  const text = value.data;
+  const tooLongForQRCode = text.length > maxQRCodeLength;
   return (
     <>
       <div className="flex items-center mb-2">
@@ -140,7 +121,7 @@ export default function Decryptor({
       >
         {t('secret.subtitleMessage')}
       </p>
-      {isTruncated(value.data as string) && (
+      {isTruncated(text) && (
         <div className="alert alert-warning mb-4 text-sm" role="alert">
           {t('common.textTruncated', {
             button: t('secret.buttonCopyToClipboard'),
@@ -153,12 +134,12 @@ export default function Decryptor({
         className="mb-8 bg-base-200/70 border border-base-300 rounded-lg p-6 text-base font-mono whitespace-pre-wrap min-h-[120px] text-base-content break-words animate-result-enter"
         style={{ animationDelay: '120ms' }}
       >
-        <ShownText text={value.data as string} />
+        <ShownText text={text} />
       </div>
       <div className="flex flex-wrap gap-4 justify-center mb-6">
         <button
           className={`btn btn-primary flex items-center gap-3 px-8 font-medium shadow-sm hover:shadow transition-all duration-200 ${isCopied() ? 'animate-copy-confirm' : ''}`}
-          onClick={handleCopy}
+          onClick={() => copy(text)}
           aria-label={t('secret.buttonCopyToClipboard')}
         >
           <CopyIcon className="h-5 w-5" />
@@ -173,26 +154,18 @@ export default function Decryptor({
             onClick={() => setShowQR(v => !v)}
             type="button"
             aria-label={
-              showQR && !tooLongForQRCode
-                ? t('secret.hideQrCode')
-                : t('secret.showQrCode')
+              showQR ? t('secret.hideQrCode') : t('secret.showQrCode')
             }
           >
             <QrCodeIcon className="h-5 w-5" />
-            {showQR && !tooLongForQRCode
-              ? t('secret.hideQrCode')
-              : t('secret.showQrCode')}
+            {showQR ? t('secret.hideQrCode') : t('secret.showQrCode')}
           </button>
         )}
       </div>
       {showQR && !tooLongForQRCode && (
         <div className="mt-8 flex justify-center">
           <div className="border border-base-300 rounded-lg p-6 shadow-sm">
-            <QRCodeSVG
-              size={250}
-              style={{ height: 'auto' }}
-              value={value.data as string}
-            />
+            <QRCodeSVG size={250} style={{ height: 'auto' }} value={text} />
           </div>
         </div>
       )}

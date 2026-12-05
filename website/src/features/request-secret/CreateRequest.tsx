@@ -5,6 +5,7 @@ import { ExpirationSelector } from '@shared/components/ExpirationSelector';
 import {
   expirationForSubmission,
   initialExpiration,
+  invalidExpirationMessage,
   validExpiration,
 } from '@shared/lib/expiration';
 import { useConfig } from '@shared/hooks/useConfig';
@@ -58,16 +59,13 @@ export default function CreateRequest() {
   const [showQr, setShowQr] = useState(false);
   const [dateFormat] = useDateFormat();
 
+  const invalidExpiration = invalidExpirationMessage(t, config);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     if (!validExpiration(expiration, config)) {
-      setError(
-        t('expiration.invalid', {
-          min: config.MIN_EXPIRATION + 's',
-          max: config.MAX_EXPIRATION + 's',
-        }),
-      );
+      setError(invalidExpiration);
       return;
     }
     setSubmitting(true);
@@ -75,12 +73,7 @@ export default function CreateRequest() {
       const keyPair = await generateRequestKeyPair();
       const ttl = expirationForSubmission(expiration, config);
       if (ttl === undefined) {
-        setError(
-          t('expiration.invalid', {
-            min: config.MIN_EXPIRATION + 's',
-            max: config.MAX_EXPIRATION + 's',
-          }),
-        );
+        setError(invalidExpiration);
         return;
       }
       // The server stores only ciphertext of the label and note. One key

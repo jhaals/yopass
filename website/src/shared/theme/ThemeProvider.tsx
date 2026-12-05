@@ -9,7 +9,6 @@ import {
 
 interface ThemeContextValue {
   mode: LogicalTheme;
-  toggleTheme: () => void;
   setTheme: (mode: LogicalTheme) => void;
 }
 
@@ -90,7 +89,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       if (!NO_THEME_SWITCHER) localStorage.setItem(THEME_STORAGE_KEY, mode);
     } catch {
-      void 0;
+      // Storage unavailable: the choice lasts for this page only.
     }
   }, [
     mode,
@@ -105,12 +104,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if (APP_NAME) document.title = APP_NAME;
   }, [APP_NAME]);
 
-  function toggleTheme() {
-    setMode(prev => (prev === 'dark' ? 'light' : 'dark'));
-  }
-
   return (
-    <ThemeContext.Provider value={{ mode, toggleTheme, setTheme: setMode }}>
+    <ThemeContext.Provider value={{ mode, setTheme: setMode }}>
       {children}
     </ThemeContext.Provider>
   );

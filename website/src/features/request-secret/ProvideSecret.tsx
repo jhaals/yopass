@@ -136,7 +136,7 @@ function ProvideSecretForm() {
 
   // File responses have their own server-side limit; fall back to the regular
   // upload limit when talking to a server that predates it.
-  const maxFileSize = config?.MAX_REQUEST_FILE_SIZE ?? config?.MAX_FILE_SIZE;
+  const maxFileSize = config.MAX_REQUEST_FILE_SIZE ?? config.MAX_FILE_SIZE;
 
   function selectFile(f: File) {
     const maxBytes = parseSize(maxFileSize ?? '');
@@ -293,9 +293,11 @@ function ProvideSecretForm() {
       )}
       <form onSubmit={onSubmit}>
         {error && (
-          <div className="mb-4 text-red-600 text-sm font-medium">{error}</div>
+          <div role="alert" className="mb-4 text-error text-sm font-medium">
+            {error}
+          </div>
         )}
-        {!config?.DISABLE_UPLOAD && (
+        {!config.DISABLE_UPLOAD && (
           <div role="tablist" className="tabs tabs-box mb-4 w-fit">
             <button
               type="button"

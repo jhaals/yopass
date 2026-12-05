@@ -72,7 +72,7 @@ export default function ImportRequestPanel({
         {t('request.importDescription')}
       </div>
       {importError && (
-        <div className="mb-2 text-red-600 text-sm font-medium">
+        <div role="alert" className="mb-2 text-error text-sm font-medium">
           {importError}
         </div>
       )}

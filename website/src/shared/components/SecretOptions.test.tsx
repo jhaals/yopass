@@ -1,6 +1,5 @@
 import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { useForm } from 'react-hook-form';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { defaultConfig } from '@shared/lib/config';
 import { useSecretForm } from '@shared/hooks/useSecretForm';
@@ -21,13 +20,6 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-type Fields = {
-  expiration: string;
-  oneTime: boolean;
-  generateKey: boolean;
-  customPassword: string;
-};
-
 // What the create forms see, so a test can read the values they would submit.
 let form: ReturnType<typeof useSecretForm>;
 
@@ -36,12 +28,10 @@ function Form() {
   useEffect(() => {
     form = current;
   });
-  const { register, setValue } = useForm<Fields>();
   return (
     <SecretOptions
       expiration="3600"
-      register={register}
-      setValue={setValue}
+      onExpirationChange={() => {}}
       oneTime={current.oneTime}
       setOneTime={current.setOneTime}
       generateKey={current.generateKey}
