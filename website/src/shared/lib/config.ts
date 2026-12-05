@@ -7,6 +7,7 @@ export interface Config {
   NO_LANGUAGE_SWITCHER: boolean;
   NO_THEME_SWITCHER: boolean;
   FORCE_ONETIME_SECRETS: boolean;
+  FORCE_GENERATED_KEY: boolean;
   DEFAULT_ONETIME_SECRETS: boolean;
   DEFAULT_READ_RECEIPT: boolean;
   MAX_FILE_SIZE?: string;
@@ -51,6 +52,7 @@ export const defaultConfig: Config = {
   NO_LANGUAGE_SWITCHER: false,
   NO_THEME_SWITCHER: false,
   FORCE_ONETIME_SECRETS: false,
+  FORCE_GENERATED_KEY: false,
   DEFAULT_ONETIME_SECRETS: true,
   DEFAULT_READ_RECEIPT: false,
   THEME_LIGHT: 'light',
@@ -159,6 +161,10 @@ export function parseConfig(value: unknown): Config {
     FORCE_ONETIME_SECRETS: asBool(
       data.FORCE_ONETIME_SECRETS,
       defaultConfig.FORCE_ONETIME_SECRETS,
+    ),
+    FORCE_GENERATED_KEY: asBool(
+      data.FORCE_GENERATED_KEY,
+      defaultConfig.FORCE_GENERATED_KEY,
     ),
     DEFAULT_ONETIME_SECRETS: asBool(
       data.DEFAULT_ONETIME_SECRETS,

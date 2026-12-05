@@ -71,6 +71,7 @@ paths:
                     type: integer
                     description: Seconds. Present only when the server forces one lifetime.
                   FORCE_ONETIME_SECRETS: { type: boolean }
+                  FORCE_GENERATED_KEY: { type: boolean }
                   DEFAULT_ONETIME_SECRETS: { type: boolean }
                   DISABLE_UPLOAD: { type: boolean }
                   READ_ONLY: { type: boolean }

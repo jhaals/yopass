@@ -118,14 +118,16 @@ export function SecretOptions<T extends SecretFormFields>({
             onChange={() => setOneTime(!oneTime)}
           />
         )}
-        <OptionTile
-          icon={<KeyIcon className="size-5" />}
-          label={t('create.inputGenerateKeyLabel')}
-          hint={t('create.inputGenerateKeyHint')}
-          {...register('generateKey')}
-          checked={generateKey}
-          onChange={() => setGenerateKey(!generateKey)}
-        />
+        {!config?.FORCE_GENERATED_KEY && (
+          <OptionTile
+            icon={<KeyIcon className="size-5" />}
+            label={t('create.inputGenerateKeyLabel')}
+            hint={t('create.inputGenerateKeyHint')}
+            {...register('generateKey')}
+            checked={generateKey}
+            onChange={() => setGenerateKey(!generateKey)}
+          />
+        )}
         {config?.OIDC_ENABLED && !restricted && (
           <OptionTile
             icon={<UserIcon className="size-5" />}
@@ -201,7 +203,7 @@ export function SecretOptions<T extends SecretFormFields>({
         </div>
       )}
 
-      {!generateKey && (
+      {!generateKey && !config?.FORCE_GENERATED_KEY && (
         <div className="mt-4">
           <label className="label" htmlFor="customPassword">
             <span className="label-text font-medium">

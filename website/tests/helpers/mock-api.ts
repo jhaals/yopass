@@ -205,6 +205,7 @@ export class MockAPI {
     NO_LANGUAGE_SWITCHER?: boolean;
     NO_THEME_SWITCHER?: boolean;
     FORCE_ONETIME_SECRETS?: boolean;
+    FORCE_GENERATED_KEY?: boolean;
     DEFAULT_ONETIME_SECRETS?: boolean;
     DEFAULT_READ_RECEIPT?: boolean;
     FORCE_EXPIRATION?: number;
@@ -233,6 +234,7 @@ export class MockAPI {
       NO_LANGUAGE_SWITCHER: false,
       NO_THEME_SWITCHER: false,
       FORCE_ONETIME_SECRETS: false,
+      FORCE_GENERATED_KEY: false,
       DEFAULT_EXPIRY: 3600,
       MAX_FILE_SIZE: '1MB',
       MAX_REQUEST_FILE_SIZE: '512KB',

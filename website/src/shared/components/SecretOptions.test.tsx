@@ -127,3 +127,21 @@ it.each([
   act(() => form.emailNotify.setEnabled(true));
   expect(form.emailNotify.enabled).toBe(false);
 });
+
+it('hides the key toggle and custom password when the key is forced', () => {
+  act(() => root.render(<Form />));
+  expect(host.textContent).toContain('create.inputGenerateKeyLabel');
+
+  state.config.FORCE_GENERATED_KEY = true;
+  act(() => root.render(<Form />));
+  expect(host.textContent).not.toContain('create.inputGenerateKeyLabel');
+  expect(host.querySelector('#customPassword')).toBeNull();
+  // A custom password already in the form state must not be used either.
+  act(() => {
+    form.setGenerateKey(false);
+    form.setCustomPassword('1234');
+  });
+  expect(host.querySelector('#customPassword')).toBeNull();
+  expect(form.isCustomPassword()).toBe(false);
+  expect(form.getPassword()).not.toBe('1234');
+});
