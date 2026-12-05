@@ -114,6 +114,9 @@ pub struct Config {
     /// Reject non one-time secrets from being created
     #[arg(long, env = "FORCE_ONETIME_SECRETS", default_value = "false", default_missing_value = "true", num_args = 0..=1, require_equals = true, value_parser = parse_bool)]
     pub force_onetime_secrets: bool,
+    /// Hide the Generate decryption key toggle on the forms so the key is always generated
+    #[arg(long, env = "FORCE_GENERATED_KEY", default_value = "false", default_missing_value = "true", num_args = 0..=1, require_equals = true, value_parser = parse_bool)]
+    pub force_generated_key: bool,
     /// Check one-time download by default on the forms
     #[arg(long, env = "DEFAULT_ONETIME_SECRETS", default_value = "true", default_missing_value = "true", num_args = 0..=1, require_equals = true, value_parser = parse_bool)]
     pub default_onetime_secrets: bool,
@@ -588,6 +591,7 @@ impl Config {
             max_file_size: self.resolve_max_file_size(license.currently_valid())?,
             max_request_note_length: self.max_request_note_length,
             force_onetime_secrets: self.force_onetime_secrets,
+            force_generated_key: self.force_generated_key,
             default_onetime_secrets: self.default_onetime_secrets,
             default_read_receipt: self.default_read_receipt,
             asset_path: self.asset_path.clone(),

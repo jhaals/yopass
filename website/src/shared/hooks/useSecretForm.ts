@@ -77,11 +77,11 @@ export function useSecretForm(): SecretFormState {
   });
 
   function getPassword() {
-    return !generateKey && customPassword ? customPassword : randomString();
+    return isCustomPassword() ? customPassword : randomString();
   }
 
   function isCustomPassword() {
-    return !!customPassword && !generateKey;
+    return !config.FORCE_GENERATED_KEY && !!customPassword && !generateKey;
   }
 
   return {

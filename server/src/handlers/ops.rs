@@ -32,6 +32,7 @@ pub async fn config(state: AppState) -> Response {
     set("NO_LANGUAGE_SWITCHER", s.no_language_switcher.into());
     set("NO_THEME_SWITCHER", s.no_theme_switcher.into());
     set("FORCE_ONETIME_SECRETS", s.force_onetime_secrets.into());
+    set("FORCE_GENERATED_KEY", s.force_generated_key.into());
     set("DEFAULT_ONETIME_SECRETS", s.default_onetime_secrets.into());
     set("DEFAULT_READ_RECEIPT", s.default_read_receipt.into());
     set(

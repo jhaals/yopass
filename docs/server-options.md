@@ -53,6 +53,7 @@ The Go server, published as `jhaals/yopass:go`, was removed after 17.0.0, its la
 | `--force-expiration` | `FORCE_EXPIRATION` | — | Force secrets, file uploads, and secret requests to a fixed expiration: `1h`, `1d`, or `1w`, or a custom duration when enabled. The server rejects any create request with a different value (`400 Expiration does not match server policy`). The UI replaces the expiration selector with the fixed duration |
 | `--default-onetime-secrets` | `DEFAULT_ONETIME_SECRETS` | `true` | Check One-time download by default on the text and file forms; users can change it unless `--force-onetime-secrets` is enabled |
 | `--force-onetime-secrets` | `FORCE_ONETIME_SECRETS` | `false` | Reject secrets that are not set to one-time viewing |
+| `--force-generated-key` | `FORCE_GENERATED_KEY` | `false` | Hide the Generate decryption key toggle on the text and file forms, so the key is always generated and Custom Password is not offered. This only changes the web UI: the server stores ciphertext and cannot tell how a key was chosen, so the CLI and API clients can still pick their own |
 | `--prefetch-secret` | `PREFETCH_SECRET` | `true` | Show a warning that the secret may be one-time use before revealing it |
 | `--argon2` | `ARGON2` | `false` | Use [Argon2id](https://datatracker.ietf.org/doc/rfc9106/) for password key derivation instead of iterated SHA-256. See [Argon2 key derivation](#argon2-key-derivation) |
 
