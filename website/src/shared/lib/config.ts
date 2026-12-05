@@ -31,6 +31,8 @@ export interface Config {
   LOGO_URL?: string;
   PUBLIC_URL?: string;
   OIDC_ENABLED: boolean;
+  // The identity provider's logout page, when signing out ends its session too.
+  OIDC_LOGOUT_URL?: string;
   REQUIRE_AUTH: boolean;
   REQUIRE_AUTH_ALL: boolean;
   SECRET_REQUESTS: boolean;
@@ -193,6 +195,7 @@ export function parseConfig(value: unknown): Config {
     LOGO_URL: asString(data.LOGO_URL),
     PUBLIC_URL: asString(data.PUBLIC_URL),
     OIDC_ENABLED: asBool(data.OIDC_ENABLED, false),
+    OIDC_LOGOUT_URL: asString(data.OIDC_LOGOUT_URL),
     REQUIRE_AUTH: asBool(data.REQUIRE_AUTH, false),
     REQUIRE_AUTH_ALL: asBool(data.REQUIRE_AUTH_ALL, false),
     SECRET_REQUESTS: asBool(data.SECRET_REQUESTS, false),

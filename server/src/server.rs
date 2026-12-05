@@ -152,6 +152,7 @@ pub async fn run_with_license(
             session_key: config.oidc_session_key.clone(),
             http_client: None,
             endpoint_check: None,
+            post_logout_redirect_url: config.post_logout_redirect_url(),
         })
         .await?;
         app.oidc = Some(oidc);

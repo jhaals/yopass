@@ -113,6 +113,7 @@ async fn discovery_server() -> String {
         "token_endpoint": format!("{issuer}/token"),
         "userinfo_endpoint": format!("{issuer}/userinfo"),
         "jwks_uri": format!("{issuer}/jwks"),
+        "end_session_endpoint": format!("{issuer}/logout"),
         "response_types_supported": ["code"],
         "subject_types_supported": ["public"],
         "id_token_signing_alg_values_supported": ["ES256"],
@@ -159,6 +160,7 @@ async fn licensed_startup_wires_every_feature() {
             "--oidc-client-id=client".into(),
             "--oidc-client-secret=secret".into(),
             format!("--oidc-redirect-url={issuer}/auth/callback"),
+            "--oidc-logout-redirect".into(),
         ],
         valid_license(),
     )
@@ -171,6 +173,13 @@ async fn licensed_startup_wires_every_feature() {
         .await
         .unwrap();
     assert_eq!(config["OIDC_ENABLED"], true);
+    assert_eq!(
+        config["OIDC_LOGOUT_URL"],
+        format!(
+            "{issuer}/logout?client_id=client&post_logout_redirect_uri={}%2F",
+            issuer.replace("://", "%3A%2F%2F").replace(':', "%3A")
+        )
+    );
 
     // Discovery produced a working login redirect to the provider.
     let client = reqwest::Client::builder()

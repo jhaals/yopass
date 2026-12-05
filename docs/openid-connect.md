@@ -37,9 +37,20 @@ Yopass supports OpenID Connect for user authentication. When configured, a **Sig
 | `--oidc-allowed-domains` | `OIDC_ALLOWED_DOMAINS` | — | Restrict OIDC logins and authenticated access to these email domains, comma-separated (e.g. `corp.example.com,example.com`) |
 | `--oidc-require-verified-email` | `OIDC_REQUIRE_VERIFIED_EMAIL` | `true` | Require the provider to return `email_verified: true` for new logins. `false` cannot be combined with [restricted recipients](restricted-recipients), which are matched on verified addresses only |
 | `--oidc-verified-email-claim` | `OIDC_VERIFIED_EMAIL_CLAIM` | — | ID token claim that also counts as a verified email, for providers that do not send `email_verified` (see [Microsoft Entra ID](#microsoft-entra-id)) |
+| `--oidc-logout-redirect` | `OIDC_LOGOUT_REDIRECT` | `false` | Also sign the user out of the identity provider when they sign out of Yopass (see [Signing out of the identity provider](#signing-out-of-the-identity-provider)) |
 | `--api-token` | `API_TOKEN` | — | Static bearer token(s) for machine clients, formatted as `name:secret` (see [Machine-to-machine](#machine-to-machine-api-tokens)) |
 
 All three of `--oidc-issuer`, `--oidc-client-id`, and `--oidc-redirect-url` are required to enable OIDC.
+
+## Signing out of the identity provider
+
+By default **Sign out** ends the Yopass session only. The session at your identity provider stays open, so the next **Sign in** succeeds without a password prompt.
+
+With `--oidc-logout-redirect`, signing out also sends the browser to the provider's logout page (its `end_session_endpoint`, [RP-Initiated Logout](https://openid.net/specs/openid-connect-rpinitiated-1_0.html)), which ends the session there and returns the user to Yopass. This signs the user out of single sign-on for their other applications as well.
+
+- Register the Yopass home page as a post-logout redirect URI with your provider: the origin of `--oidc-redirect-url` followed by `/` (e.g. `https://yopass.example.com/`). If you set `--frontend-url`, register that instead, also ending in `/`.
+- The provider must list an `end_session_endpoint` in its discovery document; otherwise Yopass refuses to start with this option set. Google does not offer one.
+- Yopass does not send an `id_token_hint`, so some providers ask the user to confirm before signing them out.
 
 ## Email verification
 

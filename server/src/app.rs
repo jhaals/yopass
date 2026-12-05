@@ -269,6 +269,11 @@ impl App {
         self.oidc.is_some()
     }
 
+    /// The provider's logout page, with `--oidc-logout-redirect`.
+    pub fn logout_url(&self) -> Option<&str> {
+        self.oidc.as_ref().and_then(Oidc::logout_url)
+    }
+
     pub fn read_receipts_enabled(&self) -> bool {
         self.license.currently_valid() && !self.settings.disable_read_receipts
     }

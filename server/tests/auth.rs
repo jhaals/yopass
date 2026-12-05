@@ -986,6 +986,7 @@ struct IdpBehaviour {
     /// Sends `updated_at` as an RFC 3339 string, as Auth0 does.
     rfc3339_updated_at: bool,
     jwks_at_the_discovery_url: bool,
+    end_session_endpoint: Option<&'static str>,
 }
 
 #[derive(Clone)]
@@ -1019,7 +1020,7 @@ async fn discovery(State(idp): State<FakeIdp>) -> Response {
     } else {
         format!("{issuer}/jwks")
     };
-    axum::Json(json!({
+    let mut document = json!({
         "token_endpoint_auth_methods_supported": methods,
         "issuer": issuer,
         "authorization_endpoint": format!("{issuer}/authorize"),
@@ -1029,8 +1030,11 @@ async fn discovery(State(idp): State<FakeIdp>) -> Response {
         "response_types_supported": ["code"],
         "subject_types_supported": ["public"],
         "id_token_signing_alg_values_supported": ["ES256"],
-    }))
-    .into_response()
+    });
+    if let Some(url) = behaviour.end_session_endpoint {
+        document["end_session_endpoint"] = json!(url);
+    }
+    axum::Json(document).into_response()
 }
 
 async fn jwks(State(idp): State<FakeIdp>) -> Response {
@@ -1147,6 +1151,7 @@ fn default_behaviour() -> IdpBehaviour {
         post_only: false,
         rfc3339_updated_at: false,
         jwks_at_the_discovery_url: false,
+        end_session_endpoint: None,
     }
 }
 
@@ -1188,6 +1193,7 @@ impl FakeIdp {
             session_key: String::new(),
             http_client: None,
             endpoint_check: None,
+            post_logout_redirect_url: None,
         };
         (idp, config)
     }
@@ -2031,6 +2037,53 @@ async fn a_named_id_token_claim_counts_as_a_verified_email() {
 }
 
 #[tokio::test]
+async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
+    // Off by default, whatever the provider offers.
+    let (idp, mut config) = FakeIdp::start().await;
+    idp.set(|b| b.end_session_endpoint = Some("https://idp.test/logout?tenant=a"));
+    let oidc = Oidc::discover(&config).await.unwrap();
+    let harness = harness_with_oidc(Arc::new(MemoryDb::new()), oidc, valid_license(), |_| {});
+    assert!(harness.get("/config").await.json()["OIDC_LOGOUT_URL"].is_null());
+    let logout = harness.send(req("POST", "/auth/logout")).await;
+    assert_eq!(logout.header("location"), Some("/"));
+
+    config.post_logout_redirect_url = Some("http://yopass.test/".into());
+    let oidc = Oidc::discover(&config).await.unwrap();
+    let harness = harness_with_oidc(Arc::new(MemoryDb::new()), oidc, valid_license(), |_| {});
+    let url = harness.get("/config").await.json()["OIDC_LOGOUT_URL"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(
+        url.starts_with("https://idp.test/logout?tenant=a&"),
+        "{url}"
+    );
+    assert_eq!(query_param(&url, "client_id"), "client-id");
+    assert_eq!(
+        query_param(&url, "post_logout_redirect_uri"),
+        "http://yopass.test/"
+    );
+    let cookie = harness.session_cookie("user@example.com");
+    let logout = harness
+        .send(req("POST", "/auth/logout").header("cookie", &cookie))
+        .await;
+    assert_eq!(logout.status, 303);
+    assert_eq!(logout.header("location"), Some(url.as_str()));
+    let me = req("GET", "/auth/me").header("cookie", &cookie);
+    assert_eq!(harness.send(me).await.status, 401);
+
+    // Asked for but impossible: startup fails instead of leaving the session open.
+    for (endpoint, reason) in [
+        (None, "no end_session_endpoint"),
+        (Some("javascript:alert(1)"), "not an HTTP URL"),
+    ] {
+        idp.set(|b| b.end_session_endpoint = endpoint);
+        let error = Oidc::discover(&config).await.err().unwrap();
+        assert!(error.contains(reason), "{error}");
+    }
+}
+
+#[tokio::test]
 async fn discovery_failure_is_fatal_and_config_is_checked() {
     let unreachable = OidcConfig {
         issuer: "http://127.0.0.1:1".into(),
@@ -2040,6 +2093,7 @@ async fn discovery_failure_is_fatal_and_config_is_checked() {
         session_key: String::new(),
         http_client: None,
         endpoint_check: None,
+        post_logout_redirect_url: None,
     };
     assert!(Oidc::discover(&unreachable).await.is_err());
     let missing = OidcConfig {
