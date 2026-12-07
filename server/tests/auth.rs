@@ -987,6 +987,7 @@ struct IdpBehaviour {
     rfc3339_updated_at: bool,
     jwks_at_the_discovery_url: bool,
     end_session_endpoint: Option<&'static str>,
+    https_token_endpoint: bool,
 }
 
 #[derive(Clone)]
@@ -1024,7 +1025,11 @@ async fn discovery(State(idp): State<FakeIdp>) -> Response {
         "token_endpoint_auth_methods_supported": methods,
         "issuer": issuer,
         "authorization_endpoint": format!("{issuer}/authorize"),
-        "token_endpoint": format!("{issuer}/token"),
+        "token_endpoint": if behaviour.https_token_endpoint {
+            "https://idp.test/token".to_owned()
+        } else {
+            format!("{issuer}/token")
+        },
         "userinfo_endpoint": format!("{issuer}/userinfo"),
         "jwks_uri": jwks_uri,
         "response_types_supported": ["code"],
@@ -1152,6 +1157,7 @@ fn default_behaviour() -> IdpBehaviour {
         rfc3339_updated_at: false,
         jwks_at_the_discovery_url: false,
         end_session_endpoint: None,
+        https_token_endpoint: false,
     }
 }
 
@@ -2129,6 +2135,14 @@ async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
         let error = Oidc::discover(&config).await.err().unwrap();
         assert!(error.contains(reason), "{error}");
     }
+
+    // The logout URL carries the ID token, so a provider that hands it out over
+    // HTTPS must not take it back over plain HTTP. One all on HTTP may.
+    idp.set(|b| b.end_session_endpoint = Some("http://idp.test/logout"));
+    assert!(Oidc::discover(&config).await.is_ok());
+    idp.set(|b| b.https_token_endpoint = true);
+    let error = Oidc::discover(&config).await.err().unwrap();
+    assert!(error.contains("is not HTTPS"), "{error}");
 }
 
 #[tokio::test]
