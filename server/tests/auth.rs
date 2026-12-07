@@ -1336,6 +1336,8 @@ async fn login_flow_issues_a_working_session() {
     let flow = run_login(&config, &idp, |_| {}, &[]).await;
     assert_eq!(flow.callback.status, 302, "{}", flow.callback.text());
     assert_eq!(flow.callback.header("location"), Some("/"));
+    // Only --oidc-logout-redirect has a use for the ID token.
+    assert!(set_cookie_named(&flow.callback, "yopass_id_token").is_none());
     let cookie = flow.session_set_cookie.unwrap();
     let cookie = cookie.split(';').next().unwrap();
     let me = flow
@@ -2069,10 +2071,53 @@ async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
     let logout = harness
         .send(req("POST", "/auth/logout").header("cookie", &cookie))
         .await;
-    assert_eq!(logout.status, 303);
-    assert_eq!(logout.header("location"), Some(url.as_str()));
+    // JSON, not a redirect: the frontend's fetch could not read a Location.
+    assert_eq!(logout.status, 200);
+    assert_eq!(logout.json()["logout_url"], url.as_str());
     let me = req("GET", "/auth/me").header("cookie", &cookie);
     assert_eq!(harness.send(me).await.status, 401);
+
+    // A login keeps the ID token, and logout hands it to the provider as the
+    // hint: authentik refuses post_logout_redirect_uri without it.
+    let flow = run_login(&config, &idp, |_| {}, &[]).await;
+    let kept = set_cookie_named(&flow.callback, "yopass_id_token").unwrap();
+    assert!(kept.contains("HttpOnly"), "{kept}");
+    let id_token = kept.split(';').next().unwrap();
+    let logout = flow
+        .harness
+        .send(req("POST", "/auth/logout").header("cookie", id_token))
+        .await;
+    let with_hint = logout.json()["logout_url"].as_str().unwrap().to_owned();
+    assert!(with_hint.starts_with(&url), "{with_hint}");
+    let hint = query_param(&with_hint, "id_token_hint");
+    assert_eq!(format!("yopass_id_token={hint}"), id_token);
+    assert_eq!(hint.split('.').count(), 3, "{hint}");
+    let cleared = set_cookie_named(&logout, "yopass_id_token").unwrap();
+    assert!(cleared.contains("Max-Age=0"), "{cleared}");
+
+    // An ID token too big for a cookie is not kept, and the one from an earlier
+    // login is dropped instead of becoming this session's hint.
+    idp.set(|b| b.id_token_extra = json!({"pad": "x".repeat(5000)}));
+    let flow = run_login(&config, &idp, |_| {}, &[("cookie", id_token)]).await;
+    assert_eq!(flow.callback.status, 302, "{}", flow.callback.text());
+    let dropped = set_cookie_named(&flow.callback, "yopass_id_token").unwrap();
+    assert!(dropped.starts_with("yopass_id_token=;"), "{dropped}");
+    assert!(dropped.contains("Max-Age=0"), "{dropped}");
+
+    // A frontend on another origin has to be able to read the answer.
+    let oidc = Oidc::discover(&config).await.unwrap();
+    let frontend = "https://app.example.com";
+    let harness = harness_with_oidc(Arc::new(MemoryDb::new()), oidc, valid_license(), |s| {
+        s.frontend_url = frontend.into()
+    });
+    let logout = req("POST", "/auth/logout").header("origin", frontend);
+    let logout = harness.send(logout).await;
+    assert_eq!(logout.status, 200);
+    assert_eq!(logout.header("access-control-allow-origin"), Some(frontend));
+    assert_eq!(
+        logout.header("access-control-allow-credentials"),
+        Some("true")
+    );
 
     // Asked for but impossible: startup fails instead of leaving the session open.
     for (endpoint, reason) in [

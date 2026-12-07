@@ -85,7 +85,9 @@ paths:
                     type: string
                     description: >-
                       Present only when signing out should also end the identity
-                      provider's session: go here after `POST /auth/logout`.
+                      provider's session: go here after `POST /auth/logout`, unless
+                      its response names a `logout_url`, which also carries the
+                      session's `id_token_hint`.
                   REQUIRE_AUTH: { type: boolean }
                   REQUIRE_AUTH_ALL:
                     type: boolean

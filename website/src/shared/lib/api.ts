@@ -217,19 +217,26 @@ export function verifyRecipientCode(
 export async function signOut(logoutUrl?: string) {
   let signedOut = false;
   try {
-    // The server's 303 is meant for navigations; following it cross-origin
-    // only ends in a CORS error.
+    // The server's 303 home is meant for navigations; following it
+    // cross-origin only ends in a CORS error.
     const response = await fetch(`${backendDomain}/auth/logout`, {
       method: 'POST',
       credentials: 'include',
       redirect: 'manual',
     });
     signedOut = response.ok || response.type === 'opaqueredirect';
+    // The server's own answer carries the session's id_token_hint; /config
+    // cannot. A server without it redirects, leaving the /config URL.
+    if (response.ok) {
+      const body: unknown = await response.json().catch(() => null);
+      const url = (body as { logout_url?: unknown } | null)?.logout_url;
+      if (typeof url === 'string') logoutUrl = url;
+    }
   } catch {
     // The reload below shows whether the session is gone.
   }
   // Leaving for the provider after a failed sign-out would hide a session that
-  // is still open here. /config is untrusted, so only an HTTP(S) URL is followed.
+  // is still open here. The server is untrusted, so only an HTTP(S) URL is followed.
   const toProvider = signedOut && /^https?:\/\//i.test(logoutUrl ?? '');
   window.location.href = toProvider ? logoutUrl! : '/';
 }
