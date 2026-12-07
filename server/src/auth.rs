@@ -705,6 +705,13 @@ fn id_token_cookie_name(secure: bool) -> &'static str {
     }
 }
 
+/// Logout puts the ID token in the logout page's URL. A provider reached over
+/// plain HTTP already sent that token in the clear; one reached over HTTPS must
+/// not have it leave over HTTP.
+fn sends_id_token_in_the_clear(issuer: &str, end_session: &url::Url) -> bool {
+    end_session.scheme() == "http" && !issuer.starts_with("http://")
+}
+
 /// Browsers drop a cookie whose name and value exceed 4096 bytes; the rest is
 /// room for the name.
 const MAX_ID_TOKEN_COOKIE: usize = 4000;
@@ -1111,6 +1118,11 @@ impl Oidc {
                     .ok_or_else(|| {
                         format!("OIDC end_session_endpoint {endpoint} is not an HTTP URL")
                     })?;
+                if sends_id_token_in_the_clear(&config.issuer, &url) {
+                    return Err(format!(
+                        "OIDC end_session_endpoint {endpoint} is not HTTPS, unlike the issuer"
+                    ));
+                }
                 // Logout adds the session's id_token_hint to this.
                 url.query_pairs_mut()
                     .append_pair("client_id", &config.client_id)
@@ -1690,6 +1702,20 @@ mod tests {
         for garbage in ["", "abc", "!!!", "AAAA"] {
             assert_eq!(codec.open::<serde_json::Value>("a", garbage), None);
         }
+    }
+
+    #[test]
+    fn an_https_provider_must_not_take_the_id_token_over_http() {
+        let clear = |issuer, endpoint: &str| {
+            sends_id_token_in_the_clear(issuer, &url::Url::parse(endpoint).unwrap())
+        };
+        assert!(clear("https://idp.test", "http://idp.test/logout"));
+        assert!(!clear("https://idp.test", "https://idp.test/logout"));
+        // Local providers on plain HTTP keep working.
+        assert!(!clear(
+            "http://localhost:9000",
+            "http://localhost:9000/logout"
+        ));
     }
 
     #[test]

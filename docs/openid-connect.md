@@ -49,7 +49,7 @@ By default **Sign out** ends the Yopass session only. The session at your identi
 With `--oidc-logout-redirect`, signing out also sends the browser to the provider's logout page (its `end_session_endpoint`, [RP-Initiated Logout](https://openid.net/specs/openid-connect-rpinitiated-1_0.html)), which ends the session there and returns the user to Yopass. This signs the user out of single sign-on for their other applications as well.
 
 - Register the Yopass home page as a post-logout redirect URI with your provider: the origin of `--oidc-redirect-url` followed by `/` (e.g. `https://yopass.example.com/`). If you set `--frontend-url`, register that instead, also ending in `/`.
-- The provider must list an `end_session_endpoint` in its discovery document; otherwise Yopass refuses to start with this option set. Google does not offer one.
+- The provider must list an `end_session_endpoint` in its discovery document; otherwise Yopass refuses to start with this option set. Google does not offer one. It also refuses an `http://` logout endpoint from an `https://` issuer.
 - Yopass keeps the ID token in a cookie and sends it as `id_token_hint`, which some providers (authentik) require before they return the user to Yopass. An ID token larger than about 4 KB does not fit in a cookie and is left out; the provider may then ask the user to confirm, or refuse the return to Yopass.
 
 ## Email verification
