@@ -13,7 +13,7 @@ import { REQUESTS_CHANGED_EVENT } from '../lib/requestStore';
 import { rememberLoginReturn } from '../lib/loginReturn';
 
 const navLink =
-  'flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium rounded-field transition-all duration-200';
+  'flex items-center gap-2 px-2 sm:px-3 py-2 text-sm font-medium rounded-field transition-all duration-200 cursor-pointer';
 const navIdle = `${navLink} text-base-content/70 hover:text-base-content hover:bg-base-200`;
 const navActive = `${navLink} text-base-content bg-base-200`;
 
