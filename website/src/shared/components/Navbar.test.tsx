@@ -155,6 +155,24 @@ it.each([
   },
 );
 
+it("prefers the logout page the server's sign-out answers with", async () => {
+  state.config.OIDC_ENABLED = true;
+  state.config.OIDC_LOGOUT_URL = 'https://idp.example.com/logout?client_id=c';
+  state.isAuthenticated = true;
+  const withHint = `${state.config.OIDC_LOGOUT_URL}&id_token_hint=a.b.c`;
+  const response = Response.json({ logout_url: withHint });
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+  await render();
+  const location = { href: '' };
+  vi.stubGlobal('location', location);
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>('button[title="auth.logout"]')!
+      .click(),
+  );
+  expect(location.href).toBe(withHint);
+});
+
 it.each(['/s/key', '/f/key/password'])(
   'drops navigation on a received secret (%s)',
   async path => {

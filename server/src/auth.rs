@@ -695,6 +695,28 @@ fn flow_cookie_name(secure: bool) -> &'static str {
     }
 }
 
+/// Holds the ID token until logout hands it to the provider as `id_token_hint`.
+/// Not sealed: it grants nothing here, and sealing would grow it past the limit sooner.
+fn id_token_cookie_name(secure: bool) -> &'static str {
+    if secure {
+        "__Host-yopass_id_token"
+    } else {
+        "yopass_id_token"
+    }
+}
+
+/// Logout puts the ID token in the logout URL. It must not leave over plain HTTP
+/// unless the provider is plain HTTP throughout (local setups), and an unknown
+/// token endpoint counts as HTTPS.
+fn id_token_may_go_to(logout: &url::Url, issuer: &url::Url, token: Option<&url::Url>) -> bool {
+    logout.scheme() != "http"
+        || issuer.scheme() == "http" && token.is_some_and(|token| token.scheme() == "http")
+}
+
+/// Browsers drop a cookie whose name and value exceed 4096 bytes; the rest is
+/// room for the name.
+const MAX_ID_TOKEN_COOKIE: usize = 4000;
+
 fn set_cookie(
     response: &mut Response,
     name: &'static str,
@@ -962,6 +984,9 @@ struct UserInfo {
     /// The verified ID token's claims, for `--oidc-verified-email-claim`.
     #[serde(skip)]
     id_token: serde_json::Value,
+    /// The ID token as issued, for the `id_token_hint` at logout.
+    #[serde(skip)]
+    raw_id_token: String,
 }
 
 /// The claims of an ID token. Does not verify it: `complete` does that first.
@@ -1094,8 +1119,12 @@ impl Oidc {
                     .ok_or_else(|| {
                         format!("OIDC end_session_endpoint {endpoint} is not an HTTP URL")
                     })?;
-                // shortcut: no id_token_hint, so some providers ask the user to
-                // confirm; upgrade by keeping the ID token if that is unwanted.
+                if !id_token_may_go_to(&url, issuer.url(), token) {
+                    return Err(format!(
+                        "OIDC end_session_endpoint {endpoint} is not HTTPS, unlike the issuer or token endpoint"
+                    ));
+                }
+                // Logout adds the session's id_token_hint to this.
                 url.query_pairs_mut()
                     .append_pair("client_id", &config.client_id)
                     .append_pair("post_logout_redirect_uri", home);
@@ -1316,7 +1345,8 @@ impl Oidc {
         if !info.sub.is_empty() && info.sub != subject {
             return Err(CallbackError::Rejected("userinfo subject mismatch"));
         }
-        info.id_token = id_token_payload(&id_token.to_string());
+        info.raw_id_token = id_token.to_string();
+        info.id_token = id_token_payload(&info.raw_id_token);
         Ok(info)
     }
 
@@ -1442,6 +1472,10 @@ pub async fn callback(
         )
             .into_response();
     }
+    // shortcut: an ID token too big for a cookie is not kept, so logout goes
+    // without id_token_hint; store it server-side if a provider needs both.
+    let id_token = Some(info.raw_id_token)
+        .filter(|token| app.logout_url().is_some() && token.len() <= MAX_ID_TOKEN_COOKIE);
     let session = Session {
         id: random_hex(),
         sub: info.sub,
@@ -1479,6 +1513,13 @@ pub async fn callback(
         secure,
         SESSION_MAX_AGE,
     );
+    // An earlier login's ID token must not become this session's hint.
+    let stale = cookie_value(&parts.headers, id_token_cookie_name(secure)).map(|_| String::new());
+    let max_age = id_token.as_ref().map_or(0, |_| SESSION_MAX_AGE);
+    if let Some(id_token) = id_token.or(stale) {
+        let name = id_token_cookie_name(secure);
+        set_cookie(&mut response, name, id_token, same_site, secure, max_age);
+    }
     set_cookie(
         &mut response,
         flow_cookie_name(secure),
@@ -1490,8 +1531,9 @@ pub async fn callback(
     response
 }
 
-/// Clears and revokes the session, then redirects home, or to the provider's
-/// logout page with `--oidc-logout-redirect`.
+/// Clears and revokes the session, then redirects home. With
+/// `--oidc-logout-redirect` it answers with the provider's logout page as JSON
+/// instead: the frontend signs out with `fetch`, which cannot read a redirect.
 pub async fn logout(State(app): State<Arc<App>>, parts: Parts) -> Response {
     let ip = client_ip(&app, &parts.headers, &parts.extensions);
     // Split-origin requests are checked by the CORS middleware; SameSite alone
@@ -1513,20 +1555,32 @@ pub async fn logout(State(app): State<Arc<App>>, parts: Parts) -> Response {
     Auditor::new(app.audit(), "auth.logout", ip, session.as_ref()).success(Fields::default());
     let (same_site, secure) =
         app.cookie_flags(&parts.headers, &parts.extensions, &request_host(&parts));
-    // 303 so the browser follows up with GET instead of re-POSTing.
-    let mut response = found(
-        &app.logout_url()
-            .map_or_else(|| app.home_url(), str::to_owned),
-    );
-    set_cookie(
-        &mut response,
-        session_cookie_name(secure),
-        String::new(),
-        same_site,
-        secure,
-        0,
-    );
-    *response.status_mut() = StatusCode::SEE_OTHER;
+    let mut response = match app.logout_url().and_then(|url| url::Url::parse(url).ok()) {
+        Some(mut url) => {
+            // Some providers refuse post_logout_redirect_uri without the hint. Only
+            // the signed-in user's own token goes, never one left from another login.
+            let id_token =
+                cookie_value(&parts.headers, id_token_cookie_name(secure)).filter(|token| {
+                    session.as_ref().is_some_and(|session| {
+                        !session.sub.is_empty() && id_token_payload(token)["sub"] == *session.sub
+                    })
+                });
+            if let Some(id_token) = id_token {
+                url.query_pairs_mut()
+                    .append_pair("id_token_hint", &id_token);
+            }
+            no_store(json_ok(&serde_json::json!({ "logout_url": url.as_str() })))
+        }
+        None => {
+            // 303 so the browser follows up with GET instead of re-POSTing.
+            let mut response = found(&app.home_url());
+            *response.status_mut() = StatusCode::SEE_OTHER;
+            response
+        }
+    };
+    for name in [session_cookie_name(secure), id_token_cookie_name(secure)] {
+        set_cookie(&mut response, name, String::new(), same_site, secure, 0);
+    }
     response
 }
 
@@ -1726,5 +1780,17 @@ mod tests {
         assert!(!parse(r#"{"email_verified":"yes"}"#));
         assert!(!parse(r#"{"email_verified":null}"#));
         assert!(!parse(r#"{}"#));
+    }
+
+    #[test]
+    fn the_id_token_goes_over_plain_http_only_to_an_all_http_provider() {
+        let url = |s: &str| url::Url::parse(s).unwrap();
+        let (http, https) = (url("http://idp/x"), url("https://idp/x"));
+        assert!(id_token_may_go_to(&https, &https, Some(&https)));
+        assert!(id_token_may_go_to(&https, &http, None));
+        assert!(id_token_may_go_to(&http, &http, Some(&http)));
+        assert!(!id_token_may_go_to(&http, &https, Some(&http)));
+        assert!(!id_token_may_go_to(&http, &http, Some(&https)));
+        assert!(!id_token_may_go_to(&http, &http, None));
     }
 }
