@@ -20,6 +20,8 @@ describe('language detection', () => {
     ['no-NO', 'no'],
     ['he-IL', 'he'],
     ['iw-IL', 'he'],
+    ['ar-EG', 'ar'],
+    ['ar-SA', 'ar'],
   ])('resolves browser locale %s to %s', async (browser, expected) => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browser]);
     const { default: i18n } = await import('./i18n');
@@ -30,7 +32,8 @@ describe('language detection', () => {
   it.each([
     ['he-IL', 'he', 'rtl'],
     ['tr-TR', 'tr', 'ltr'],
-    ['ar-SA', 'en', 'ltr'],
+    ['ar-EG', 'ar', 'rtl'],
+    ['fa-IR', 'en', 'ltr'],
     ['zh-CN', 'en', 'ltr'],
   ])('sets lang and dir on the document for %s', async (browser, lang, dir) => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browser]);
@@ -53,7 +56,7 @@ describe('language detection', () => {
   });
 
   it('uses English when the first browser language is unsupported', async () => {
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['ar-SA', 'he-IL']);
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fa-IR', 'he-IL']);
     const { default: i18n } = await import('./i18n');
     expect(i18n.resolvedLanguage).toBe('en');
     expect(document.documentElement.dir).toBe('ltr');
@@ -76,6 +79,11 @@ describe('plural forms', () => {
     ['ru', 5, '5 секретов ожидают получения'],
     ['ru', 21, '21 секрет ожидает получения'],
     ['he', 2, 'שני סודות ממתינים לאיסוף'],
+    ['ar', 0, 'لا توجد أسرار في انتظار الاستلام'],
+    ['ar', 2, 'سرّان في انتظار الاستلام'],
+    ['ar', 3, '3 أسرار في انتظار الاستلام'],
+    ['ar', 11, '11 سرًّا في انتظار الاستلام'],
+    ['ar', 100, '100 سر في انتظار الاستلام'],
   ])('%s renders count %i', async (language, count, expected) => {
     const { default: i18n } = await import('./i18n');
     expect(i18n.t('header.requestsWithCount', { lng: language, count })).toBe(

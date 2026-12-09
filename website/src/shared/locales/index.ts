@@ -20,3 +20,4 @@ export { default as ja } from './ja.json';
 export { default as ro } from './ro.json';
 export { default as tr } from './tr.json';
 export { default as he } from './he.json';
+export { default as ar } from './ar.json';
