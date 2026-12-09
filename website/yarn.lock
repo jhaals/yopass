@@ -1683,10 +1683,10 @@ react-dom@^19.3.1:
   dependencies:
     scheduler "^0.28.0"
 
-react-hook-form@^7.92.0:
-  version "7.92.0"
-  resolved "https://registry.yarnpkg.com/react-hook-form/-/react-hook-form-7.92.0.tgz#6d4ef30192906d7f2318ff57eef17e83e35b09f1"
-  integrity sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==
+react-hook-form@^7.93.0:
+  version "7.93.0"
+  resolved "https://registry.yarnpkg.com/react-hook-form/-/react-hook-form-7.93.0.tgz#2757f64b275e8cb45acdbacc307e58dc75617938"
+  integrity sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA==
 
 react-i18next@^18.0.3:
   version "18.0.3"
