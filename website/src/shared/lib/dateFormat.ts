@@ -27,12 +27,16 @@ function pad(n: number): string {
 }
 
 // The UI language with the browser's region, so en on an sv-SE browser reads
-// en-SE. navigator.language can be malformed, which Intl.Locale rejects.
+// en-SE. A UI language that names its own region, such as zh-TW, keeps it.
+// navigator.language can be malformed, which Intl.Locale rejects.
 function displayLocale(): string | undefined {
   const language = document.documentElement.lang || undefined;
   try {
     const { region } = new Intl.Locale(navigator.language);
-    return language && region ? `${language}-${region}` : language;
+    if (!language || !region || new Intl.Locale(language).region) {
+      return language;
+    }
+    return `${language}-${region}`;
   } catch {
     return language;
   }

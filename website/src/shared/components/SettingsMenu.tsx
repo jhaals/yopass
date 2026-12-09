@@ -21,6 +21,7 @@ const languages = [
   { code: 'es', name: 'Español' },
   { code: 'it', name: 'Italiano' },
   { code: 'ja', name: '日本語' },
+  { code: 'zh-TW', name: '正體中文' },
   { code: 'ro', name: 'Română' },
   { code: 'pt', name: 'Português (Brasil)' },
   { code: 'tr', name: 'Türkçe' },
