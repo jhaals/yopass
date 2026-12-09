@@ -705,6 +705,14 @@ fn id_token_cookie_name(secure: bool) -> &'static str {
     }
 }
 
+/// Logout puts the ID token in the logout URL. It must not leave over plain HTTP
+/// unless the provider is plain HTTP throughout (local setups), and an unknown
+/// token endpoint counts as HTTPS.
+fn id_token_may_go_to(logout: &url::Url, issuer: &url::Url, token: Option<&url::Url>) -> bool {
+    logout.scheme() != "http"
+        || issuer.scheme() == "http" && token.is_some_and(|token| token.scheme() == "http")
+}
+
 /// Browsers drop a cookie whose name and value exceed 4096 bytes; the rest is
 /// room for the name.
 const MAX_ID_TOKEN_COOKIE: usize = 4000;
@@ -1111,11 +1119,9 @@ impl Oidc {
                     .ok_or_else(|| {
                         format!("OIDC end_session_endpoint {endpoint} is not an HTTP URL")
                     })?;
-                // Logout puts the ID token in this URL. It must not leave over plain
-                // HTTP unless the provider hands it out that way too (local setups).
-                if url.scheme() == "http" && token.is_some_and(|token| token.scheme() != "http") {
+                if !id_token_may_go_to(&url, issuer.url(), token) {
                     return Err(format!(
-                        "OIDC end_session_endpoint {endpoint} is not HTTPS, unlike the token endpoint"
+                        "OIDC end_session_endpoint {endpoint} is not HTTPS, unlike the issuer or token endpoint"
                     ));
                 }
                 // Logout adds the session's id_token_hint to this.
@@ -1551,8 +1557,15 @@ pub async fn logout(State(app): State<Arc<App>>, parts: Parts) -> Response {
         app.cookie_flags(&parts.headers, &parts.extensions, &request_host(&parts));
     let mut response = match app.logout_url().and_then(|url| url::Url::parse(url).ok()) {
         Some(mut url) => {
-            // Some providers refuse post_logout_redirect_uri without the hint.
-            if let Some(id_token) = cookie_value(&parts.headers, id_token_cookie_name(secure)) {
+            // Some providers refuse post_logout_redirect_uri without the hint. Only
+            // the signed-in user's own token goes, never one left from another login.
+            let id_token =
+                cookie_value(&parts.headers, id_token_cookie_name(secure)).filter(|token| {
+                    session.as_ref().is_some_and(|session| {
+                        !session.sub.is_empty() && id_token_payload(token)["sub"] == *session.sub
+                    })
+                });
+            if let Some(id_token) = id_token {
                 url.query_pairs_mut()
                     .append_pair("id_token_hint", &id_token);
             }
@@ -1767,5 +1780,17 @@ mod tests {
         assert!(!parse(r#"{"email_verified":"yes"}"#));
         assert!(!parse(r#"{"email_verified":null}"#));
         assert!(!parse(r#"{}"#));
+    }
+
+    #[test]
+    fn the_id_token_goes_over_plain_http_only_to_an_all_http_provider() {
+        let url = |s: &str| url::Url::parse(s).unwrap();
+        let (http, https) = (url("http://idp/x"), url("https://idp/x"));
+        assert!(id_token_may_go_to(&https, &https, Some(&https)));
+        assert!(id_token_may_go_to(&https, &http, None));
+        assert!(id_token_may_go_to(&http, &http, Some(&http)));
+        assert!(!id_token_may_go_to(&http, &https, Some(&http)));
+        assert!(!id_token_may_go_to(&http, &http, Some(&https)));
+        assert!(!id_token_may_go_to(&http, &http, None));
     }
 }

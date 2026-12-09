@@ -988,6 +988,7 @@ struct IdpBehaviour {
     jwks_at_the_discovery_url: bool,
     end_session_endpoint: Option<&'static str>,
     https_token_endpoint: bool,
+    no_token_endpoint: bool,
 }
 
 #[derive(Clone)]
@@ -1038,6 +1039,9 @@ async fn discovery(State(idp): State<FakeIdp>) -> Response {
     });
     if let Some(url) = behaviour.end_session_endpoint {
         document["end_session_endpoint"] = json!(url);
+    }
+    if behaviour.no_token_endpoint {
+        document.as_object_mut().unwrap().remove("token_endpoint");
     }
     axum::Json(document).into_response()
 }
@@ -1158,6 +1162,7 @@ fn default_behaviour() -> IdpBehaviour {
         jwks_at_the_discovery_url: false,
         end_session_endpoint: None,
         https_token_endpoint: false,
+        no_token_endpoint: false,
     }
 }
 
@@ -2089,9 +2094,28 @@ async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
     let kept = set_cookie_named(&flow.callback, "yopass_id_token").unwrap();
     assert!(kept.contains("HttpOnly"), "{kept}");
     let id_token = kept.split(';').next().unwrap();
+    let session = flow.session_set_cookie.as_deref().unwrap();
+    let session = session.split(';').next().unwrap();
+    let both = format!("{session}; {id_token}");
+    // Without the session it was issued with, the token is not sent: it could be
+    // left from another login.
+    let other = flow.harness.cookie_for(&Session {
+        id: "other-login".into(),
+        sub: "someone-else".into(),
+        email: "someone-else@example.com".into(),
+        name: String::new(),
+        email_verified: true,
+        api_token: false,
+        email_code: false,
+    });
+    for cookie in [id_token.to_owned(), format!("{other}; {id_token}")] {
+        let logout = req("POST", "/auth/logout").header("cookie", &cookie);
+        let logout = flow.harness.send(logout).await;
+        assert_eq!(logout.json()["logout_url"], url.as_str(), "{cookie}");
+    }
     let logout = flow
         .harness
-        .send(req("POST", "/auth/logout").header("cookie", id_token))
+        .send(req("POST", "/auth/logout").header("cookie", &both))
         .await;
     let with_hint = logout.json()["logout_url"].as_str().unwrap().to_owned();
     assert!(with_hint.starts_with(&url), "{with_hint}");
@@ -2140,7 +2164,14 @@ async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
     // HTTPS must not take it back over plain HTTP. One all on HTTP may.
     idp.set(|b| b.end_session_endpoint = Some("http://idp.test/logout"));
     assert!(Oidc::discover(&config).await.is_ok());
+    // Nor one whose token endpoint is HTTPS or unknown.
     idp.set(|b| b.https_token_endpoint = true);
+    let error = Oidc::discover(&config).await.err().unwrap();
+    assert!(error.contains("is not HTTPS"), "{error}");
+    idp.set(|b| {
+        b.https_token_endpoint = false;
+        b.no_token_endpoint = true;
+    });
     let error = Oidc::discover(&config).await.err().unwrap();
     assert!(error.contains("is not HTTPS"), "{error}");
 }
