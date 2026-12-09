@@ -18,6 +18,8 @@ describe('formatDateTime', () => {
     ['en', 'sv', 'en'],
     ['en', 'en_US', 'en'],
     ['en', '', 'en'],
+    ['zh-TW', 'en-US', 'zh-TW'],
+    ['zh-TW', 'zh-TW', 'zh-TW'],
   ])('formats %s on a %s browser as %s', (lang, browser, locale) => {
     document.documentElement.lang = lang;
     vi.spyOn(navigator, 'language', 'get').mockReturnValue(browser);

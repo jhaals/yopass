@@ -20,6 +20,12 @@ describe('language detection', () => {
     ['no-NO', 'no'],
     ['he-IL', 'he'],
     ['iw-IL', 'he'],
+    ['zh-TW', 'zh-TW'],
+    ['zh-HK', 'zh-TW'],
+    ['zh-MO', 'zh-TW'],
+    ['zh-Hant', 'zh-TW'],
+    ['zh-Hant-HK', 'zh-TW'],
+    ['zh_TW', 'zh-TW'],
   ])('resolves browser locale %s to %s', async (browser, expected) => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browser]);
     const { default: i18n } = await import('./i18n');
@@ -32,6 +38,10 @@ describe('language detection', () => {
     ['tr-TR', 'tr', 'ltr'],
     ['ar-SA', 'en', 'ltr'],
     ['zh-CN', 'en', 'ltr'],
+    ['zh-SG', 'en', 'ltr'],
+    ['zh-Hans-HK', 'en', 'ltr'],
+    ['zh', 'en', 'ltr'],
+    ['zh-TW', 'zh-TW', 'ltr'],
   ])('sets lang and dir on the document for %s', async (browser, lang, dir) => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browser]);
     await import('./i18n');
@@ -59,6 +69,13 @@ describe('language detection', () => {
     expect(document.documentElement.dir).toBe('ltr');
   });
 
+  it('keeps a saved Traditional Chinese preference', async () => {
+    localStorage.setItem('i18nextLng', 'zh-TW');
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+    const { default: i18n } = await import('./i18n');
+    expect(i18n.resolvedLanguage).toBe('zh-TW');
+  });
+
   it('preserves a saved Belarusian preference using the old code', async () => {
     localStorage.setItem('i18nextLng', 'by');
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
@@ -76,6 +93,7 @@ describe('plural forms', () => {
     ['ru', 5, '5 секретов ожидают получения'],
     ['ru', 21, '21 секрет ожидает получения'],
     ['he', 2, 'שני סודות ממתינים לאיסוף'],
+    ['zh-TW', 1, '1 則機密等待取回'],
   ])('%s renders count %i', async (language, count, expected) => {
     const { default: i18n } = await import('./i18n');
     expect(i18n.t('header.requestsWithCount', { lng: language, count })).toBe(
