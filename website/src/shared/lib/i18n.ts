@@ -5,9 +5,9 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import * as locales from '../locales';
 
 // Keep the document in sync: lang drives CSS casing (Turkish i/İ) and screen
-// readers, dir flips the layout for Hebrew.
+// readers, dir flips the layout for Hebrew and Arabic.
 // Use the language actually displayed: an unsupported browser language such as
-// ar-SA falls back to English and must not get an RTL layout.
+// fa-IR falls back to English and must not get an RTL layout.
 i18n.on('languageChanged', () => {
   const language = i18n.resolvedLanguage || 'en';
   document.documentElement.lang = language;

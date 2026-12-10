@@ -26,6 +26,7 @@ const languages = [
   { code: 'pt', name: 'Português (Brasil)' },
   { code: 'tr', name: 'Türkçe' },
   { code: 'he', name: 'עברית' },
+  { code: 'ar', name: 'العربية' },
 ];
 
 // Cogwheel dropdown bundling the app-wide display settings: language,
