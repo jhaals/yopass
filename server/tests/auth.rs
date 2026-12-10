@@ -987,6 +987,8 @@ struct IdpBehaviour {
     rfc3339_updated_at: bool,
     jwks_at_the_discovery_url: bool,
     end_session_endpoint: Option<&'static str>,
+    https_token_endpoint: bool,
+    no_token_endpoint: bool,
 }
 
 #[derive(Clone)]
@@ -1024,7 +1026,11 @@ async fn discovery(State(idp): State<FakeIdp>) -> Response {
         "token_endpoint_auth_methods_supported": methods,
         "issuer": issuer,
         "authorization_endpoint": format!("{issuer}/authorize"),
-        "token_endpoint": format!("{issuer}/token"),
+        "token_endpoint": if behaviour.https_token_endpoint {
+            "https://idp.test/token".to_owned()
+        } else {
+            format!("{issuer}/token")
+        },
         "userinfo_endpoint": format!("{issuer}/userinfo"),
         "jwks_uri": jwks_uri,
         "response_types_supported": ["code"],
@@ -1033,6 +1039,9 @@ async fn discovery(State(idp): State<FakeIdp>) -> Response {
     });
     if let Some(url) = behaviour.end_session_endpoint {
         document["end_session_endpoint"] = json!(url);
+    }
+    if behaviour.no_token_endpoint {
+        document.as_object_mut().unwrap().remove("token_endpoint");
     }
     axum::Json(document).into_response()
 }
@@ -1152,6 +1161,8 @@ fn default_behaviour() -> IdpBehaviour {
         rfc3339_updated_at: false,
         jwks_at_the_discovery_url: false,
         end_session_endpoint: None,
+        https_token_endpoint: false,
+        no_token_endpoint: false,
     }
 }
 
@@ -1336,6 +1347,8 @@ async fn login_flow_issues_a_working_session() {
     let flow = run_login(&config, &idp, |_| {}, &[]).await;
     assert_eq!(flow.callback.status, 302, "{}", flow.callback.text());
     assert_eq!(flow.callback.header("location"), Some("/"));
+    // Only --oidc-logout-redirect has a use for the ID token.
+    assert!(set_cookie_named(&flow.callback, "yopass_id_token").is_none());
     let cookie = flow.session_set_cookie.unwrap();
     let cookie = cookie.split(';').next().unwrap();
     let me = flow
@@ -2069,10 +2082,72 @@ async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
     let logout = harness
         .send(req("POST", "/auth/logout").header("cookie", &cookie))
         .await;
-    assert_eq!(logout.status, 303);
-    assert_eq!(logout.header("location"), Some(url.as_str()));
+    // JSON, not a redirect: the frontend's fetch could not read a Location.
+    assert_eq!(logout.status, 200);
+    assert_eq!(logout.json()["logout_url"], url.as_str());
     let me = req("GET", "/auth/me").header("cookie", &cookie);
     assert_eq!(harness.send(me).await.status, 401);
+
+    // A login keeps the ID token, and logout hands it to the provider as the
+    // hint: authentik refuses post_logout_redirect_uri without it.
+    let flow = run_login(&config, &idp, |_| {}, &[]).await;
+    let kept = set_cookie_named(&flow.callback, "yopass_id_token").unwrap();
+    assert!(kept.contains("HttpOnly"), "{kept}");
+    let id_token = kept.split(';').next().unwrap();
+    let session = flow.session_set_cookie.as_deref().unwrap();
+    let session = session.split(';').next().unwrap();
+    let both = format!("{session}; {id_token}");
+    // Without the session it was issued with, the token is not sent: it could be
+    // left from another login.
+    let other = flow.harness.cookie_for(&Session {
+        id: "other-login".into(),
+        sub: "someone-else".into(),
+        email: "someone-else@example.com".into(),
+        name: String::new(),
+        email_verified: true,
+        api_token: false,
+        email_code: false,
+    });
+    for cookie in [id_token.to_owned(), format!("{other}; {id_token}")] {
+        let logout = req("POST", "/auth/logout").header("cookie", &cookie);
+        let logout = flow.harness.send(logout).await;
+        assert_eq!(logout.json()["logout_url"], url.as_str(), "{cookie}");
+    }
+    let logout = flow
+        .harness
+        .send(req("POST", "/auth/logout").header("cookie", &both))
+        .await;
+    let with_hint = logout.json()["logout_url"].as_str().unwrap().to_owned();
+    assert!(with_hint.starts_with(&url), "{with_hint}");
+    let hint = query_param(&with_hint, "id_token_hint");
+    assert_eq!(format!("yopass_id_token={hint}"), id_token);
+    assert_eq!(hint.split('.').count(), 3, "{hint}");
+    let cleared = set_cookie_named(&logout, "yopass_id_token").unwrap();
+    assert!(cleared.contains("Max-Age=0"), "{cleared}");
+
+    // An ID token too big for a cookie is not kept, and the one from an earlier
+    // login is dropped instead of becoming this session's hint.
+    idp.set(|b| b.id_token_extra = json!({"pad": "x".repeat(5000)}));
+    let flow = run_login(&config, &idp, |_| {}, &[("cookie", id_token)]).await;
+    assert_eq!(flow.callback.status, 302, "{}", flow.callback.text());
+    let dropped = set_cookie_named(&flow.callback, "yopass_id_token").unwrap();
+    assert!(dropped.starts_with("yopass_id_token=;"), "{dropped}");
+    assert!(dropped.contains("Max-Age=0"), "{dropped}");
+
+    // A frontend on another origin has to be able to read the answer.
+    let oidc = Oidc::discover(&config).await.unwrap();
+    let frontend = "https://app.example.com";
+    let harness = harness_with_oidc(Arc::new(MemoryDb::new()), oidc, valid_license(), |s| {
+        s.frontend_url = frontend.into()
+    });
+    let logout = req("POST", "/auth/logout").header("origin", frontend);
+    let logout = harness.send(logout).await;
+    assert_eq!(logout.status, 200);
+    assert_eq!(logout.header("access-control-allow-origin"), Some(frontend));
+    assert_eq!(
+        logout.header("access-control-allow-credentials"),
+        Some("true")
+    );
 
     // Asked for but impossible: startup fails instead of leaving the session open.
     for (endpoint, reason) in [
@@ -2084,6 +2159,21 @@ async fn logout_redirect_sends_the_browser_to_the_providers_logout_page() {
         let error = Oidc::discover(&config).await.err().unwrap();
         assert!(error.contains(reason), "{error}");
     }
+
+    // The logout URL carries the ID token, so a provider that hands it out over
+    // HTTPS must not take it back over plain HTTP. One all on HTTP may.
+    idp.set(|b| b.end_session_endpoint = Some("http://idp.test/logout"));
+    assert!(Oidc::discover(&config).await.is_ok());
+    // Nor one whose token endpoint is HTTPS or unknown.
+    idp.set(|b| b.https_token_endpoint = true);
+    let error = Oidc::discover(&config).await.err().unwrap();
+    assert!(error.contains("is not HTTPS"), "{error}");
+    idp.set(|b| {
+        b.https_token_endpoint = false;
+        b.no_token_endpoint = true;
+    });
+    let error = Oidc::discover(&config).await.err().unwrap();
+    assert!(error.contains("is not HTTPS"), "{error}");
 }
 
 #[tokio::test]

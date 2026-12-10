@@ -33,7 +33,15 @@ i18n
 
     detection: {
       convertDetectedLanguage: detected => {
-        const language = detected.split(/[-_]/)[0].toLowerCase();
+        const [language, ...subtags] = detected.toLowerCase().split(/[-_]/);
+        // Traditional Chinese serves zh-TW, zh-HK, zh-MO and zh-Hant; other
+        // Chinese variants fall back to English rather than the wrong script.
+        if (language === 'zh') {
+          const traditional =
+            !subtags.includes('hans') &&
+            subtags.some(subtag => ['hant', 'tw', 'hk', 'mo'].includes(subtag));
+          return traditional ? 'zh-TW' : language;
+        }
         // Preserve preferences saved before Belarusian used its standard code.
         if (language === 'by') return 'be';
         // Some clients still report Hebrew with its legacy code.
