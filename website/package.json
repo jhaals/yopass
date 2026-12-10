@@ -21,7 +21,7 @@
     "test:coverage": "NODE_OPTIONS=--no-experimental-webstorage vitest run --coverage"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.3.1",
     "openpgp": "^6.3.3",
