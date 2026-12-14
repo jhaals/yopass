@@ -264,7 +264,9 @@ fn inflate(message: Message<'_>) -> Result<Vec<u8>, DecryptError> {
     }
     // As rPGP does at the end of a message: skip what the decompressor left of the
     // packet, then refuse trailing packets.
-    io::copy(reader.get_mut(), &mut io::sink())
+    reader
+        .get_mut()
+        .and_then(|source| io::copy(source, &mut io::sink()))
         .and_then(|_| Message::Compressed { reader, is_nested }.read_to_end(&mut Vec::new()))
         .map_err(|err| DecryptError::Read(err.to_string()))?;
     Ok(packets)
@@ -284,11 +286,11 @@ fn read_literal(mut packets: Vec<u8>) -> Result<Vec<u8>, DecryptError> {
         message = parse_message(&packets)?;
     }
     // Anything else, such as a nested encrypted message, would come out as "plaintext".
-    if message.literal_data_header().is_none() {
+    if !matches!(message.literal_data_header(), Ok(Some(_))) {
         return Err(DecryptError::InvalidMessage);
     }
     // The sender picks the number of signature packets; refuse before any plaintext is hashed.
-    if matches!(&message, Message::Signed { reader, .. } if reader.num_signatures() > MAX_SIGNATURES)
+    if matches!(&message, Message::Signed { reader, .. } if !reader.num_signatures().is_ok_and(|n| n <= MAX_SIGNATURES))
     {
         return Err(DecryptError::InvalidMessage);
     }
@@ -449,7 +451,12 @@ mod tests {
     fn file_name(binary: &[u8]) -> Vec<u8> {
         let inner = open_encrypted(binary, b"key").unwrap();
         let message = parse_message(&inner).unwrap();
-        message.literal_data_header().unwrap().file_name().to_vec()
+        message
+            .literal_data_header()
+            .unwrap()
+            .unwrap()
+            .file_name()
+            .to_vec()
     }
 
     #[test]
