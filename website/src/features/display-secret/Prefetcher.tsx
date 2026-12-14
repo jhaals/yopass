@@ -117,6 +117,12 @@ function SecretPrefetcher() {
         <p className="mb-8 text-base-content/70 text-lg">
           {t('display.secureMessageSubtitle')}
         </p>
+        {isOneTime && (
+          <p className="flex items-center justify-center gap-2 mb-4 text-sm font-medium">
+            <WarningIcon className="h-5 w-5 shrink-0 text-warning" />
+            {t('display.oneTimeWarningReady')}
+          </p>
+        )}
         <button
           className="flex items-center gap-3 px-12 py-4 btn btn-primary h-12 text-base font-semibold transition-all duration-200 w-full"
           onClick={() => setFetchRequested(true)}
@@ -124,12 +130,6 @@ function SecretPrefetcher() {
           <EyeIcon className="h-7 w-7" />
           {t('display.buttonRevealMessage')}
         </button>
-        {isOneTime && (
-          <p className="flex items-center justify-center gap-2 mt-4 text-sm font-medium">
-            <WarningIcon className="h-5 w-5 shrink-0 text-warning" />
-            {t('display.oneTimeWarningReady')}
-          </p>
-        )}
         <p className="mt-6 text-sm text-base-content/70">
           {t('display.encryptedNotice')}
         </p>
