@@ -157,6 +157,15 @@ fn revalidated(mut response: Response) -> Response {
     response
 }
 
+/// The file server applies Range without checking If-Range, so a download
+/// resumed against a changed file, or the other encoding of it, would get bytes
+/// that do not fit its saved part. Such a request gets the whole file instead.
+fn whole_file_unless_range_is_safe(request: &mut Request) {
+    if request.headers().contains_key(header::IF_RANGE) {
+        request.headers_mut().remove(header::RANGE);
+    }
+}
+
 /// Liveness: the process is up.
 pub async fn health() -> Response {
     uncached(json_ok(&json!({ "status": "healthy" })))
@@ -197,11 +206,12 @@ pub async fn version(state: AppState) -> Response {
     json_ok(&json!({ "version": version }))
 }
 
-pub async fn logo(state: AppState, request: Request) -> Response {
+pub async fn logo(state: AppState, mut request: Request) -> Response {
     let asset_path = &state.0.settings.asset_path;
     if asset_path.is_empty() {
         return not_found_page();
     }
+    whole_file_unless_range_is_safe(&mut request);
     let file = ServeFile::new(std::path::Path::new(asset_path).join("yopass.svg"));
     match file.oneshot(request).await {
         Ok(response) => revalidated(response.into_response()),
@@ -210,11 +220,12 @@ pub async fn logo(state: AppState, request: Request) -> Response {
 }
 
 /// An empty asset path serves nothing: it must never mean the working directory.
-pub async fn static_files(state: AppState, request: Request) -> Response {
+pub async fn static_files(state: AppState, mut request: Request) -> Response {
     let asset_path = &state.0.settings.asset_path;
     if asset_path.is_empty() || !matches!(*request.method(), Method::GET | Method::HEAD) {
         return not_found_page();
     }
+    whole_file_unless_range_is_safe(&mut request);
     // Serves `file.gz` next to `file` when it exists and the client accepts gzip.
     let files = ServeDir::new(asset_path).precompressed_gzip();
     match files.oneshot(request).await {

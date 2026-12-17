@@ -796,6 +796,20 @@ async fn static_files_are_revalidated_and_served_precompressed() {
     assert_eq!(gzipped.headers["vary"], "accept-encoding");
     assert_ne!(gzipped.headers["etag"], plain.headers["etag"]);
     assert_eq!(gzipped.text(), "gzipped");
+    // A resumed download is not trusted to match the file or its encoding.
+    let ranged = req("GET", "/assets/app-abc.js").header("range", "bytes=0-1");
+    let part = served.send(ranged).await;
+    assert_eq!(part.status, 206);
+    assert_eq!(part.text(), "pl");
+    for path in ["/assets/app-abc.js", "/logo"] {
+        let resume = req("GET", path)
+            .header("range", "bytes=0-1")
+            .header("if-range", "\"stale\"")
+            .header("accept-encoding", "gzip");
+        let resumed = served.send(resume).await;
+        assert_eq!(resumed.status, 200, "{path}");
+        assert!(!resumed.headers.contains_key("content-range"), "{path}");
+    }
     let missing = served.get("/assets/missing.js").await;
     assert!(!missing.headers.contains_key("cache-control"));
 }
