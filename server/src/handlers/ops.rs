@@ -144,6 +144,18 @@ fn uncached(mut response: Response) -> Response {
     response
 }
 
+/// A served file is checked with the server on every use, so a deploy or a
+/// replaced file shows at once. Without this, browsers guess a lifetime from
+/// Last-Modified. Errors are left alone.
+fn revalidated(mut response: Response) -> Response {
+    if response.status().is_success() || response.status() == StatusCode::NOT_MODIFIED {
+        response
+            .headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    }
+    response
+}
+
 /// Liveness: the process is up.
 pub async fn health() -> Response {
     uncached(json_ok(&json!({ "status": "healthy" })))
@@ -191,7 +203,7 @@ pub async fn logo(state: AppState, request: Request) -> Response {
     }
     let file = ServeFile::new(std::path::Path::new(asset_path).join("yopass.svg"));
     match file.oneshot(request).await {
-        Ok(response) => response.into_response(),
+        Ok(response) => revalidated(response.into_response()),
         Err(never) => match never {},
     }
 }
@@ -202,9 +214,11 @@ pub async fn static_files(state: AppState, request: Request) -> Response {
     if asset_path.is_empty() || !matches!(*request.method(), Method::GET | Method::HEAD) {
         return not_found_page();
     }
-    match ServeDir::new(asset_path).oneshot(request).await {
+    // Serves `file.gz` next to `file` when it exists and the client accepts gzip.
+    let files = ServeDir::new(asset_path).precompressed_gzip();
+    match files.oneshot(request).await {
         Ok(response) if response.status() == StatusCode::NOT_FOUND => not_found_page(),
-        Ok(response) => response.into_response(),
+        Ok(response) => revalidated(response.into_response()),
         Err(never) => match never {},
     }
 }
