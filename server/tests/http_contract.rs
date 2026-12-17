@@ -754,6 +754,67 @@ async fn static_assets_need_a_configured_path_and_stay_inside_it() {
 }
 
 #[tokio::test]
+async fn static_files_are_revalidated_and_served_precompressed() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("index.html"), "<html>index</html>").unwrap();
+    let assets = dir.path().join("assets");
+    std::fs::create_dir(&assets).unwrap();
+    let path = dir.path().to_str().unwrap().to_owned();
+    let served = Builder::new()
+        .settings(move |s| s.asset_path = path)
+        .build();
+    std::fs::write(dir.path().join("yopass.svg"), "<svg/>").unwrap();
+    assert_eq!(
+        served.get("/logo").await.headers["cache-control"],
+        "no-cache"
+    );
+    let index = served.get("/").await;
+    assert_eq!(index.headers["cache-control"], "no-cache");
+    // A copy the browser holds is answered without a body, and still not kept unchecked.
+    let etag = index.headers["etag"].to_str().unwrap();
+    let unchanged = served
+        .send(req("GET", "/").header("if-none-match", etag))
+        .await;
+    assert_eq!(unchanged.status, 304);
+    assert_eq!(unchanged.headers["cache-control"], "no-cache");
+    assert_eq!(unchanged.headers["vary"], "accept-encoding");
+    let unsatisfiable = served
+        .send(req("GET", "/").header("range", "bytes=999-"))
+        .await;
+    assert_eq!(unsatisfiable.status, 416);
+    assert!(!unsatisfiable.headers.contains_key("cache-control"));
+    assert_eq!(index.text(), "<html>index</html>");
+    std::fs::write(assets.join("app-abc.js"), "plain").unwrap();
+    std::fs::write(assets.join("app-abc.js.gz"), "gzipped").unwrap();
+    let plain = served.get("/assets/app-abc.js").await;
+    assert_eq!(plain.headers["cache-control"], "no-cache");
+    assert_eq!(plain.text(), "plain");
+    let request = req("GET", "/assets/app-abc.js").header("accept-encoding", "gzip");
+    let gzipped = served.send(request).await;
+    assert_eq!(gzipped.headers["content-encoding"], "gzip");
+    assert_eq!(gzipped.headers["cache-control"], "no-cache");
+    assert_eq!(gzipped.headers["vary"], "accept-encoding");
+    assert_ne!(gzipped.headers["etag"], plain.headers["etag"]);
+    assert_eq!(gzipped.text(), "gzipped");
+    // A resumed download is not trusted to match the file or its encoding.
+    let ranged = req("GET", "/assets/app-abc.js").header("range", "bytes=0-1");
+    let part = served.send(ranged).await;
+    assert_eq!(part.status, 206);
+    assert_eq!(part.text(), "pl");
+    for path in ["/assets/app-abc.js", "/logo"] {
+        let resume = req("GET", path)
+            .header("range", "bytes=0-1")
+            .header("if-range", "\"stale\"")
+            .header("accept-encoding", "gzip");
+        let resumed = served.send(resume).await;
+        assert_eq!(resumed.status, 200, "{path}");
+        assert!(!resumed.headers.contains_key("content-range"), "{path}");
+    }
+    let missing = served.get("/assets/missing.js").await;
+    assert!(!missing.headers.contains_key("cache-control"));
+}
+
+#[tokio::test]
 async fn metrics_use_templates_and_bounded_labels() {
     let harness = harness();
     let key = harness.create_secret(false).await;

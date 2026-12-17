@@ -144,6 +144,28 @@ fn uncached(mut response: Response) -> Response {
     response
 }
 
+/// A served file is checked with the server on every use, so a deploy or a
+/// replaced file shows at once. Without this, browsers guess a lifetime from
+/// Last-Modified. Errors are left alone.
+fn revalidated(mut response: Response) -> Response {
+    if response.status().is_success() || response.status() == StatusCode::NOT_MODIFIED {
+        let headers = response.headers_mut();
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+        // The file server leaves it off a 304, which must vary like its 200.
+        headers.insert(header::VARY, HeaderValue::from_static("accept-encoding"));
+    }
+    response
+}
+
+/// The file server applies Range without checking If-Range, so a download
+/// resumed against a changed file, or the other encoding of it, would get bytes
+/// that do not fit its saved part. Such a request gets the whole file instead.
+fn whole_file_unless_range_is_safe(request: &mut Request) {
+    if request.headers().contains_key(header::IF_RANGE) {
+        request.headers_mut().remove(header::RANGE);
+    }
+}
+
 /// Liveness: the process is up.
 pub async fn health() -> Response {
     uncached(json_ok(&json!({ "status": "healthy" })))
@@ -184,27 +206,31 @@ pub async fn version(state: AppState) -> Response {
     json_ok(&json!({ "version": version }))
 }
 
-pub async fn logo(state: AppState, request: Request) -> Response {
+pub async fn logo(state: AppState, mut request: Request) -> Response {
     let asset_path = &state.0.settings.asset_path;
     if asset_path.is_empty() {
         return not_found_page();
     }
+    whole_file_unless_range_is_safe(&mut request);
     let file = ServeFile::new(std::path::Path::new(asset_path).join("yopass.svg"));
     match file.oneshot(request).await {
-        Ok(response) => response.into_response(),
+        Ok(response) => revalidated(response.into_response()),
         Err(never) => match never {},
     }
 }
 
 /// An empty asset path serves nothing: it must never mean the working directory.
-pub async fn static_files(state: AppState, request: Request) -> Response {
+pub async fn static_files(state: AppState, mut request: Request) -> Response {
     let asset_path = &state.0.settings.asset_path;
     if asset_path.is_empty() || !matches!(*request.method(), Method::GET | Method::HEAD) {
         return not_found_page();
     }
-    match ServeDir::new(asset_path).oneshot(request).await {
+    whole_file_unless_range_is_safe(&mut request);
+    // Serves `file.gz` next to `file` when it exists and the client accepts gzip.
+    let files = ServeDir::new(asset_path).precompressed_gzip();
+    match files.oneshot(request).await {
         Ok(response) if response.status() == StatusCode::NOT_FOUND => not_found_page(),
-        Ok(response) => response.into_response(),
+        Ok(response) => revalidated(response.into_response()),
         Err(never) => match never {},
     }
 }
