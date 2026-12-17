@@ -777,6 +777,12 @@ async fn static_files_are_revalidated_and_served_precompressed() {
         .await;
     assert_eq!(unchanged.status, 304);
     assert_eq!(unchanged.headers["cache-control"], "no-cache");
+    assert_eq!(unchanged.headers["vary"], "accept-encoding");
+    let unsatisfiable = served
+        .send(req("GET", "/").header("range", "bytes=999-"))
+        .await;
+    assert_eq!(unsatisfiable.status, 416);
+    assert!(!unsatisfiable.headers.contains_key("cache-control"));
     assert_eq!(index.text(), "<html>index</html>");
     std::fs::write(assets.join("app-abc.js"), "plain").unwrap();
     std::fs::write(assets.join("app-abc.js.gz"), "gzipped").unwrap();
