@@ -7,6 +7,7 @@ import {
   expirationForSubmission,
   initialExpiration,
   localDateTime,
+  maxDeadline,
   durationParts,
   validExpiration,
 } from './expiration';
@@ -136,4 +137,26 @@ describe('deletionTime', () => {
   it('adds the lifetime to the current time in whole seconds', () => {
     expect(deletionTime(3600, 1_700_000_000_999)).toBe(1_700_003_600);
   });
+});
+
+it('derives the latest allowed minute from the maximum, whole minutes only', () => {
+  const config = {
+    ...defaultConfig,
+    ALLOW_CUSTOM_EXPIRATION: true,
+    MAX_EXPIRATION: 14 * 86400,
+  };
+  const now = Date.UTC(2026, 9, 5, 10, 0, 59);
+  const latest = maxDeadline(config, now);
+  expect(latest).toBe(Date.UTC(2026, 9, 19, 10, 0));
+  // The latest allowed minute must itself be a valid submission.
+  expect(validExpiration(`at:${latest}`, config, now)).toBe(true);
+  expect(
+    validExpiration(
+      dateTimeExpiration(localDateTime(latest), config, now),
+      config,
+      now,
+    ),
+  ).toBe(true);
+  // One minute later is rejected, so the helper is the tight bound.
+  expect(validExpiration(`at:${latest + 60000}`, config, now)).toBe(false);
 });
