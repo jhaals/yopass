@@ -1233,10 +1233,10 @@ i18next-browser-languagedetector@^8.3.1:
   dependencies:
     "@babel/runtime" "^7.29.2"
 
-i18next@^27.2.13:
-  version "27.2.13"
-  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.13.tgz#35ce3d262e1b20fede2e3e62da312dd7912102e4"
-  integrity sha512-0B1hvWlkZiKAv42gbpafbzV/q6UIUv4p4ZuQgUOjNa66DvZRVzizA47gXTzA+dgJaUDAnX0YF2oUpC1P0QwSgw==
+i18next@^27.2.15:
+  version "27.2.15"
+  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.15.tgz#47469e60ccbef9a06c9b756343eb392cf1cc521e"
+  integrity sha512-DugSlmNSb3gaEa7Hm+DZgAJGx8D6U35fadkAbVHTwxL6JGOPX3yS7QfkAFwxzThl2xOoVk1CSRdaLazQ7wm+Ww==
 
 ignore@^5.2.0:
   version "5.3.2"
