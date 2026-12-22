@@ -23,7 +23,7 @@
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "i18next": "^27.2.15",
-    "i18next-browser-languagedetector": "^8.3.1",
+    "i18next-browser-languagedetector": "^8.3.2",
     "openpgp": "^6.3.3",
     "qrcode.react": "4.2.0",
     "react": "^19.3.1",
