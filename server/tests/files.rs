@@ -372,6 +372,26 @@ async fn an_upload_that_never_starts_is_answered_as_timed_out() {
 }
 
 #[tokio::test]
+async fn an_upload_to_disk_that_stops_halfway_is_answered_as_timed_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let harness = Builder::new()
+        .files(Arc::new(DiskFileStore::new(dir.path()).unwrap()))
+        .settings(|s| s.file_transfer_timeout = Some(Duration::from_millis(50)))
+        .build();
+    let stalled = stream::iter([Ok::<_, io::Error>(Bytes::from_static(b"\xc3data"))])
+        .chain(stream::pending());
+    let response = harness
+        .send(
+            req("POST", "/create/file")
+                .header("content-type", "application/octet-stream")
+                .header("x-yopass-expiration", "3600")
+                .body(Body::from_stream(stalled)),
+        )
+        .await;
+    assert_eq!(response.status, 408, "{}", response.text());
+}
+
+#[tokio::test]
 async fn stalled_upload_times_out_and_cleans_up() {
     let store = Arc::new(FaultStore::default());
     let harness = Builder::new()

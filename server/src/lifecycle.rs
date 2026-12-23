@@ -356,6 +356,10 @@ pub async fn store_text(
     }
 }
 
+/// The body ends with an error of its own at the deadline. This leaves the file
+/// store time to clean up and report that instead of being cut off with it.
+const COMMIT_GRACE: Duration = Duration::from_secs(1);
+
 pub struct Upload {
     pub body: ByteStream,
     /// The request's declared Content-Length, if it had one.
@@ -379,7 +383,7 @@ pub async fn store_file(
     };
     let saved = files.save(id, upload.body, upload.declared_size, meta.expiration);
     let saved = match upload.deadline {
-        Some(at) => tokio::time::timeout_at(at, saved)
+        Some(at) => tokio::time::timeout_at(at + COMMIT_GRACE, saved)
             .await
             .unwrap_or_else(|_| Err(FileError::Storage("file transfer timed out".into()))),
         None => saved.await,

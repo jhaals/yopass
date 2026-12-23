@@ -439,8 +439,8 @@ const MAX_LISTENER_HANDLERS: usize = 4096;
 /// uploads, and most slots stay free for everything else.
 const BODY_SLOT_SHARE: usize = 4;
 
-/// How long a request with a body waits for one of those slots. It holds one of
-/// its connection's streams meanwhile, which a proxy may share between clients.
+/// How long a request with a body waits for its slots. It holds one of its
+/// connection's streams meanwhile, which a proxy may share between clients.
 const BODY_SLOT_WAIT: Duration = Duration::from_secs(5);
 
 impl ListenerSlots {
@@ -476,24 +476,32 @@ impl HandlerSlots {
     /// Waits for a slot, which is free again when the returned permits are dropped.
     /// A probe takes only a probe slot: the connection's slots can all be held
     /// by handlers of its own reset streams. `None` when a request with a body
-    /// got no slot within `BODY_SLOT_WAIT`.
+    /// did not get all it needs within `BODY_SLOT_WAIT`.
     pub async fn acquire(&self, work: Work) -> Option<Vec<OwnedSemaphorePermit>> {
         let wait = async |slots: &Arc<Semaphore>| {
             let slot = slots.clone().acquire_owned().await;
             slot.expect("never closed")
         };
-        if work == Work::Probe {
-            return Some(vec![wait(&self.listener.probes).await]);
+        let ordinary = async || {
+            let connection = wait(&self.connection).await;
+            vec![connection, wait(&self.listener.handlers).await]
+        };
+        match work {
+            Work::Probe => Some(vec![wait(&self.listener.probes).await]),
+            Work::Other => Some(ordinary().await),
+            Work::Body => {
+                // The body slot comes first, so waiting for one takes nothing from
+                // requests without a body. The limit covers the other two as well:
+                // a busy connection must not keep body slots from the rest.
+                let all = async {
+                    let body = wait(&self.listener.bodies).await;
+                    let mut slots = ordinary().await;
+                    slots.push(body);
+                    slots
+                };
+                tokio::time::timeout(BODY_SLOT_WAIT, all).await.ok()
+            }
         }
-        let mut slots = Vec::new();
-        // First, so a request waiting here holds no slot that others need.
-        if work == Work::Body {
-            let body = tokio::time::timeout(BODY_SLOT_WAIT, wait(&self.listener.bodies)).await;
-            slots.push(body.ok()?);
-        }
-        slots.push(wait(&self.connection).await);
-        slots.push(wait(&self.listener.handlers).await);
-        Some(slots)
     }
 }
 
@@ -983,6 +991,22 @@ mod tests {
         let start = Instant::now();
         assert!(connection.acquire(Work::Body).await.is_none());
         assert_eq!(start.elapsed(), BODY_SLOT_WAIT);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_busy_connection_does_not_keep_body_slots_from_others() {
+        let listener = ListenerSlots::new(2);
+        let busy = HandlerSlots::new(listener.clone());
+        let mut handlers = Vec::new();
+        for _ in 0..MAX_CONCURRENT_STREAMS {
+            handlers.push(busy.acquire(Work::Other).await.unwrap());
+        }
+        // These get the 8 body slots, but not one of their connection's.
+        let waiting = futures_util::future::join_all((0..8).map(|_| busy.acquire(Work::Body)));
+        assert!(waiting.await.iter().all(Option::is_none));
+        assert_eq!(listener.bodies.available_permits(), 8);
+        let other = HandlerSlots::new(listener);
+        assert!(other.acquire(Work::Body).await.is_some());
     }
 
     fn kind_and_message(error: io::Error) -> (io::ErrorKind, String) {
