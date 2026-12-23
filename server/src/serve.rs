@@ -408,7 +408,9 @@ fn builder() -> auto::Builder<StreamExecutor> {
 /// every stream from starting more work than one that waits for its answers.
 /// Handlers also outlive their connection, so the listener counts them too: a
 /// client that closes and reconnects cannot pile up more than every connection
-/// could run at once, and never more than `MAX_LISTENER_HANDLERS`. A new
+/// could run at once, and never more than `MAX_LISTENER_HANDLERS`. Requests with
+/// a body also share a smaller number of slots: their handlers run at the
+/// client's pace, and slow uploads must leave room for everything else. A new
 /// handler waits for a slot; the handlers holding them are bounded by their own
 /// database and transfer timeouts. Health probes have slots of their own, so
 /// they answer while the others are all taken instead of failing and getting
@@ -420,10 +422,12 @@ pub struct HandlerSlots {
 }
 
 /// A listener's handler slots: as many as all its connections have, up to
-/// `MAX_LISTENER_HANDLERS`, and as many for probes as one connection has.
+/// `MAX_LISTENER_HANDLERS`, a quarter of them for requests with a body, and as
+/// many for probes as one connection has.
 #[derive(Clone)]
 struct ListenerSlots {
     handlers: Arc<Semaphore>,
+    bodies: Arc<Semaphore>,
     probes: Arc<Semaphore>,
 }
 
@@ -431,14 +435,30 @@ struct ListenerSlots {
 /// too many to bound memory, so the listener stops there.
 const MAX_LISTENER_HANDLERS: usize = 4096;
 
+/// One in this many handler slots is for requests with a body: plenty for real
+/// uploads, and most slots stay free for everything else.
+const BODY_SLOT_SHARE: usize = 4;
+
 impl ListenerSlots {
     fn new(max_connections: usize) -> Self {
-        let handlers = max_connections.saturating_mul(MAX_CONCURRENT_STREAMS as usize);
+        let handlers = max_connections
+            .saturating_mul(MAX_CONCURRENT_STREAMS as usize)
+            .min(MAX_LISTENER_HANDLERS);
         Self {
-            handlers: Arc::new(Semaphore::new(handlers.min(MAX_LISTENER_HANDLERS))),
+            handlers: Arc::new(Semaphore::new(handlers)),
+            bodies: Arc::new(Semaphore::new(handlers / BODY_SLOT_SHARE)),
             probes: Arc::new(Semaphore::new(MAX_CONCURRENT_STREAMS as usize)),
         }
     }
+}
+
+/// What a handler is going to do, which decides the slots it needs.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Work {
+    Probe,
+    /// The request has a body to read.
+    Body,
+    Other,
 }
 
 impl HandlerSlots {
@@ -452,19 +472,21 @@ impl HandlerSlots {
     /// Waits for a slot, which is free again when the returned permits are dropped.
     /// A probe takes only a probe slot: the connection's slots can all be held
     /// by handlers of its own reset streams.
-    pub async fn acquire(
-        &self,
-        probe: bool,
-    ) -> (OwnedSemaphorePermit, Option<OwnedSemaphorePermit>) {
+    pub async fn acquire(&self, work: Work) -> Vec<OwnedSemaphorePermit> {
         let wait = async |slots: &Arc<Semaphore>| {
             let slot = slots.clone().acquire_owned().await;
             slot.expect("never closed")
         };
-        if probe {
-            return (wait(&self.listener.probes).await, None);
+        if work == Work::Probe {
+            return vec![wait(&self.listener.probes).await];
         }
-        let connection = wait(&self.connection).await;
-        (wait(&self.listener.handlers).await, Some(connection))
+        let mut slots = vec![wait(&self.connection).await];
+        // Before the handler slot, so a request waiting here does not hold one.
+        if work == Work::Body {
+            slots.push(wait(&self.listener.bodies).await);
+        }
+        slots.push(wait(&self.listener.handlers).await);
+        slots
     }
 }
 
@@ -907,6 +929,7 @@ mod tests {
         assert_eq!(cap_for(4096), 225);
         let slots = ListenerSlots::new(cap_for(4096));
         assert_eq!(slots.handlers.available_permits(), 3600);
+        assert_eq!(slots.bodies.available_permits(), 900);
         let slots = ListenerSlots::new(cap_for(1 << 20));
         assert_eq!(slots.handlers.available_permits(), MAX_LISTENER_HANDLERS);
         assert_eq!(
@@ -922,6 +945,32 @@ mod tests {
         }
         assert_eq!(cap_for(u64::MAX), MAX_CONNECTIONS);
         assert!(connection_cap() >= MIN_CONNECTIONS);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn requests_with_a_body_leave_slots_for_the_rest() {
+        let listener = ListenerSlots::new(2);
+        let (held, mut started) = tokio::sync::mpsc::unbounded_channel();
+        // As many uploads as there are handler slots.
+        for _ in 0..2 {
+            let connection = HandlerSlots::new(listener.clone());
+            for _ in 0..MAX_CONCURRENT_STREAMS {
+                let (connection, held) = (connection.clone(), held.clone());
+                tokio::spawn(async move { held.send(connection.acquire(Work::Body).await) });
+            }
+        }
+        let mut uploads = Vec::new();
+        for _ in 0..8 {
+            uploads.push(started.recv().await.unwrap());
+        }
+        let wait = Duration::from_secs(60);
+        assert!(tokio::time::timeout(wait, started.recv()).await.is_err());
+        let other = HandlerSlots::new(listener);
+        let slots = tokio::time::timeout(wait, other.acquire(Work::Other)).await;
+        assert!(slots.is_ok(), "waited for the uploads");
+        // An upload that ends lets the next one start.
+        uploads.pop();
+        assert!(tokio::time::timeout(wait, started.recv()).await.is_ok());
     }
 
     fn kind_and_message(error: io::Error) -> (io::ErrorKind, String) {

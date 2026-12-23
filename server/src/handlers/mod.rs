@@ -529,35 +529,103 @@ async fn read_body(
     }
 }
 
-/// Turns the request body into a stream enforcing a byte limit (when non-zero)
-/// and an overall deadline, so a stalled upload ends on its own.
+/// An upload has to deliver this much in every `UPLOAD_STALL` it is waited for,
+/// or end. An upload over 160 KiB needs a higher rate anyway to finish within the
+/// default `--file-transfer-timeout`, but this applies whatever that is set to.
+///
+/// shortcut: uploads on one HTTP/2 connection share its receive window, so one the
+/// file store keeps waiting can stall the others past this limit; give each stream
+/// a window of its own if that shows up in practice.
+const UPLOAD_PROGRESS: usize = 8 << 10;
+const UPLOAD_STALL: Duration = Duration::from_secs(15);
+
+/// Turns the request body into a stream enforcing a byte limit (when non-zero),
+/// steady progress and an overall deadline, so a stalled upload ends on its own.
 pub fn limited_stream(body: Body, limit: u64, deadline: Option<Instant>) -> ByteStream {
     let chunks = stream::unfold(
-        (body.into_data_stream(), 0u64, false),
-        move |(mut body, mut seen, done)| async move {
+        (body.into_data_stream(), 0u64, (UPLOAD_STALL, 0), false),
+        move |(mut body, mut seen, (mut patience, mut progress), done)| async move {
             if done {
                 return None;
             }
-            let next = match deadline {
-                Some(at) => match tokio::time::timeout_at(at, body.next()).await {
-                    Ok(next) => next,
-                    Err(_) => return Some((Err(transfer_timed_out()), (body, seen, true))),
-                },
-                None => body.next().await,
+            let end = |error, body| Some((Err(error), (body, 0, (Duration::ZERO, 0), true)));
+            // Only time spent waiting for the client counts, not a slow file store.
+            let asked = Instant::now();
+            let stalled = asked + patience;
+            let until = deadline.map_or(stalled, |at| at.min(stalled));
+            let Ok(next) = tokio::time::timeout_at(until, body.next()).await else {
+                return end(transfer_timed_out(), body);
             };
-            match next? {
-                Ok(chunk) => {
-                    seen += chunk.len() as u64;
-                    if limit > 0 && seen > limit {
-                        return Some((Err(io::Error::other(BodyTooLarge)), (body, seen, true)));
-                    }
-                    Some((Ok(chunk), (body, seen, false)))
-                }
-                Err(error) => Some((Err(io::Error::other(error)), (body, seen, true))),
+            let chunk = match next? {
+                Ok(chunk) => chunk,
+                Err(error) => return end(io::Error::other(error), body),
+            };
+            seen += chunk.len() as u64;
+            if limit > 0 && seen > limit {
+                return end(io::Error::other(BodyTooLarge), body);
             }
+            progress += chunk.len();
+            patience = patience.saturating_sub(asked.elapsed());
+            if progress >= UPLOAD_PROGRESS {
+                (patience, progress) = (UPLOAD_STALL, 0);
+            }
+            Some((Ok(chunk), (body, seen, (patience, progress), false)))
         },
     );
     Box::pin(chunks)
 }
 
 pub type AppState = axum::extract::State<Arc<App>>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A body of `count` chunks of `size` bytes, one every `every`.
+    fn paced(size: usize, count: usize, every: Duration) -> Body {
+        Body::from_stream(stream::iter(0..count).then(move |_| async move {
+            tokio::time::sleep(every).await;
+            Ok::<_, io::Error>(Bytes::from(vec![0; size]))
+        }))
+    }
+
+    /// The bytes read, and how the stream ended.
+    async fn read(mut stream: ByteStream, pause: Duration) -> (usize, Option<io::ErrorKind>) {
+        let mut read = 0;
+        while let Some(chunk) = stream.next().await {
+            match chunk {
+                Ok(chunk) => read += chunk.len(),
+                Err(error) => return (read, Some(error.kind())),
+            }
+            tokio::time::sleep(pause).await;
+        }
+        (read, None)
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_upload_that_stops_making_progress_ends() {
+        let started = Instant::now();
+        let silent = limited_stream(
+            Body::from_stream(stream::pending::<io::Result<Bytes>>()),
+            0,
+            None,
+        );
+        let timed_out = Some(io::ErrorKind::TimedOut);
+        assert_eq!(read(silent, Duration::ZERO).await, (0, timed_out));
+        assert_eq!(started.elapsed(), UPLOAD_STALL);
+        // A byte now and then is not progress.
+        let started = Instant::now();
+        let trickle = limited_stream(paced(1, 1000, Duration::from_secs(4)), 0, None);
+        assert_eq!(read(trickle, Duration::ZERO).await, (3, timed_out));
+        assert_eq!(started.elapsed(), UPLOAD_STALL);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_slow_upload_that_keeps_going_is_read_in_full() {
+        let slow = limited_stream(paced(4 << 10, 100, Duration::from_secs(5)), 0, None);
+        assert_eq!(read(slow, Duration::ZERO).await, (400 << 10, None));
+        // The file store's own pauses are not the client's.
+        let ready = limited_stream(paced(1, 10, Duration::from_secs(1)), 0, None);
+        assert_eq!(read(ready, UPLOAD_STALL * 2).await, (10, None));
+    }
+}
