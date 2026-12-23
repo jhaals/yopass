@@ -7,6 +7,7 @@ use super::secret::{
 use super::{
     AppState, Key, auditor, file_too_large, header_str, json_error, json_error_code,
     limited_stream, no_store, recipient_header, seal_notify, seal_restriction, transfer_timed_out,
+    upload_timed_out,
 };
 use crate::app::App;
 use crate::armor::is_openpgp_binary;
@@ -157,6 +158,9 @@ pub async fn upload(state: AppState, request: Request) -> Response {
             Some(Ok(chunk)) if chunk.is_empty() => continue,
             Some(Ok(chunk)) => break chunk,
             Some(Err(error)) if is_too_large(&error) => return file_too_large(&audit),
+            Some(Err(error)) if error.kind() == io::ErrorKind::TimedOut => {
+                return upload_timed_out(&audit);
+            }
             _ => return not_openpgp(),
         }
     };

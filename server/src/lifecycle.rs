@@ -314,6 +314,8 @@ pub(crate) async fn receipt(app: &App, id: &str) -> Result<Option<Receipt>, Rece
 pub enum StoreError {
     /// The upload exceeded its size limit.
     TooLarge,
+    /// The client did not send the upload in time.
+    TimedOut,
     FileWrite,
     SecretWrite,
     MetadataWrite,
@@ -354,6 +356,10 @@ pub async fn store_text(
     }
 }
 
+/// The body ends with an error of its own at the deadline. This leaves the file
+/// store time to clean up and report that instead of being cut off with it.
+const COMMIT_GRACE: Duration = Duration::from_secs(1);
+
 pub struct Upload {
     pub body: ByteStream,
     /// The request's declared Content-Length, if it had one.
@@ -377,9 +383,12 @@ pub async fn store_file(
     };
     let saved = files.save(id, upload.body, upload.declared_size, meta.expiration);
     let saved = match upload.deadline {
-        Some(at) => tokio::time::timeout_at(at, saved)
-            .await
-            .unwrap_or_else(|_| Err(FileError::Storage("file transfer timed out".into()))),
+        Some(at) => match tokio::time::timeout_at(at + COMMIT_GRACE, saved).await {
+            Ok(Err(error)) => Err(error),
+            // The extra time is for reporting a failure, not for a late success.
+            Ok(Ok(())) if Instant::now() <= at => Ok(()),
+            _ => Err(FileError::Storage("file transfer timed out".into())),
+        },
         None => saved.await,
     };
     if let Err(error) = saved {
@@ -396,6 +405,9 @@ pub async fn store_file(
         }
         if matches!(&error, FileError::Read(read) if is_too_large(read)) {
             return Err(StoreError::TooLarge);
+        }
+        if matches!(&error, FileError::Read(read) if read.kind() == io::ErrorKind::TimedOut) {
+            return Err(StoreError::TimedOut);
         }
         return Err(StoreError::FileWrite);
     }

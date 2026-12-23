@@ -327,6 +327,82 @@ async fn health_probes_answer_while_every_handler_slot_is_held() {
     }
 }
 
+/// Uploads run at the client's pace, so they get only a share of the handler
+/// slots and slow ones do not hold up requests without a body.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn slow_uploads_only_hold_up_other_requests_with_a_body() {
+    let store = Arc::new(SlowStore::default());
+    let harness = Builder::new().files(store.clone()).build();
+    let received = || store.data.lock().unwrap().len();
+    // 16 handler slots, 4 of them for requests with a body.
+    let limits = Limits {
+        max_connections: 1,
+        ..Limits::default()
+    };
+    let server = run(&harness, limits).await;
+    let tcp = TcpStream::connect(&server.address).await.unwrap();
+    let (mut client, connection) = h2::client::handshake(tcp).await.unwrap();
+    let _connection = tokio::spawn(connection);
+    let upload = || {
+        axum::http::Request::post("http://localhost/create/file")
+            .header("content-type", "application/octet-stream")
+            .header("x-yopass-expiration", "3600")
+            .body(())
+            .unwrap()
+    };
+    let mut slow = Vec::new();
+    for _ in 0..4 {
+        client = client.ready().await.unwrap();
+        let (response, mut body) = client.send_request(upload(), false).unwrap();
+        body.send_data(Bytes::from_static(b"\xc3data"), false)
+            .unwrap();
+        slow.push((response, body));
+    }
+    eventually("four uploads are being read", async || received() == 20).await;
+    client = client.ready().await.unwrap();
+    let (waiting, mut body) = client.send_request(upload(), false).unwrap();
+    body.send_data(Bytes::from_static(b"\xc3data"), true)
+        .unwrap();
+    // Give the server time to start the fifth, if it is going to.
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert_eq!(received(), 20, "a fifth upload got a slot");
+
+    client = client.ready().await.unwrap();
+    let get = axum::http::Request::get("http://localhost/config")
+        .body(())
+        .unwrap();
+    let (response, _) = client.send_request(get, true).unwrap();
+    let response = tokio::time::timeout(Duration::from_secs(5), response)
+        .await
+        .expect("a request without a body queued behind the uploads")
+        .unwrap();
+    assert_eq!(response.status(), 200);
+
+    // The fifth is refused after a while, with the headers every response has.
+    let refused = tokio::time::timeout(Duration::from_secs(10), waiting)
+        .await
+        .expect("an upload must not wait for a slot without end")
+        .unwrap();
+    assert_eq!(refused.status(), 503);
+    assert_eq!(refused.headers()["access-control-allow-origin"], "*");
+    assert_eq!(received(), 20);
+
+    let (response, mut body) = slow.pop().unwrap();
+    body.send_data(Bytes::new(), true).unwrap();
+    store.release.notify_one();
+    assert_eq!(response.await.unwrap().status(), 200);
+    store.release.notify_one();
+    client = client.ready().await.unwrap();
+    let (response, mut body) = client.send_request(upload(), false).unwrap();
+    body.send_data(Bytes::from_static(b"\xc3data"), true)
+        .unwrap();
+    let response = tokio::time::timeout(Duration::from_secs(5), response)
+        .await
+        .expect("a finished upload must free its slot")
+        .unwrap();
+    assert_eq!(response.status(), 200);
+}
+
 /// A store whose commit stalls until released, recording what happened.
 #[derive(Default)]
 struct SlowStore {

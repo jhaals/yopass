@@ -2,7 +2,7 @@
 
 use super::{
     AppState, BodyError, Key, auditor, db_unavailable, file_too_large, json_body_limit, json_error,
-    json_error_code, json_ok, no_store, read_json, seal_notify, seal_restriction,
+    json_error_code, json_ok, no_store, read_json, seal_notify, seal_restriction, upload_timed_out,
 };
 use crate::app::App;
 use crate::armor::is_pgp_encrypted;
@@ -206,6 +206,7 @@ pub fn report_created(
 pub fn store_failure(error: StoreError, audit: &Auditor) -> Response {
     let (reason, status, message) = match error {
         StoreError::TooLarge => return file_too_large(audit),
+        StoreError::TimedOut => return upload_timed_out(audit),
         StoreError::FileWrite => (
             "failed to store file",
             StatusCode::INTERNAL_SERVER_ERROR,

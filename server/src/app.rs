@@ -8,7 +8,7 @@ use crate::handlers::{self, client_ip, cors_preflight, not_found_page};
 use crate::license::License;
 use crate::mail::Mailer;
 use crate::metrics::{Metrics, normalized_method};
-use crate::serve::HandlerSlots;
+use crate::serve::{HandlerSlots, Work};
 use crate::util::redact_secret_id;
 use crate::webhook::WebhookNotifier;
 use axum::Router;
@@ -16,7 +16,7 @@ use axum::extract::rejection::RawPathParamsRejection;
 use axum::extract::{MatchedPath, RawPathParams, Request, State};
 use axum::http::header::{self, HeaderValue};
 use axum::http::{HeaderName, Method, StatusCode};
-use axum::middleware::{Next, from_fn_with_state};
+use axum::middleware::{Next, from_fn, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, delete, get as get_or_head, on, post, put};
 use http_body::Body as _;
@@ -314,15 +314,26 @@ impl App {
 /// cancel a handler between steps. Dropping a handler future halfway would leave
 /// a claim without its audit record, or an upload without its commit or cleanup.
 ///
-/// The task holds a handler slot of its connection and of the listener (for
-/// `/health` and `/ready`, a listener probe slot alone) until it ends, because nothing else counts a handler whose request is gone. Waiting for the slot is
-/// still cancellable: a request dropped before its handler starts never runs it.
-async fn detach(State(app): State<Arc<App>>, request: Request, next: Next) -> Response {
+/// The task holds a handler slot of its connection and of the listener, and one
+/// more for a request with a body (for `/health` and `/ready`, a listener probe
+/// slot alone), until it ends, because nothing else counts a handler whose
+/// request is gone. Waiting for the slot is still cancellable: a request dropped
+/// before its handler starts never runs it.
+async fn detach(State(app): State<Arc<App>>, mut request: Request, next: Next) -> Response {
     // Absent when the router is called without a connection, as the tests do.
     let slots = request.extensions().get::<HandlerSlots>().cloned();
-    let probe = matches!(request.uri().path(), "/health" | "/ready");
+    let work = if matches!(request.uri().path(), "/health" | "/ready") {
+        Work::Probe
+    } else if !http_body::Body::is_end_stream(request.body()) {
+        Work::Body
+    } else {
+        Work::Other
+    };
     let slot = match slots {
-        Some(slots) => Some(slots.acquire(probe).await),
+        Some(slots) => slots.acquire(work).await.or_else(|| {
+            request.extensions_mut().insert(Busy);
+            None
+        }),
         None => None,
     };
     let handler = async move {
@@ -336,6 +347,22 @@ async fn detach(State(app): State<Arc<App>>, request: Request, next: Next) -> Re
             handlers::json_error(StatusCode::INTERNAL_SERVER_ERROR, "Internal server error")
         }
     }
+}
+
+/// Marks a request that got no handler slot in time.
+#[derive(Clone)]
+struct Busy;
+
+/// Answers a `Busy` request. Innermost, so the refusal is logged, counted and
+/// readable across origins like any other response.
+async fn refuse_busy(request: Request, next: Next) -> Response {
+    if request.extensions().get::<Busy>().is_some() {
+        return handlers::json_error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "The server is busy, try again in a moment",
+        );
+    }
+    next.run(request).await
 }
 
 /// The route template of a matched request. Path keys are bearer capabilities and
@@ -712,7 +739,8 @@ pub fn router(app: Arc<App>) -> Router {
         .layer(from_fn_with_state(app.clone(), security_headers))
         .layer(from_fn_with_state(app.clone(), access_log))
         .layer(from_fn_with_state(app.clone(), record_metrics))
-        .layer(from_fn_with_state(app.clone(), cors));
+        .layer(from_fn_with_state(app.clone(), cors))
+        .layer(from_fn(refuse_busy));
 
     router
         .fallback(handlers::ops::static_files)
