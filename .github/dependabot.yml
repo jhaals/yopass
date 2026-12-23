@@ -8,6 +8,34 @@ updates:
   open-pull-requests-limit: 10
   cooldown:
     default-days: 7
+  # Packages that belong together. A group covers either version or security
+  # updates. Vitest has both, as its packages only install at the same version.
+  groups:
+    react:
+      patterns:
+      - react
+      - react-dom
+      - "@types/react"
+      - "@types/react-dom"
+    tailwind:
+      patterns:
+      - tailwindcss
+      - "@tailwindcss/*"
+    eslint:
+      patterns:
+      - eslint
+      - "@eslint/js"
+      update-types:
+      - major
+    vitest:
+      patterns:
+      - vitest
+      - "@vitest/*"
+    vitest-security:
+      applies-to: security-updates
+      patterns:
+      - vitest
+      - "@vitest/*"
   ignore:
   - dependency-name: react-hook-form
     versions:
@@ -36,6 +64,18 @@ updates:
   open-pull-requests-limit: 10
   cooldown:
     default-days: 7
+  groups:
+    cap-std:
+      patterns:
+      - cap-std
+      - cap-fs-ext
+    aws:
+      patterns:
+      - aws-config
+      - "aws-sdk-*"
+      update-types:
+      - minor
+      - patch
 - package-ecosystem: cargo
   directory: "/cli"
   schedule:
