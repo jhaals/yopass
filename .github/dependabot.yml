@@ -8,6 +8,18 @@ updates:
   open-pull-requests-limit: 10
   cooldown:
     default-days: 7
+  # Vitest packages only install at the same version. A group covers either
+  # version or security updates, so there is one for each.
+  groups:
+    vitest:
+      patterns:
+      - vitest
+      - "@vitest/*"
+    vitest-security:
+      applies-to: security-updates
+      patterns:
+      - vitest
+      - "@vitest/*"
   ignore:
   - dependency-name: react-hook-form
     versions:
