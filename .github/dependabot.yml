@@ -25,6 +25,8 @@ updates:
       patterns:
       - eslint
       - "@eslint/js"
+      update-types:
+      - major
     vitest:
       patterns:
       - vitest
@@ -71,6 +73,9 @@ updates:
       patterns:
       - aws-config
       - "aws-sdk-*"
+      update-types:
+      - minor
+      - patch
 - package-ecosystem: cargo
   directory: "/cli"
   schedule:
