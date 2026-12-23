@@ -1,19 +1,15 @@
 name: "Yamllint GitHub Actions"
 # yamllint disable-line rule:truthy
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   yamllint:
     name: "Yamllint"
     runs-on: ubuntu-latest
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: "Yamllint"
-        uses: karancode/yamllint-github-action@v2.0.0
-        with:
-          yamllint_file_or_dir: "."
-          yamllint_config_filepath: ".github/linters/.yaml-lint.yml"
-          yamllint_strict: true
-          yamllint_comment: true
-        env:
-          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Preinstalled on the runner.
+        run: yamllint --strict -c .github/linters/.yaml-lint.yml .
