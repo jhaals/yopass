@@ -3,7 +3,8 @@ mod crypto;
 mod settings;
 
 use clap::Parser;
-use rand_core::{OsRng, RngCore};
+use getrandom::SysRng;
+use rand_core::{Rng, UnwrapErr};
 use settings::{bytes_of, env_name, parse_bool, Settings, Source};
 use std::ffi::OsString;
 use std::fs::File;
@@ -174,7 +175,7 @@ fn decryptable(link: &str, url: &str, id: &str) -> bool {
 fn generate_key() -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     let mut bytes = [0u8; 22];
-    OsRng.fill_bytes(&mut bytes);
+    os_rng().fill_bytes(&mut bytes);
     bytes
         .iter()
         .map(|b| ALPHABET[(b & 63) as usize] as char)
@@ -415,6 +416,11 @@ fn drop_unbound_token(settings: &mut Settings) -> Option<String> {
             origin("api", api),
         )
     })
+}
+
+/// The operating system's generator. Panics if it fails, so a weak key is never used.
+pub(crate) fn os_rng() -> UnwrapErr<SysRng> {
+    UnwrapErr(SysRng)
 }
 
 fn main() {

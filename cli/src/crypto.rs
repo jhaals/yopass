@@ -9,8 +9,7 @@ use pgp::crypto::sym::SymmetricKeyAlgorithm;
 use pgp::packet::{PacketTrait, SymEncryptedProtectedData, SymKeyEncryptedSessionKey};
 use pgp::ser::Serialize;
 use pgp::types::{Password, Seipdv1ReadMode, StringToKey};
-use rand_core::OsRng;
-use rand_core::RngCore;
+use rand_core::Rng;
 use std::collections::BTreeMap;
 use std::fmt;
 use std::io::{self, Cursor, Read, Write};
@@ -96,14 +95,23 @@ fn literal_packet(mode: u8, file_name: &[u8], mut data: Vec<u8>) -> Result<Vec<u
 
 fn default_s2k(argon2: bool) -> StringToKey {
     if argon2 {
-        StringToKey::new_argon2(OsRng, ARGON2_PASSES, ARGON2_PARALLELISM, ARGON2_MEMORY_EXP)
+        StringToKey::new_argon2(
+            &mut crate::os_rng(),
+            ARGON2_PASSES,
+            ARGON2_PARALLELISM,
+            ARGON2_MEMORY_EXP,
+        )
     } else {
-        StringToKey::new_iterated(OsRng, HashAlgorithm::Sha256, ITERATED_S2K_COUNT)
+        StringToKey::new_iterated(
+            &mut crate::os_rng(),
+            HashAlgorithm::Sha256,
+            ITERATED_S2K_COUNT,
+        )
     }
 }
 
 fn encrypt_packets(literal: &[u8], key: &[u8], s2k: StringToKey) -> pgp::errors::Result<Vec<u8>> {
-    let mut rng = OsRng;
+    let mut rng = crate::os_rng();
     let mut session_key = vec![0u8; SymmetricKeyAlgorithm::AES256.key_size()];
     rng.fill_bytes(&mut session_key);
     let skesk = SymKeyEncryptedSessionKey::encrypt_v6(
@@ -411,7 +419,7 @@ mod tests {
     }
 
     fn cheap_s2k() -> StringToKey {
-        StringToKey::new_iterated(OsRng, HashAlgorithm::Sha256, 96)
+        StringToKey::new_iterated(&mut crate::os_rng(), HashAlgorithm::Sha256, 96)
     }
 
     #[test]
@@ -672,7 +680,7 @@ mod tests {
         encrypt_packets(
             &literal,
             b"key",
-            StringToKey::new_argon2(OsRng, t, p, m_enc),
+            StringToKey::new_argon2(&mut crate::os_rng(), t, p, m_enc),
         )
         .unwrap()
     }
@@ -703,16 +711,16 @@ mod tests {
 
     fn compressed_message(size: usize) -> Vec<u8> {
         let plain = vec![b'x'; size];
-        let mut builder =
-            MessageBuilder::from_bytes("", plain).seipd_v1(OsRng, SymmetricKeyAlgorithm::AES256);
+        let mut builder = MessageBuilder::from_bytes("", plain)
+            .seipd_v1(&mut crate::os_rng(), SymmetricKeyAlgorithm::AES256);
         builder
             .encrypt_with_password(
-                StringToKey::new_iterated(OsRng, HashAlgorithm::Sha256, 96),
+                StringToKey::new_iterated(&mut crate::os_rng(), HashAlgorithm::Sha256, 96),
                 &Password::from("key"),
             )
             .unwrap();
         builder.compression(CompressionAlgorithm::ZLIB);
-        builder.to_vec(OsRng).unwrap()
+        builder.to_vec(&mut crate::os_rng()).unwrap()
     }
 
     #[test]
