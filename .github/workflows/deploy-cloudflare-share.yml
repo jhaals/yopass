@@ -127,6 +127,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=yopass-share --branch=master --commit-hash=${{ github.sha }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          packageManager: npm
+          # Runs the wrangler that yarn.lock pins. A wranglerVersion here would
+          # reinstall it without the lockfile whenever the two differ.
+          packageManager: yarn
           workingDirectory: website
-          wranglerVersion: "4.81.0"

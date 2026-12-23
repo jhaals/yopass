@@ -299,4 +299,5 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           target: "minor"
           # Pre-1.0 "minor" bumps can break, and these handle secrets or their settings.
-          exclude: "rand,serde_yaml_ng,rust-toolchain"
+          # wrangler deploys the site, so its updates are merged by hand.
+          exclude: "rand,serde_yaml_ng,rust-toolchain,wrangler"
