@@ -383,9 +383,12 @@ pub async fn store_file(
     };
     let saved = files.save(id, upload.body, upload.declared_size, meta.expiration);
     let saved = match upload.deadline {
-        Some(at) => tokio::time::timeout_at(at + COMMIT_GRACE, saved)
-            .await
-            .unwrap_or_else(|_| Err(FileError::Storage("file transfer timed out".into()))),
+        Some(at) => match tokio::time::timeout_at(at + COMMIT_GRACE, saved).await {
+            Ok(Err(error)) => Err(error),
+            // The extra time is for reporting a failure, not for a late success.
+            Ok(Ok(())) if Instant::now() <= at => Ok(()),
+            _ => Err(FileError::Storage("file transfer timed out".into())),
+        },
         None => saved.await,
     };
     if let Err(error) = saved {

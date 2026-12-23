@@ -8,6 +8,7 @@ use futures_util::{StreamExt, stream};
 use std::io;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use yopass_server::app::{App, Settings};
 use yopass_server::db::Database;
 use yopass_server::db::memory::MemoryDb;
@@ -240,6 +241,20 @@ async fn a_failed_save_is_cleaned_up_and_stores_no_metadata() {
     assert_eq!(store.deletes.load(Ordering::SeqCst), 1);
     assert!(db.status(&format!("stream:{ID}")).await.is_err());
     assert!(db.status(&format!("receipt/{ID}")).await.is_err());
+}
+
+#[tokio::test]
+async fn a_save_that_finishes_after_the_deadline_is_removed() {
+    let (app, db, store) = store_fixture();
+    let late = Upload {
+        deadline: Some(tokio::time::Instant::now() - Duration::from_millis(10)),
+        ..binary()
+    };
+    let stored = lifecycle::store_file(&app, ID, late, &secret("", false), Track::Nothing).await;
+    assert_eq!(stored, Err(StoreError::FileWrite));
+    assert_eq!(store.saves_started.load(Ordering::SeqCst), 1);
+    assert!(store.blobs.lock().unwrap().is_empty());
+    assert!(db.status(&format!("stream:{ID}")).await.is_err());
 }
 
 #[tokio::test]

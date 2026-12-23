@@ -150,9 +150,10 @@ a unit for the special behavior described above.
 These are whole-request deadlines, not idle timeouts. A file upload also ends
 when the client sends less than 8 KiB in 15 seconds, whatever the timeout flags.
 Requests with a body can use at most a quarter of the server's request handler
-limit, so slow uploads do not hold up requests without one. One that cannot
-start within 5 seconds is answered with `503`. Keep the backend port
-private and configure the public ingress with its own body/write timeouts and
+limit, so slow uploads do not hold up requests without one on other connections.
+Requests on the same HTTP/2 connection can still wait for each other. A request
+with a body that cannot start within 5 seconds is answered with `503`. Keep the
+backend port private and configure the public ingress with its own body/write timeouts and
 per-client and total connection limits. Set both timeout flags to `0` to disable
 the configurable whole-request read/write deadlines; header and idle timeouts
 remain enabled. With built-in TLS, HTTP/2 connections are also closed if they accept no response bytes for 30 seconds while data is waiting to be sent. This progress limit stays active when the timeout flags are `0`. A client can also stall a single HTTP/2 response by granting it no flow-control window while the connection keeps accepting data. The Rust server resets that response's stream when none of its data was written for 30 seconds, whatever the timeout flags. The Go server does so only with `--request-timeout 0`, and then needs each response to accept at least 32 KiB every 30 seconds. The Rust server starts an ordinary response's `--request-timeout` deadline once its handler returns. Error replies that the HTTP/2 layer sends before any handler runs are not covered when both flags are `0`.

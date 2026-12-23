@@ -1005,6 +1005,12 @@ mod tests {
         let waiting = futures_util::future::join_all((0..8).map(|_| busy.acquire(Work::Body)));
         assert!(waiting.await.iter().all(Option::is_none));
         assert_eq!(listener.bodies.available_permits(), 8);
+        drop(handlers);
+        assert_eq!(
+            busy.connection.available_permits(),
+            MAX_CONCURRENT_STREAMS as usize
+        );
+        assert_eq!(listener.handlers.available_permits(), 32);
         let other = HandlerSlots::new(listener);
         assert!(other.acquire(Work::Body).await.is_some());
     }
