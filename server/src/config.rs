@@ -664,7 +664,10 @@ impl Config {
 }
 
 fn is_http_url(raw: &str) -> bool {
-    url::Url::parse(raw).is_ok_and(|url| matches!(url.scheme(), "http" | "https") && url.has_host())
+    // The parser drops stray whitespace, but the raw value is what gets used.
+    !raw.contains(|c: char| c.is_whitespace() || c.is_control())
+        && url::Url::parse(raw)
+            .is_ok_and(|url| matches!(url.scheme(), "http" | "https") && url.has_host())
 }
 
 /// Checks duration syntax, policy consistency, and Memcached's timestamp limit.
@@ -837,7 +840,14 @@ mod tests {
         for url in ["", "https://app.example.com/", "http://localhost:3000"] {
             assert!(check(url).is_ok(), "{url:?}");
         }
-        for url in ["app.example.com", "/app", "null", "tauri://localhost"] {
+        for url in [
+            "app.example.com",
+            "/app",
+            "null",
+            "tauri://localhost",
+            "https://app.example.com\n",
+            "https://app.example.com ",
+        ] {
             let error = check(url).unwrap_err();
             assert!(error.contains("absolute http(s) URL"), "{url:?}: {error}");
         }
