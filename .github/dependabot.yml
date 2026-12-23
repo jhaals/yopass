@@ -8,9 +8,23 @@ updates:
   open-pull-requests-limit: 10
   cooldown:
     default-days: 7
-  # Vitest packages only install at the same version. A group covers either
-  # version or security updates, so there is one for each.
+  # Packages that belong together. A group covers either version or security
+  # updates. Vitest has both, as its packages only install at the same version.
   groups:
+    react:
+      patterns:
+      - react
+      - react-dom
+      - "@types/react"
+      - "@types/react-dom"
+    tailwind:
+      patterns:
+      - tailwindcss
+      - "@tailwindcss/*"
+    eslint:
+      patterns:
+      - eslint
+      - "@eslint/js"
     vitest:
       patterns:
       - vitest
@@ -48,6 +62,15 @@ updates:
   open-pull-requests-limit: 10
   cooldown:
     default-days: 7
+  groups:
+    cap-std:
+      patterns:
+      - cap-std
+      - cap-fs-ext
+    aws:
+      patterns:
+      - aws-config
+      - "aws-sdk-*"
 - package-ecosystem: cargo
   directory: "/cli"
   schedule:
