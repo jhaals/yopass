@@ -219,7 +219,7 @@ When the license expires — whether at runtime or on a restart with an expired 
 | `--oidc-logout-redirect` | `OIDC_LOGOUT_REDIRECT` | `false` | Also sign the user out of the identity provider at sign-out, through its `end_session_endpoint`. See [Signing out of the identity provider](openid-connect#signing-out-of-the-identity-provider). |
 | `--oidc-require-verified-email` | `OIDC_REQUIRE_VERIFIED_EMAIL` | `true` | Require `email_verified: true` for new OIDC logins. Set to `false` only when the provider controls email assertions and application access; domain restrictions still apply. Cannot be combined with [restricted recipients](restricted-recipients), which rely on verified addresses. |
 | `--oidc-session-key` | `OIDC_SESSION_KEY` | — | Optional 64-byte hex-encoded session key for sharing sessions across instances; an invalid nonempty key prevents startup. Generate with `openssl rand -hex 64` |
-| `--frontend-url` | `FRONTEND_URL` | — | Frontend base URL for post-login redirect in split-origin (OIDC + separate frontend) deployments |
+| `--frontend-url` | `FRONTEND_URL` | — | Frontend base URL for post-login redirect in split-origin (OIDC + separate frontend) deployments. Must be an absolute `http(s)` URL |
 
 See [OpenID Connect](./openid-connect) for provider-specific setup and multi-instance configuration.
 
