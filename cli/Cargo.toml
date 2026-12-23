@@ -8,9 +8,10 @@ publish = false
 
 [dependencies]
 clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
 percent-encoding = "2.3.2"
-pgp = "0.22"
-rand_core = { version = "0.6", features = ["getrandom"] }
+pgp = "0.23"
+rand_core = "0.10"
 serde = "1"
 serde_json = "1"
 serde_yaml_ng = "0.10"
