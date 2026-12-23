@@ -29,7 +29,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.4",
     "react-router-dom": "^7.18.8",
     "react-use": "^17.6.1"
   },
