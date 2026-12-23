@@ -314,6 +314,8 @@ pub(crate) async fn receipt(app: &App, id: &str) -> Result<Option<Receipt>, Rece
 pub enum StoreError {
     /// The upload exceeded its size limit.
     TooLarge,
+    /// The client did not send the upload in time.
+    TimedOut,
     FileWrite,
     SecretWrite,
     MetadataWrite,
@@ -396,6 +398,9 @@ pub async fn store_file(
         }
         if matches!(&error, FileError::Read(read) if is_too_large(read)) {
             return Err(StoreError::TooLarge);
+        }
+        if matches!(&error, FileError::Read(read) if read.kind() == io::ErrorKind::TimedOut) {
+            return Err(StoreError::TimedOut);
         }
         return Err(StoreError::FileWrite);
     }

@@ -150,7 +150,8 @@ a unit for the special behavior described above.
 These are whole-request deadlines, not idle timeouts. A file upload also ends
 when the client sends less than 8 KiB in 15 seconds, whatever the timeout flags.
 Requests with a body can use at most a quarter of the server's request handler
-limit, so slow uploads do not hold up requests without one. Keep the backend port
+limit, so slow uploads do not hold up requests without one. When those are all taken for
+5 seconds, a new one is answered with `503`. Keep the backend port
 private and configure the public ingress with its own body/write timeouts and
 per-client and total connection limits. Set both timeout flags to `0` to disable
 the configurable whole-request read/write deadlines; header and idle timeouts

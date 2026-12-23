@@ -391,7 +391,7 @@ async fn stalled_upload_times_out_and_cleans_up() {
     )
     .await
     .expect("a stalled upload must end by itself");
-    assert_eq!(response.status, 500);
+    assert_eq!(response.status, 408, "{}", response.text());
     assert!(store.blobs.lock().unwrap().is_empty());
 }
 

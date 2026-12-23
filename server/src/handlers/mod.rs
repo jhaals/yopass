@@ -67,6 +67,11 @@ pub fn file_too_large(audit: &Auditor) -> Response {
     json_error(StatusCode::PAYLOAD_TOO_LARGE, "File too large")
 }
 
+pub fn upload_timed_out(audit: &Auditor) -> Response {
+    audit.failure("upload timed out");
+    BodyError::TimedOut.response()
+}
+
 pub fn json_ok<T: Serialize>(value: &T) -> Response {
     (StatusCode::OK, axum::Json(value)).into_response()
 }

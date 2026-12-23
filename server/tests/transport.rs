@@ -378,12 +378,25 @@ async fn slow_uploads_only_hold_up_other_requests_with_a_body() {
         .unwrap();
     assert_eq!(response.status(), 200);
 
+    // The fifth is refused after a while, with the headers every response has.
+    let refused = tokio::time::timeout(Duration::from_secs(10), waiting)
+        .await
+        .expect("an upload must not wait for a slot without end")
+        .unwrap();
+    assert_eq!(refused.status(), 503);
+    assert_eq!(refused.headers()["access-control-allow-origin"], "*");
+    assert_eq!(received(), 20);
+
     let (response, mut body) = slow.pop().unwrap();
     body.send_data(Bytes::new(), true).unwrap();
     store.release.notify_one();
     assert_eq!(response.await.unwrap().status(), 200);
     store.release.notify_one();
-    let response = tokio::time::timeout(Duration::from_secs(5), waiting)
+    client = client.ready().await.unwrap();
+    let (response, mut body) = client.send_request(upload(), false).unwrap();
+    body.send_data(Bytes::from_static(b"\xc3data"), true)
+        .unwrap();
+    let response = tokio::time::timeout(Duration::from_secs(5), response)
         .await
         .expect("a finished upload must free its slot")
         .unwrap();

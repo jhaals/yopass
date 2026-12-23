@@ -439,6 +439,10 @@ const MAX_LISTENER_HANDLERS: usize = 4096;
 /// uploads, and most slots stay free for everything else.
 const BODY_SLOT_SHARE: usize = 4;
 
+/// How long a request with a body waits for one of those slots. It holds one of
+/// its connection's streams meanwhile, which a proxy may share between clients.
+const BODY_SLOT_WAIT: Duration = Duration::from_secs(5);
+
 impl ListenerSlots {
     fn new(max_connections: usize) -> Self {
         let handlers = max_connections
@@ -471,22 +475,25 @@ impl HandlerSlots {
 
     /// Waits for a slot, which is free again when the returned permits are dropped.
     /// A probe takes only a probe slot: the connection's slots can all be held
-    /// by handlers of its own reset streams.
-    pub async fn acquire(&self, work: Work) -> Vec<OwnedSemaphorePermit> {
+    /// by handlers of its own reset streams. `None` when a request with a body
+    /// got no slot within `BODY_SLOT_WAIT`.
+    pub async fn acquire(&self, work: Work) -> Option<Vec<OwnedSemaphorePermit>> {
         let wait = async |slots: &Arc<Semaphore>| {
             let slot = slots.clone().acquire_owned().await;
             slot.expect("never closed")
         };
         if work == Work::Probe {
-            return vec![wait(&self.listener.probes).await];
+            return Some(vec![wait(&self.listener.probes).await]);
         }
-        let mut slots = vec![wait(&self.connection).await];
-        // Before the handler slot, so a request waiting here does not hold one.
+        let mut slots = Vec::new();
+        // First, so a request waiting here holds no slot that others need.
         if work == Work::Body {
-            slots.push(wait(&self.listener.bodies).await);
+            let body = tokio::time::timeout(BODY_SLOT_WAIT, wait(&self.listener.bodies)).await;
+            slots.push(body.ok()?);
         }
+        slots.push(wait(&self.connection).await);
         slots.push(wait(&self.listener.handlers).await);
-        slots
+        Some(slots)
     }
 }
 
@@ -949,28 +956,33 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn requests_with_a_body_leave_slots_for_the_rest() {
-        let listener = ListenerSlots::new(2);
-        let (held, mut started) = tokio::sync::mpsc::unbounded_channel();
-        // As many uploads as there are handler slots.
-        for _ in 0..2 {
-            let connection = HandlerSlots::new(listener.clone());
-            for _ in 0..MAX_CONCURRENT_STREAMS {
-                let (connection, held) = (connection.clone(), held.clone());
-                tokio::spawn(async move { held.send(connection.acquire(Work::Body).await) });
-            }
-        }
+        let connection = HandlerSlots::new(ListenerSlots::new(2));
+        let start = Instant::now();
+        // All of the 8 body slots, and more uploads waiting for one.
         let mut uploads = Vec::new();
         for _ in 0..8 {
-            uploads.push(started.recv().await.unwrap());
+            uploads.push(connection.acquire(Work::Body).await.unwrap());
         }
-        let wait = Duration::from_secs(60);
-        assert!(tokio::time::timeout(wait, started.recv()).await.is_err());
-        let other = HandlerSlots::new(listener);
-        let slots = tokio::time::timeout(wait, other.acquire(Work::Other)).await;
-        assert!(slots.is_ok(), "waited for the uploads");
-        // An upload that ends lets the next one start.
+        let waiting: Vec<_> = (0..8)
+            .map(|_| {
+                let connection = connection.clone();
+                tokio::spawn(async move { connection.acquire(Work::Body).await.is_some() })
+            })
+            .collect();
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert!(connection.acquire(Work::Other).await.is_some());
+        assert_eq!(start.elapsed(), Duration::from_secs(1), "had to wait");
+        // An upload that ends lets the others start, one after another.
         uploads.pop();
-        assert!(tokio::time::timeout(wait, started.recv()).await.is_ok());
+        let mut started = 0;
+        for upload in waiting {
+            started += usize::from(upload.await.unwrap());
+        }
+        assert_eq!(started, 8);
+        uploads.push(connection.acquire(Work::Body).await.unwrap());
+        let start = Instant::now();
+        assert!(connection.acquire(Work::Body).await.is_none());
+        assert_eq!(start.elapsed(), BODY_SLOT_WAIT);
     }
 
     fn kind_and_message(error: io::Error) -> (io::ErrorKind, String) {
