@@ -17,7 +17,7 @@ spec:
           image: jhaals/yopass
           args:
             - "--database=redis"
-            - "--redis=redis://localhost:6379/0"
+            - "--redis=redis://127.0.0.1:6379/0"
           ports:
             - name: http
               containerPort: 1337
@@ -37,8 +37,11 @@ spec:
             requests:
               cpu: 100m
               memory: 100Mi
-          # Keep secrets in memory only: no snapshots, no append-only file.
           args:
+            # Only the yopass container in this pod uses it.
+            - "--bind"
+            - "127.0.0.1"
+            # Keep secrets in memory only: no snapshots, no append-only file.
             - "--save"
             - ""
             - "--appendonly"
@@ -46,9 +49,6 @@ spec:
             # Refuse writes when full instead of being OOM-killed.
             - "--maxmemory"
             - "64mb"
-          ports:
-            - name: valkey
-              containerPort: 6379
 ---
 kind: Service
 apiVersion: v1
