@@ -5,6 +5,8 @@ on:
   # Codecov needs master uploads as the comparison base for PRs.
   push:
     branches: [master]
+permissions:
+  contents: read
 jobs:
   rust-server:
     name: Rust Server Test
@@ -38,11 +40,11 @@ jobs:
       MAILPIT_SMTP: localhost:1025
       MAILPIT_API: http://localhost:8025
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Rust
         # The pinned rust-toolchain.toml, so a new stable's clippy lints cannot fail unrelated PRs.
         run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: server
       - name: Check formatting
@@ -80,7 +82,7 @@ jobs:
           done
           [ -n "$ready" ] || { echo "TLS Redis did not start"; exit 1; }
           echo "REDIS_TLS_URL=rediss://127.0.0.1:16420/0" >> "$GITHUB_ENV"
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-llvm-cov
       - name: Test with coverage
@@ -88,13 +90,13 @@ jobs:
           rustup component add llvm-tools
           cargo llvm-cov --locked --lcov --output-path lcov.info --fail-under-lines 96
       - name: codecov upload
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
           files: server/lcov.info
           flags: server
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-audit
       - name: Audit dependencies
@@ -108,8 +110,8 @@ jobs:
       rust: ${{ steps.filter.outputs.rust }}
     steps:
       # paths-filter diffs with git on push events, so it needs the repo
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -127,10 +129,10 @@ jobs:
       run:
         working-directory: cli
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Interop and lint results do not depend on the OS, so they run on Linux only.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: runner.os == 'Linux'
         with:
           node-version: 24
@@ -145,7 +147,7 @@ jobs:
           echo "YOPASS_REQUIRE_OPENPGPJS=1" >> "$GITHUB_ENV"
 
       # The tests build the server's testserver example.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             cli
@@ -159,7 +161,7 @@ jobs:
         if: runner.os != 'Linux'
         run: cargo test --locked
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         if: runner.os == 'Linux'
         with:
           tool: cargo-llvm-cov
@@ -173,7 +175,7 @@ jobs:
 
       - name: codecov upload
         if: runner.os == 'Linux'
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
@@ -189,9 +191,9 @@ jobs:
       run:
         working-directory: cli
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: cli
 
@@ -217,9 +219,9 @@ jobs:
       run:
         working-directory: website
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: "yarn"
@@ -244,9 +246,9 @@ jobs:
       run:
         working-directory: website
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: "yarn"
@@ -263,14 +265,14 @@ jobs:
         env:
           CI: true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: playwright-report-${{ matrix.browser }}
           path: website/playwright-report/
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: test-results-${{ matrix.browser }}
@@ -286,11 +288,13 @@ jobs:
       contents: write
     needs: ["node", "rust-server", "rust-changes", "rust", "rust-platforms"]
     # always() so skipped Rust jobs do not skip this; failures still block it.
+    # GITHUB_TOKEN may not merge changes to workflow files, so those are left out.
     if: >-
       always() && github.actor == 'dependabot[bot]' && github.event_name == 'pull_request'
       && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      && !startsWith(github.head_ref, 'dependabot/github_actions/')
     steps:
-      - uses: fastify/github-action-merge-dependabot@v3
+      - uses: fastify/github-action-merge-dependabot@73ec4cbb5e56df5591eae286972d5b2201ffe90f # v3.15.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           target: "minor"

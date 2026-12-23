@@ -13,7 +13,7 @@ RUN YOPASS_VERSION="${VERSION:-dev}" cargo build --release --locked --bin yopass
 FROM node:22 AS website
 COPY website /website
 WORKDIR /website
-RUN yarn install --network-timeout 600000 && yarn build
+RUN yarn install --frozen-lockfile --network-timeout 600000 && yarn build
 # The server sends these to clients that accept gzip, about a third of the size.
 # Only the hashed build output: a stale .gz would shadow a file that a derived
 # image replaces, such as index.html or the logo.
