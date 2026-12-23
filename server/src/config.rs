@@ -547,11 +547,7 @@ impl Config {
             }
             "s3" => {
                 let endpoint = &self.file_store_s3_endpoint;
-                let valid = endpoint.is_empty()
-                    || url::Url::parse(endpoint).is_ok_and(|url| {
-                        matches!(url.scheme(), "http" | "https") && url.has_host()
-                    });
-                if !valid {
+                if !endpoint.is_empty() && !is_http_url(endpoint) {
                     return Err("--file-store-s3-endpoint must be an absolute http(s) URL".into());
                 }
             }
@@ -560,6 +556,10 @@ impl Config {
                     "unsupported file-store backend: {other} (expected 'disk' or 's3')"
                 ));
             }
+        }
+        // Its origin is compared with the browser's, and only http(s) URLs have one.
+        if !self.frontend_url.is_empty() && !is_http_url(&self.frontend_url) {
+            return Err("--frontend-url must be an absolute http(s) URL".into());
         }
         if self.tls_cert.is_empty() != self.tls_key.is_empty() {
             return Err("--tls-cert and --tls-key must be set together".into());
@@ -661,6 +661,13 @@ impl Config {
             force_expiration: self.force_expiration.clone(),
         })
     }
+}
+
+fn is_http_url(raw: &str) -> bool {
+    // The parser drops stray whitespace, but the raw value is what gets used.
+    !raw.contains(|c: char| c.is_whitespace() || c.is_control())
+        && url::Url::parse(raw)
+            .is_ok_and(|url| matches!(url.scheme(), "http" | "https") && url.has_host())
 }
 
 /// Checks duration syntax, policy consistency, and Memcached's timestamp limit.
@@ -824,6 +831,26 @@ mod tests {
                 .validate(&valid_license())
                 .is_err()
         );
+    }
+
+    #[test]
+    fn the_frontend_url_must_be_an_absolute_http_url() {
+        let check =
+            |url: &str| config(&[&format!("--frontend-url={url}")]).validate(&License::default());
+        for url in ["", "https://app.example.com/", "http://localhost:3000"] {
+            assert!(check(url).is_ok(), "{url:?}");
+        }
+        for url in [
+            "app.example.com",
+            "/app",
+            "null",
+            "tauri://localhost",
+            "https://app.example.com\n",
+            "https://app.example.com ",
+        ] {
+            let error = check(url).unwrap_err();
+            assert!(error.contains("absolute http(s) URL"), "{url:?}: {error}");
+        }
     }
 
     #[test]
