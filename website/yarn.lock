@@ -209,10 +209,10 @@
   resolved "https://registry.yarnpkg.com/@cloudflare/workers-types/-/workers-types-5.20261210.1.tgz#a33ed74d5dc0c8e88f376f807243cd779c8fef4f"
   integrity sha512-Vd0mQBI15mjxeXNt8Md6pALkdVQmVoMzN96TEFQscaku8O//kbYFBQI9KDLMPFNZs2sEFutGhwWgYiS0sfgsGg==
 
-"@cloudflare/workers-utils@0.65.0":
-  version "0.65.0"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workers-utils/-/workers-utils-0.65.0.tgz#b1460529ccf969bfd168ac1658e5e006ae577b8a"
-  integrity sha512-40zHUW3M2Ep/4o8RABeXnYro+q7AH0O4pEPWTm/CjZmykcgILg88m9/WqbavKsypAeE72OB57is5htlYw7ku9w==
+"@cloudflare/workers-utils@0.66.0":
+  version "0.66.0"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workers-utils/-/workers-utils-0.66.0.tgz#851bb417e2bddbd39d88940d50d14e7794713f5e"
+  integrity sha512-2klezv/NMCoPS1wwHNhBFigKkp/ChoYrUIYZZrcZl4nvfTYIBmlkzTWuCeKYjgpdhJ9+Rc9S93Zk1ikqN2BRwg==
   dependencies:
     "@cspotcode/source-map-support" "0.8.1"
     chalk "5.3.0"
@@ -2171,10 +2171,10 @@ mime-types@^2.1.35:
   dependencies:
     mime-db "1.52.0"
 
-miniflare@5.20261210.0:
-  version "5.20261210.0"
-  resolved "https://registry.yarnpkg.com/miniflare/-/miniflare-5.20261210.0.tgz#3ae5c761366987e58e361e56411675cc05a79a9e"
-  integrity sha512-qATBxbLkP/KME6jti28OziYu9PAIbVhbFVmrY4SAbWfl1dkgWC2xKlekh5LzflY5QxROwqq/rsf6FMbrEtyB+w==
+miniflare@5.20261210.1:
+  version "5.20261210.1"
+  resolved "https://registry.yarnpkg.com/miniflare/-/miniflare-5.20261210.1.tgz#69ae326f6edca476fa4e651fd1ce277c486be857"
+  integrity sha512-99I5jhJJ+bUEbyVu/oZDpn3nPygYVetOg7HzWEqIKDQn2lC5wvJ7oAxSMl0IoZ1Yk4ELrCa2PXDtsAm/GGR8NQ==
   dependencies:
     "@cloudflare/workers-types" "5.20261210.1"
     "@cspotcode/source-map-support" "0.8.1"
@@ -2882,21 +2882,21 @@ workerd@1.20261210.1:
     "@cloudflare/workerd-linux-arm64" "1.20261210.1"
     "@cloudflare/workerd-windows-64" "1.20261210.1"
 
-wrangler@4.174.0:
-  version "4.174.0"
-  resolved "https://registry.yarnpkg.com/wrangler/-/wrangler-4.174.0.tgz#b22dd61bcee457f6e8e808d88b57b3285eaa5785"
-  integrity sha512-LDSclEvIBjB95L6TlqHBVNeeMdage0hbI8ojgqPLLaDgKBWS+QrjFup/32FzbMsgM2Dx4t854ra5ldEXQpOdVg==
+wrangler@4.175.0:
+  version "4.175.0"
+  resolved "https://registry.yarnpkg.com/wrangler/-/wrangler-4.175.0.tgz#4b0136386d6972f0cd9294fb229c6ac8a97164f9"
+  integrity sha512-tUPQf16fLCQk/JtsgVz5PksgL3+5xTbHek/pxw/PgJ4zxWA2KCUdKDiEZKlwvOIP6FYgBx9Y/EtmzJSnjIkFkQ==
   dependencies:
     "@cloudflare/kv-asset-handler" "0.5.1"
     "@cloudflare/unenv-preset" "2.16.2"
     "@cloudflare/workers-types" "5.20261210.1"
-    "@cloudflare/workers-utils" "0.65.0"
+    "@cloudflare/workers-utils" "0.66.0"
     "@cspotcode/source-map-support" "0.8.1"
     "@types/yargs" "17.0.24"
     cloudflare "5.2.0"
     devtools-protocol "0.0.1182435"
     esbuild "0.28.2"
-    miniflare "5.20261210.0"
+    miniflare "5.20261210.1"
     path-to-regexp "6.3.0"
     undici "8.13.1"
     unenv "2.0.0-rc.24"
