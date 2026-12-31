@@ -1350,9 +1350,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "pgp"
-version = "0.23.0"
+version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6007320ccc4b3dc877c70b3e20d975ef125a3e45b00c253fa3e528895d8e30d8"
+checksum = "bfe99cbd046dbb31eb57db08d7a7d39d1ee47b7aa7fcb585b4820b3c7d855d39"
 dependencies = [
  "aead",
  "aes",
@@ -1938,6 +1938,9 @@ name = "sponge-cursor"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
+dependencies = [
+ "zeroize",
+]
 
 [[package]]
 name = "stable_deref_trait"
