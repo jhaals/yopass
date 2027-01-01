@@ -5,6 +5,7 @@ import { useConfig } from '@shared/hooks/useConfig';
 import {
   dateTimeExpiration,
   localDateTime,
+  maxDeadline,
   durationParts,
   expirationPresets,
   validExpiration,
@@ -23,6 +24,13 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
   const pickerRef = useRef<HTMLInputElement>(null);
   const hasCustomDeadline = useRef(value.startsWith('at:'));
   const [now, setNow] = useState(Date.now);
+  // Set when a deadline past the maximum was moved back; cleared on the next edit.
+  const [clampedTo, setClampedTo] = useState('');
+  // The current custom deadline as an absolute value, until the next edit.
+  // Reopening Custom reuses it: reparsing the displayed local time would pick
+  // the earlier occurrence of a repeated daylight saving hour. Seeded from the
+  // incoming value, since forms remount the selector with a kept deadline.
+  const customDeadline = useRef(value.startsWith('at:') ? value : '');
   const [custom, setCustom] = useState(
     value.startsWith('at:') || !expirationPresets.includes(Number(value)),
   );
@@ -79,9 +87,47 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
     max: formatDuration(config.MAX_EXPIRATION),
   });
   function update(nextDateTime: string) {
+    setClampedTo('');
+    customDeadline.current = '';
     hasCustomDeadline.current = true;
     setDateTime(nextDateTime);
     onChange(dateTimeExpiration(nextDateTime, config));
+  }
+  // Clamp once editing finishes, not while a date is still being typed. Values
+  // below the minimum stay invalid: moving them later would keep a secret
+  // longer than intended.
+  // Returns whether the deadline was moved.
+  function clampToMaximum() {
+    // Compare and set absolute timestamps, not datetime-local strings: during
+    // a repeated daylight saving hour the strings do not keep instant order,
+    // and parsing one picks the earlier occurrence. Read the clock now: the
+    // timer snapshot can be up to a second old, which would move a deadline
+    // that has just become valid. Only move a deadline the server would
+    // refuse (the same whole-second bound as validExpiration); the
+    // replacement is the latest whole minute.
+    const clock = Date.now();
+    const latest = maxDeadline(config, clock);
+    if (
+      !value.startsWith('at:') ||
+      Number(value.slice(3)) <=
+        (Math.floor(clock / 1000) + config.MAX_EXPIRATION) * 1000
+    )
+      return false;
+    hasCustomDeadline.current = true;
+    customDeadline.current = `at:${latest}`;
+    setDateTime(localDateTime(latest));
+    onChange(customDeadline.current);
+    setClampedTo(
+      new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+      }).format(latest),
+    );
+    return true;
   }
   const narrowPolicy = config.MAX_EXPIRATION - config.MIN_EXPIRATION < 60;
   function selectCustom() {
@@ -98,7 +144,8 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
     flushSync(() => {
       setCustom(true);
       setNow(Date.now());
-      update(nextDateTime);
+      if (customDeadline.current) onChange(customDeadline.current);
+      else update(nextDateTime);
     });
     const picker = pickerRef.current;
     picker?.focus();
@@ -184,14 +231,24 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
             dir="ltr"
             step="60"
             required
-            min={localDateTime(
-              Math.floor((now + config.MIN_EXPIRATION * 1000) / 60000) * 60000,
-            )}
-            max={localDateTime(
-              Math.floor((now + config.MAX_EXPIRATION * 1000) / 60000) * 60000,
-            )}
+            // No native min/max: they compare local strings, which contradict
+            // each other or reject a valid deadline during a repeated daylight
+            // saving hour. validExpiration checks the absolute deadline on
+            // every submit path instead.
             value={dateTime}
             onChange={e => update(e.target.value)}
+            onBlur={clampToMaximum}
+            onKeyDown={e => {
+              // Enter also finishes editing. Clamp, and hold this submission
+              // so the adjusted deadline is seen before the secret is created.
+              // Stop propagation too: the form submits on Ctrl/Cmd+Enter. A
+              // held key repeats, so only a fresh press submits, as the form's
+              // own shortcut handler does.
+              if (e.key === 'Enter' && (e.repeat || clampToMaximum())) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
             aria-invalid={invalid}
             aria-describedby={`${id}-hint ${id}-timezone`}
             className={`input w-full min-w-0 h-12 bg-base-200/40 text-base font-medium tabular-nums transition-colors focus:outline-2 focus:outline-offset-2 ${
@@ -219,6 +276,17 @@ export function ExpirationSelector({ value, onChange, legend }: Props) {
                   max: formatDuration(config.MAX_EXPIRATION),
                 })
               : bounds}
+          </p>
+          <p
+            role="status"
+            className={clampedTo ? 'mt-2 text-sm text-warning' : undefined}
+          >
+            {clampedTo
+              ? t('expiration.clamped', {
+                  max: formatDuration(config.MAX_EXPIRATION),
+                  deadline: clampedTo,
+                })
+              : ''}
           </p>
         </div>
       )}
